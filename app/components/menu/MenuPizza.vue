@@ -1,65 +1,66 @@
 <script setup lang="ts">
 import { DOUGH_ALLERGENS } from '~~/shared/domain/constants'
+import { formatPrice } from '~~/shared/domain/money'
 import type { SitePizza } from '~/composables/useSite'
 
 const props = defineProps<{ pizza: SitePizza }>()
 const { t } = useI18n()
-const { tr, price } = useLocalized()
+const { tr } = useLocalized()
 
 const avant = computed(() => props.pizza.avant.map(i => tr(i, 'name')))
 const apres = computed(() => props.pizza.apres.map(i => tr(i, 'name')))
-/** Les allergènes de la pâte (soja, gluten, lait) sont rappelés une fois en tête de carte : ici, seulement ceux en plus */
-const extra = computed(() => props.pizza.allergens.filter(a => !DOUGH_ALLERGENS.includes(a)).map(a => t(`allergens.${a}`).toLowerCase()))
+const extra = computed(() =>
+  props.pizza.allergens
+    .filter(a => !DOUGH_ALLERGENS.includes(a))
+    .map(a => t(`allergens.${a}`).toLowerCase()),
+)
+const cookedIngredients = computed(() =>
+  [tr(props.pizza, 'baseLabel'), ...avant.value].filter(Boolean).join(', '),
+)
 </script>
 
 <template>
   <article
     :id="pizza.slug"
-    class="scroll-mt-40 border-b border-pietra py-5.5 transition-colors duration-700"
+    class="flex scroll-mt-24 flex-col gap-0.5 py-2"
     :aria-labelledby="`pizza-${pizza.slug}`"
   >
-    <!-- Nom long sur deux lignes : la feuille suit le nom, le prix reste en face de la première ligne -->
-    <header class="flex items-baseline gap-2.5">
+    <header class="flex items-center justify-between gap-2">
       <h3
         :id="`pizza-${pizza.slug}`"
-        class="title-item min-w-0 font-title text-[27px] leading-[1.05] md:text-[30px]"
+        class="max-w-[70vw] font-cinzel text-sm font-bold uppercase text-prod-primary-content xs:text-base md:text-lg lg:text-xl"
       >
         {{ tr(pizza, 'name') }}
-        <span
-          v-if="pizza.tags.vegetarian"
-          class="ml-1.5 inline-block text-oliva"
-          :title="t('menu.filters.vegetarian')"
-        >
-          <UIcon
-            name="i-lucide-leaf"
-            class="size-4"
-          />
-          <span class="sr-only">{{ t('menu.filters.vegetarian') }}</span>
-        </span>
       </h3>
       <span
         aria-hidden="true"
-        class="leader"
+        class="mx-2 flex-grow border border-dashed border-prod-base-100/60"
       />
-      <span class="whitespace-nowrap font-semibold tabular-nums">{{ price(pizza.priceCents) }}</span>
+      <span class="whitespace-nowrap font-inter font-semibold tabular-nums text-prod-primary-content">
+        {{ formatPrice(pizza.priceCents) }}
+      </span>
     </header>
 
-    <!-- Une seule couleur et un seul accent : les intitulés en gras, comme sur la carte d'origine -->
-    <p class="mt-1.5 text-[15px] leading-normal">
-      <b class="font-semibold">{{ tr(pizza, 'baseLabel') }}</b>{{ avant.length ? `, ${avant.join(', ')}` : '' }}
+    <p class="font-sans text-sm md:text-base">
+      {{ cookedIngredients }}
     </p>
     <p
       v-if="apres.length"
-      class="mt-0.5 text-[15px] leading-normal"
+      class="font-sans text-sm md:text-base"
     >
-      <b class="font-semibold">{{ t('menu.afterBaking') }}{{ t('menu.colon') }}</b> {{ apres.join(', ') }}
+      <strong>{{ t('menu.afterBaking') }}{{ t('menu.colon') }}</strong> {{ apres.join(', ') }}
     </p>
-
     <p
       v-if="extra.length"
-      class="mt-1.5 text-[13px] text-fumo"
+      class="mt-0.5 flex items-center justify-start gap-1 font-sans text-sm text-prod-primary-content/85"
     >
-      {{ t('menu.allergens') }} {{ t('menu.allergensMore') }}{{ t('menu.colon') }} {{ extra.join(', ') }}
+      <UIcon
+        name="i-lucide-info"
+        aria-hidden="true"
+        class="size-4 shrink-0 opacity-80"
+      />
+      <strong class="opacity-80">{{ t('menu.allergens') }} {{ t('menu.allergensMore') }}</strong>
+      <span>{{ extra.join(', ') }}</span>
     </p>
   </article>
 </template>

@@ -1,0 +1,94 @@
+<script setup lang="ts">
+import type { GoogleReview } from '~~/server/services/reviews'
+
+const { data } = await useFetch<{ reviews: GoogleReview[] }>('/api/public/reviews', {
+  key: 'reviews',
+  dedupe: 'defer',
+})
+
+const reviews = computed(() => data.value?.reviews ?? [])
+</script>
+
+<template>
+  <section
+    v-if="reviews.length"
+    aria-labelledby="avis-title"
+    class="overflow-hidden bg-prod-primary py-12 font-inter text-prod-primary-content shadow-inner shadow-prod-base-300/60"
+  >
+    <div class="mx-auto mb-6 max-w-4xl px-4">
+      <SiteProdSectionTitle
+        id="avis-title"
+        light
+      >
+        Ils se sont régalés
+      </SiteProdSectionTitle>
+    </div>
+
+    <div class="flex snap-x snap-mandatory items-center justify-start gap-8 overflow-x-auto px-6 pb-4 xs:gap-12 xs:px-12">
+      <article
+        v-for="review in reviews"
+        :key="review.author_name"
+        class="mx-auto flex shrink-0 grow-0 basis-[88vw] snap-center flex-col justify-between gap-4 rounded-md border border-prod-base-300/70 bg-white/50 px-4 py-6 shadow-lg shadow-prod-base-300/40 xs:h-80 xs:basis-[32rem] xs:px-6 xs:py-7"
+      >
+        <header class="flex w-full flex-col items-center justify-between gap-3 xs:flex-row xs:gap-6">
+          <div class="flex flex-col items-center gap-3 xs:flex-row">
+            <img
+              v-if="review.profile_photo_url"
+              :src="review.profile_photo_url"
+              alt=""
+              width="64"
+              height="64"
+              loading="lazy"
+              class="size-16 rounded-full object-cover"
+            >
+            <div
+              v-else
+              aria-hidden="true"
+              class="grid size-16 place-items-center rounded-full bg-prod-base-300/20 font-cinzel text-lg font-bold text-prod-base-100"
+            >
+              {{ review.author_name.charAt(0).toUpperCase() }}
+            </div>
+
+            <div class="text-center xs:text-left">
+              <p class="text-lg font-bold text-woodsmoke-950 xs:text-xl">
+                {{ review.author_name }}
+              </p>
+              <p class="text-sm font-light text-gray-600 xs:text-base">
+                {{ review.relative_time_description }}
+              </p>
+            </div>
+          </div>
+
+          <span
+            class="flex items-center gap-1"
+            :aria-label="`${review.rating} sur 5 étoiles`"
+          >
+            <UIcon
+              v-for="i in 5"
+              :key="i"
+              name="i-lucide-star"
+              class="size-5"
+              :class="i <= review.rating ? 'fill-coconut-400 text-coconut-400' : 'text-woodsmoke-300'"
+            />
+          </span>
+        </header>
+
+        <div class="flex flex-1 flex-col justify-between gap-3 text-sm xs:text-base">
+          <p class="line-clamp-4 leading-relaxed text-prod-primary-content/90">
+            {{ review.text }}
+          </p>
+          <div>
+            <a
+              :href="review.author_url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center rounded border border-prod-base-100/35 px-3 py-1 text-xs font-medium text-prod-base-100 opacity-75 transition hover:opacity-100"
+            >
+              Afficher l'avis
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</template>

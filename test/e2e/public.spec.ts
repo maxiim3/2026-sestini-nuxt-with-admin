@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  // Le bandeau de message est testé à part : on le considère déjà fermé
+  // La modale de bienvenue est testée à part : on la considère déjà fermée dans les autres tests
   await page.addInitScript(() => {
     const getItem = Storage.prototype.getItem
     Storage.prototype.getItem = function (key: string) {
@@ -15,9 +15,21 @@ test('accueil', async ({ page }) => {
   page.on('pageerror', e => errors.push(String(e)))
   await page.goto('/')
   await expect(page.locator('h1')).toHaveCount(1)
-  // Au moins un lien d'appel visible (en-tête sur ordinateur, barre d'appel sur mobile)
   await expect(page.locator('a[href^="tel:"]:visible').first()).toBeVisible()
+  await expect(page.locator('#prod-newsletter-email')).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test('modale de bienvenue', async ({ browser }, testInfo) => {
+  const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Fermer le message' }).click()
+  await expect(dialog).toHaveCount(0)
+  await page.reload()
+  await page.waitForTimeout(800)
+  await expect(dialog).toHaveCount(0)
 })
 
 test('la carte : sections, filtres et allergènes', async ({ page }) => {
@@ -25,17 +37,22 @@ test('la carte : sections, filtres et allergènes', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/la carte/i)
   const pizzas = page.locator('article[aria-labelledby^="pizza-"]')
   await expect(pizzas).toHaveCount(16)
-  // Aucune pizza sans base n'est végétarienne : la liste se vide
-  await page.getByRole('button', { name: 'Sans base' }).click()
-  await page.getByRole('button', { name: 'Végétarien' }).click()
-  await expect(pizzas).toHaveCount(0)
-  await expect(page.getByText('Aucune pizza ne correspond')).toBeVisible()
-  await page.getByRole('button', { name: 'Réinitialiser' }).click()
-  await page.getByRole('button', { name: 'Végétarien' }).click()
+
+  // Masquer les spéciales puis les réafficher
+  const specialsToggle = page.getByRole('button', { name: 'Pizzas Spéciales' })
+  await specialsToggle.click()
   expect(await pizzas.count()).toBeLessThan(16)
-  // Les allergènes de la pâte sont rappelés une fois en tête de carte, pas sur chaque pizza
+  await specialsToggle.click()
+  await expect(pizzas).toHaveCount(16)
+
+  // Les allergènes de la pâte sont rappelés une fois en tête de carte
   await expect(page.getByText(/contiennent du soja, du gluten et du lait/)).toBeVisible()
-  await expect(page.getByText(/soja, gluten, lait/)).toHaveCount(0)
+
+  // Passage à l'onglet boissons puis retour aux pizzas
+  await page.getByRole('button', { name: 'boissons' }).click()
+  await expect(pizzas).toHaveCount(0)
+  await page.getByRole('button', { name: 'pizzas' }).click()
+  await expect(pizzas).toHaveCount(16)
 })
 
 test('versions traduites', async ({ page }) => {
@@ -52,29 +69,30 @@ test('nous trouver : planning et jamais d’heure de fermeture', async ({ page }
   const first = await rows.count()
   expect(first).toBeGreaterThan(0)
   const more = page.getByRole('button', { name: 'Voir les deux semaines suivantes' })
-  // En émulation mobile, le défilement automatique de Playwright juste avant le clic perd l'événement
-  // (iframe de la carte sur la page) : on fait défiler d'abord, comme le ferait un visiteur
   await more.scrollIntoViewIfNeeded()
   await more.click()
   await expect.poll(() => rows.count()).toBeGreaterThan(first)
   await expect(page.locator('body')).not.toContainText(/jusqu/i)
 })
 
-test('bandeau de message programmé', async ({ browser }, testInfo) => {
-  const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
-  await page.goto('/', { waitUntil: 'networkidle' })
-  const notice = page.locator('[role="status"]')
-  await expect(notice).toBeVisible({ timeout: 15_000 })
-  await page.getByRole('button', { name: 'Fermer le message' }).click()
-  await page.reload()
-  await page.waitForTimeout(1200)
-  await expect(notice).toHaveCount(0)
-})
+test('pages locales, redirections 301 et SEO', async ({ page, request }) => {
+  await page.goto('/pignan')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(/Pignan/)
+  const cityJsonLd = await page.locator('script[type="application/ld+json"]').allTextContents()
+  expect(cityJsonLd.join('')).toContain('"FAQPage"')
 
-test('SEO : données structurées, llms.txt, manifeste', async ({ page, request }) => {
+  const sitemapRes = await request.get('/sitemap.xml')
+  expect(sitemapRes.ok()).toBe(true)
+  expect(await sitemapRes.text()).toContain('/pignan')
+
+  const homeRedirect = await request.get('/home', { maxRedirects: 0 })
+  expect(homeRedirect.status()).toBe(301)
+  const accueilRedirect = await request.get('/accueil', { maxRedirects: 0 })
+  expect(accueilRedirect.status()).toBe(301)
+
   await page.goto('/la-carte')
-  const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents()
-  expect(jsonLd.join('')).toContain('"Menu"')
+  const cardJsonLd = await page.locator('script[type="application/ld+json"]').allTextContents()
+  expect(cardJsonLd.join('')).toContain('"Menu"')
   expect((await request.get('/llms.txt')).ok()).toBe(true)
   const manifest = await (await request.get('/manifest.webmanifest')).json()
   expect(manifest.shortcuts).toHaveLength(3)

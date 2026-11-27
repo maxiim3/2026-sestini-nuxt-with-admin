@@ -1,0 +1,78 @@
+<script setup lang="ts">
+const brand = useBrand()
+const contact = useContact()
+</script>
+
+<template>
+  <section class="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-prod-base-100 px-4 pb-14 pt-24 text-prod-primary md:pt-28">
+    <img
+      src="/images/accueil-four.jpg"
+      alt=""
+      fetchpriority="high"
+      class="absolute inset-0 size-full object-cover object-[65%_60%] opacity-50 md:object-center"
+    >
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-gradient-to-b from-prod-base-100/75 via-prod-base-100/45 to-prod-base-100/95"
+    />
+
+    <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-6 text-center md:gap-8">
+      <SiteLogoLogoMainLogo
+        role="img"
+        :aria-label="brand.name"
+        class="w-48 sm:w-64 md:w-80"
+      />
+
+      <h1 class="font-cinzel text-2xl font-semibold uppercase tracking-wide text-prod-primary sm:text-3xl md:text-4xl">
+        La pizza au feu de bois à emporter
+      </h1>
+
+      <p class="max-w-xl text-base text-prod-primary/90 sm:text-lg">
+        Du mercredi au dimanche dès 18h, à Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.
+      </p>
+
+      <SiteTonightBanner
+        placement="hero"
+        show-city-link
+      />
+
+      <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+        <SiteProdActionButton
+          :href="contact.phoneHref"
+          variant="primary"
+          icon="i-lucide-phone"
+          track="call_clicked"
+          placement="hero"
+        >
+          Appeler
+          <br>
+          {{ contact.phone }}
+        </SiteProdActionButton>
+
+        <SiteProdActionButton
+          href="#ce-soir"
+          variant="secondary"
+          icon="i-lucide-map-pin"
+          track="home_where_clicked"
+          placement="hero"
+        >
+          Nous trouver
+          <br>
+          ce soir
+        </SiteProdActionButton>
+
+        <SiteProdActionButton
+          href="/la-carte"
+          variant="secondary"
+          icon="i-lucide-utensils"
+          track="home_menu_clicked"
+          placement="hero"
+        >
+          Voir
+          <br>
+          la carte
+        </SiteProdActionButton>
+      </div>
+    </div>
+  </section>
+</template>
