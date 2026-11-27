@@ -249,6 +249,7 @@ But : <une phrase>
 Fichiers autorisés : <liste>      Interdits : database/, app/pages/atelier/ (sauf mention)
 Références : captures public/_maquette/prod/<page>-{desktop,mobile}.png
 Contexte : squelette repomix lot-<n>.xml + types de useSite()
+Skill autorisée : tdd (seams : <liste>) | aucune   — voir docs/consigne-orchestrateur.md, « Skills »
 Règles : commandes via rtk ; contenu via useSite()/i18n ; tracking via data-track avec les noms du tableau PostHog ; aucune dépendance ajoutée
 Fini quand : typecheck, lint, ast-grep scan, tests et e2e du lot verts ; diff visuel < 2 % ; rapport de 10 lignes max (fait, écarts, doutes)
 ```

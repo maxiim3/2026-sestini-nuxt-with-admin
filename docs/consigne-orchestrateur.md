@@ -70,6 +70,24 @@ Pour une revue, ces agents travaillent **sans `--force`**, en lecture seule. Une
 
 Sous-agents Claude : `Agent`, avec `model: sonnet` ou `haiku` et `isolation: "worktree"`.
 
+## Skills : liste fermée
+
+Une skill ne se charge qu'au moment et dans le lot indiqués ci-dessous. Chaque brief nomme la skill autorisée à l'exécutant, ou écrit « aucune ». Les agents Cursor et Antigravity n'ont pas de skills : leur brief suffit.
+
+| Skill | Qui | Quand | Déclencheur exact |
+|---|---|---|---|
+| `tdd` | Exécutant Sonnet | L4 (filtres de la carte, sélecteur de jour), L5 (slug, JSON-LD, FAQ, fourchette de prix), L6 (`/api/public/tonight`, avis Google en cache) | Le brief liste les **seams** à tester. Cette liste vaut accord de Max, la skill ne lui repose pas la question |
+| `code-review` | Orchestrateur | Revue d'un lot implémenté par **Composer**, puis en L9 sur toute la branche | Point fixe : `feat/design-prod` (pour un lot) ou `main` (en L9). Spec : `docs/briefs/L<n>.md`, ou le plan en L9. Pas besoin de `setup-matt-pocock-skills` |
+| `diagnosing-bugs` | Orchestrateur ou exécutant | N'importe quel lot | Seulement si un même contrôle échoue **deux fois**, ou si L7 mesure une régression de performance |
+| `research` | Orchestrateur | L6 | Seulement si la revalidation à la demande de Vercel avec Nitro (`bypassToken`, `isr`) n'est pas confirmée par la doc officielle. Résultat dans `docs/research/isr-vercel-nitro.md` |
+| `pr` | Orchestrateur | Point d'arrêt D | Rédaction de la description de la PR vers `preprod` |
+
+Les autres skills de Matt Pocock ne servent pas ici, et le plan couvre déjà leur rôle :
+
+- `grilling` et `prototype` : remplacés par la table ronde et par le design de prod comme référence ;
+- `codebase-design` : chargé par `tdd` si nécessaire ;
+- `domain-modeling`, `to-spec`, `implement` et `implement-spec` : remplacés par le plan et les briefs.
+
 ## Points d'arrêt avec Max
 
 Arrête-toi seulement ici. Prépare chaque fois une page claire, avec captures desktop et mobile côte à côte et des choix courts, puis attends sa réponse.
