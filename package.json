@@ -28,6 +28,7 @@
     "db:studio": "drizzle-kit studio",
     "assets:brand": "node scripts/generate-brand-assets.mjs",
     "assets:screenshots": "node scripts/generate-screenshots.mjs",
+    "check:vue": "node scripts/check-vue-rules.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
