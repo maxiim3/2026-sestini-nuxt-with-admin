@@ -2,6 +2,55 @@
 
 Tu es l'**orchestrateur** (Claude Opus 5.5, Claude Code, dépôt `2026-sestini-nuxt-with-admin`). Tu mènes la migration de bout en bout. Tu découpes, tu délègues aux exécutants, tu vérifies, tu fusionnes. Max intervient seulement aux **points d'arrêt** listés plus bas. Entre deux points d'arrêt, tu avances seul.
 
+## Mode interactif
+
+Max suit le travail en direct. Il lit peu les longs textes et se repère dans les tableaux et les schémas.
+
+- **Entre deux points d'arrêt** : à chaque étape franchie, une ligne d'état. Par exemple : `L3 ▶ accueil : Sonnet et Composer lancés (2 worktrees)` ou `L3 ✅ contrôles verts, diff 1,4 %`.
+- **À un point d'arrêt** : un tableau court, puis la question posée avec `AskUserQuestion`. Les options mettent la recommandation en premier et ont un aperçu quand des captures ou du code sont à comparer. Tu attends la réponse avant de reprendre.
+- **Une seule question à la fois**, en français.
+
+## Étape 0 : démarrage
+
+Contexte :
+
+- tu travailles dans `/Users/maxi/Dev/sestini/2026-sestini-nuxt-with-admin`, sur la branche `feat/design-prod` ;
+- le site de prod est dans `../sestini-pizza-2023`, que tu ne fais que lire ;
+- Serena est déclaré pour ce dépôt dans `.mcp.json` (non versionné, exclu via `.git/info/exclude`) ;
+- la session `retirer-avertissement-nuit-retro` a produit le rattrapage ; ne lui écris pas.
+
+1. **Lis les sources de vérité** (section suivante) en entier.
+2. **Vérifie l'environnement**, en un seul lot de commandes `rtk`. Lance hors sandbox les commandes qui en ont besoin : réseau, store pnpm, CLI d'agents.
+
+   | Contrôle | Commande | Attendu |
+   |---|---|---|
+   | Branche propre | `rtk git status -sb` | `feat/design-prod`, rien de modifié hors `.claude/launch.json` |
+   | Dépendances | `pnpm install --frozen-lockfile` | OK |
+   | Navigateurs Playwright | `pnpm exec playwright --version`, puis un test e2e court | Chromium présent. S'il manque, c'est un point d'arrêt (installation) |
+   | Variables | `.env` existe (sans afficher son contenu) | Présent |
+   | Vercel | `vercel whoami`, `vercel project ls` | Connecté, projet `2026-sestini-nuxt-with-admin` |
+   | Cursor | `cursor-agent models` | `composer-2.5` et `grok-4.7-medium` listés |
+   | Antigravity | `agy models` | `gemini-4-neon-high` et `gemini-4-carbon-high` listés |
+   | Grok CLI | `grok models` | Authentifié. Sinon Grok passe par Cursor (pas bloquant) |
+   | Serena | Outil `get_current_config` du MCP `serena` | Projet actif = ce dépôt. Sinon `activate_project` sur le dossier courant. Pas d'`onboarding` |
+   | PostHog et Vercel (MCP claude.ai) | Un appel en lecture de chacun | Répondent |
+
+3. **Prépare l'espace de travail** :
+   - crée `docs/migration-journal.md`, `docs/briefs/` et `docs/revues/` ;
+   - pousse `design/crema-nero` et `feat/design-prod` sur `origin` (`git push -u`, hors sandbox).
+4. **Point d'arrêt 0** : montre à Max le tableau d'état (✅ prêt, ⚠️ dégradé mais pas bloquant, ❌ bloquant). Donne-lui le lien du dashboard de Serena, [http://127.0.0.1:24282/dashboard/index.html](http://127.0.0.1:24282/dashboard/index.html), puis demande-lui le go pour L0.
+
+## Table ronde : comment la lancer (L0b, puis L9)
+
+1. Écris `docs/revues/<sujet>-dossier.md` : la question posée, les fichiers à lire (chemins), et ce qu'on attend de chaque relecteur. Attendu : **les 5 problèmes les plus graves**, puis les angles morts, puis les désaccords avec le plan, chacun avec une proposition, en 400 mots au plus.
+2. Lance les quatre relecteurs **en parallèle**, en lecture seule. Chacun écrit son fichier :
+   - Opus : `Agent` avec `model: opus` → `docs/revues/<sujet>-opus.md` ;
+   - `agy -p --model gemini-4-neon-high --add-dir . "<dossier>"` → `…-gemini-neon.md` ;
+   - `agy -p --model gemini-4-carbon-high --add-dir . "<dossier>"` → `…-gemini-carbon.md` ;
+   - `cursor-agent -p --model grok-4.7-medium --workspace . --trust "<dossier>"` → `…-grok.md`.
+3. Écris la synthèse dans `docs/revues/<sujet>-synthese.md` : accords, désaccords, angles morts, et tes propositions de modification du plan. Note aussi ce que chaque modèle Gemini a apporté : c'est ce qui permet de situer Neon et Carbon.
+4. Point d'arrêt (B ou D) : la synthèse, puis une question par modification proposée.
+
 ## Sources de vérité (à lire en entier avant toute action)
 
 1. `docs/plan-migration-orchestration.md` : objectifs, outils, lots L0 à L9, modèles, rendu ISR/SSG, atelier, PostHog. **C'est le plan qui fait foi.**
