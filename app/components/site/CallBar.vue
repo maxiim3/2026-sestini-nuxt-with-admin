@@ -1,47 +1,51 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const route = useRoute()
 const contact = useContact()
-const localePath = useLocalePath()
+const visible = ref(false)
+
+function updateVisibility() {
+  visible.value = window.scrollY > window.innerHeight * 0.6
+}
+
+onMounted(() => {
+  updateVisibility()
+  window.addEventListener('scroll', updateVisibility, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateVisibility)
+})
+
+const whereHref = computed(() => (route.path === '/' ? '#ce-soir' : '/nous-trouver'))
 </script>
 
 <template>
-  <nav
-    class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-[1fr_1fr_1.3fr] border-t border-nero-line bg-nero pb-[env(safe-area-inset-bottom)] text-crema md:hidden"
-    :aria-label="t('nav.callFull')"
+  <div
+    class="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-prod-primary/15 bg-prod-base-100/90 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] font-inter backdrop-blur transition-transform duration-300 md:hidden"
+    :class="!visible && 'pointer-events-none translate-y-full'"
+    :aria-hidden="!visible"
   >
-    <NuxtLink
-      :to="localePath('la-carte')"
-      class="flex h-17 flex-col items-center justify-center gap-1 text-xs font-semibold"
-      active-class="text-abricot"
-    >
-      <UIcon
-        name="i-lucide-menu"
-        class="size-[18px]"
-      />
-      {{ t('nav.menu') }}
-    </NuxtLink>
-    <NuxtLink
-      :to="localePath('nous-trouver')"
-      class="flex h-17 flex-col items-center justify-center gap-1 text-xs font-semibold"
-      active-class="text-abricot"
-    >
-      <UIcon
-        name="i-lucide-map-pin"
-        class="size-[18px]"
-      />
-      {{ t('nav.findUs') }}
-    </NuxtLink>
-    <a
+    <SiteProdActionButton
       :href="contact.phoneHref"
-      class="flex h-17 items-center justify-center gap-2 bg-rosso text-[15px] font-semibold"
-      data-track="call_clicked"
-      data-track-source="call-bar"
+      variant="primary"
+      icon="i-lucide-phone"
+      track="call_clicked"
+      placement="barre-mobile"
+      class="max-w-none flex-1"
     >
-      <UIcon
-        name="i-lucide-phone"
-        class="size-[18px]"
-      />
-      {{ t('nav.call') }}
-    </a>
-  </nav>
+      Appeler
+      <br>
+      {{ contact.phone }}
+    </SiteProdActionButton>
+    <SiteProdActionButton
+      :href="whereHref"
+      variant="secondary"
+      icon="i-lucide-map-pin"
+      track="home_where_clicked"
+      placement="barre-mobile"
+      class="max-w-none flex-1"
+    >
+      Où ce soir ?
+    </SiteProdActionButton>
+  </div>
 </template>
