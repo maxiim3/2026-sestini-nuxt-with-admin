@@ -314,3 +314,16 @@ export const auditLog = sqliteTable('audit_log', {
   error: text('error'),
   createdAt: createdAt(),
 })
+
+// ─── Collecte d'emails (passation & rétention) ────────────────────────────
+
+export const newsletterSubscribers = sqliteTable('newsletter_subscribers', {
+  id: id(),
+  email: text('email').notNull().unique(),
+  preferredCity: text('preferred_city'),
+  source: text('source').notNull().default('home'),
+  status: text('status', { enum: ['active', 'unsubscribed'] }).notNull().default('active'),
+  unsubscribeToken: text('unsubscribe_token').notNull().unique(),
+  consentAt: text('consent_at').notNull(),
+  createdAt: createdAt(),
+})

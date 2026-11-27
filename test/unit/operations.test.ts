@@ -28,14 +28,14 @@ describe('moteur d’écriture', () => {
   it('importe la carte actuelle', async () => {
     const menu = await loadMenu(db)
     expect(menu?.name).toBe('Automne-Hiver 2026')
-    expect(menu?.sections.flatMap(s => s.pizzas)).toHaveLength(16)
+    expect(menu?.sections.flatMap(s => s.pizzas)).toHaveLength(15)
   })
 
   it('crée une pizza avec ses ingrédients via un alias, ingrédients inconnus créés', async () => {
     const result = await commitOperations(db, 'Nouvelle PDM', [
       { op: 'create', entity: 'pizza', ref: '$pdm', data: { slug: 'la-truffe', name: 'La Truffe', baseKind: 'creme', baseLabel: 'Crème fraîche', priceCents: 1950 } },
       { op: 'setPizzaIngredients', pizzaId: '$pdm', avant: ['Mozzarella Fior di Latte'], apres: ['Copeaux de truffe noire'] },
-      { op: 'create', entity: 'featured', data: { pizzaId: '$pdm', showInModal: true } },
+      { op: 'create', entity: 'featured', data: { pizzaId: '$pdm', showInModal: true, priority: 10 } },
     ], actor)
     expect(result.revisions).toBeGreaterThanOrEqual(4)
 

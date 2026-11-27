@@ -48,6 +48,11 @@ function i18nOf(fields: Record<string, Tri | undefined>) {
 const ARCHIVED_AT = '2026-10-20T00:00:00.000Z'
 
 export const SITE_SETTINGS = {
+  'site.brand': {
+    name: 'Sestini Pizza',
+    shortName: 'Sestini',
+    tagline: 'La pizza au feu de bois',
+  },
   'site.contact': {
     phone: '07 88 52 91 78',
     email: 'sestini.pizza@gmail.com',
@@ -163,14 +168,22 @@ export async function seedDatabase(db: Database): Promise<boolean> {
       })))
     }
 
-    // Anciennes pizzas du moment (archivées, servent de modèles)
-    await tx.insert(s.featuredPizzas).values(data.featured.map(f => ({
-      pizzaId: pizzaId.get(f.pizza)!,
-      title: f.title,
-      pitch: `Archive : ${f.period}`,
-      showInModal: true,
-      archivedAt: ARCHIVED_AT,
-    })))
+    // Pizzas du moment (La Tartufo active ; les autres archivées servent de modèles)
+    await tx.insert(s.featuredPizzas).values(data.featured.map((f) => {
+      const active = f.pizza === 'la-tartufo'
+      return {
+        pizzaId: pizzaId.get(f.pizza)!,
+        title: active ? 'La Pizza du Moment' : f.title,
+        pitch: active
+          ? 'Crème de champignons, mozzarella Fior di Latte, jambon cuit à la truffe, burrata à la truffe, mâche et huile d\'olive à la truffe.'
+          : `Archive : ${f.period}`,
+        showOnHome: true,
+        showOnMenu: true,
+        showInModal: true,
+        priority: 0,
+        archivedAt: active ? null : ARCHIVED_AT,
+      }
+    }))
 
     await tx.insert(s.drinks).values(data.drinks.map(d => ({ ...d, i18n: i18nOf({ name: tr.drinks[d.name] }) })))
     await tx.insert(s.supplements).values(data.supplements.map(x => ({ ...x, i18n: i18nOf({ label: tr.supplements[x.label] }) })))

@@ -24,7 +24,7 @@ test('la carte : sections, filtres et allergènes', async ({ page }) => {
   await page.goto('/la-carte')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/la carte/i)
   const pizzas = page.locator('article[aria-labelledby^="pizza-"]')
-  await expect(pizzas).toHaveCount(16)
+  await expect(pizzas).toHaveCount(15)
   // Aucune pizza sans base n'est végétarienne : la liste se vide
   await page.getByRole('button', { name: 'Sans base' }).click()
   await page.getByRole('button', { name: 'Végétarien' }).click()
@@ -32,7 +32,7 @@ test('la carte : sections, filtres et allergènes', async ({ page }) => {
   await expect(page.getByText('Aucune pizza ne correspond')).toBeVisible()
   await page.getByRole('button', { name: 'Réinitialiser' }).click()
   await page.getByRole('button', { name: 'Végétarien' }).click()
-  expect(await pizzas.count()).toBeLessThan(16)
+  expect(await pizzas.count()).toBeLessThan(15)
   // Les allergènes de la pâte sont rappelés une fois en tête de carte, pas sur chaque pizza
   await expect(page.getByText(/contiennent du soja, du gluten et du lait/)).toBeVisible()
   await expect(page.getByText(/soja, gluten, lait/)).toHaveCount(0)
