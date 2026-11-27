@@ -136,5 +136,117 @@
   },
   "notice": {
     "close": "Chiudi il messaggio"
+  },
+  "neon": {
+    "hero": {
+      "kicker": "Furgone pizza al forno a legna · Hérault",
+      "titleStart": "La vera pizza",
+      "titleHighlight": "al forno a legna",
+      "titleEnd": "vicino a voi.",
+      "lead": "Impasto artigianale maturato 24–72 ore, ingredienti freschi di stagione e fiamma viva — da asporto ogni sera al furgone.",
+      "callCta": "Chiama · {phone}",
+      "menuCta": "Vedi il menù",
+      "statusOpen": "Aperto stasera a {city} · dalle {time}",
+      "statusLater": "Stasera dalle {time} a {city}",
+      "statusNext": "Prossimo fuoco: {day} a {city}",
+      "statusClosed": "Il forno riposa stasera",
+      "dockTitle": "Le tappe della settimana",
+      "dockSeeAll": "Tutto il calendario",
+      "tonightBadge": "Stasera",
+      "fromTime": "dalle {time}",
+      "directions": "Indicazioni Google Maps",
+      "restTitle": "Il forno riposa in questa giornata",
+      "restHint": "Ritrovate il furgone nella prossima serata di apertura del giro.",
+      "jumpNext": "Vai alla prossima serata"
+    },
+    "featured": {
+      "badge": "Edizione limitata · Quantità limitate",
+      "compoBase": "Base",
+      "compoOven": "In forno",
+      "compoAfter": "All'uscita dal forno",
+      "callCta": "Chiama · {phone}",
+      "menuLink": "Vedi tutto il menù"
+    },
+    "quickMenu": {
+      "kicker": "La Voglia di Stasera",
+      "title": "Scegliete prima di chiamare",
+      "subtitle": "Anteprima del menù di stagione, steso a mano e cotto su pietra rovente.",
+      "tabs": {
+        "all": "Tutte",
+        "tomate": "Base pomodoro",
+        "creme": "Panna fresca",
+        "vegetarian": "Vegetariane"
+      },
+      "vegetarianBadge": "Veg",
+      "empty": "Nessuna pizza in questa categoria nel menù attuale.",
+      "reset": "Mostra tutte le pizze",
+      "seeFullMenu": "Scopri tutto il menù"
+    },
+    "club": {
+      "kicker": "Il Club del Furgone",
+      "title": "Non perdete il prossimo menù di stagione",
+      "lead": "Ricevete i nuovi menù stagionali, la Pizza del Momento e le novità importanti del furgone e del giro.",
+      "villageLabel": "Il vostro paese abituale (facoltativo)",
+      "emailLabel": "Il vostro indirizzo e-mail",
+      "emailPlaceholder": "voi{'@'}esempio.it",
+      "submit": "Iscriviti al Club",
+      "submitting": "Iscrizione…",
+      "reassurance": "Zero spam, promesso. Solo vere notizie dal furgone · Disiscrizione in 1 clic.",
+      "success": "Benvenuti nel Club! Riceverete le prossime notizie del furgone via e-mail.",
+      "reactivated": "Bentornati nel Club! La vostra iscrizione è di nuovo attiva.",
+      "already": "Fate già parte del Club del Furgone! La preferenza del paese è aggiornata.",
+      "errorGeneric": "Impossibile completare l'iscrizione al momento. Riprova tra poco.",
+      "errorInvalid": "Inserisci un indirizzo e-mail valido."
+    },
+    "craft": {
+      "kicker": "Mestiere e recensioni",
+      "title": "Un gesto autentico, prodotti veri",
+      "photoCaption": "Stese a mano e tagliate fumanti direttamente al banco del furgone.",
+      "pillars": {
+        "doughTitle": "Impasto maturato 24–72 ore",
+        "doughText": "Lenta maturazione a freddo per un cornicione alveolato, croccante e leggero.",
+        "fireTitle": "Cottura nel forno a legna",
+        "fireText": "Forno tradizionale a fiamma viva: cottura rapida, crosta dorata e vero profumo di brace.",
+        "sourcingTitle": "Prodotti DOP e dell'Hérault",
+        "sourcingText": "Mozzarella fior di latte, salumi italiani selezionati e produttori locali di stagione."
+      },
+      "ratingLabel": "Valutazione Google",
+      "ratingScore": "4,9",
+      "ratingScale": "/ 5",
+      "googleLink": "Leggi le recensioni su Google",
+      "reviews": {
+        "r1Quote": "Impasto incredibilmente leggero e condimenti generosi. Chiamiamo alle 18 appena il furgone arriva a Pignan!",
+        "r1Author": "Camille R.",
+        "r1Place": "Pignan",
+        "r2Quote": "Le migliori pizze a legna della zona. La Pizza del Momento è sempre una scoperta e l'accoglienza è fantastica.",
+        "r2Author": "Thomas L.",
+        "r2Place": "Vic-la-Gardiole",
+        "r3Quote": "Ingredienti freschi che sanno davvero di buono, cottura impeccabile e servizio rapido anche il venerdì sera.",
+        "r3Author": "Sophie M.",
+        "r3Place": "Villeneuve-lès-Maguelone"
+      }
+    },
+    "order": {
+      "kicker": "Semplice e veloce",
+      "title": "Ordinare in 3 gesti",
+      "subtitle": "Ordine al telefono o direttamente al furgone. Ritiro caldo sul posto, senza intermediari.",
+      "step1Title": "Scegliete dal menù",
+      "step1Text": "Sfogliate le basi pomodoro, panna fresca e la Pizza del Momento prima di chiamare.",
+      "step1Link": "Apri il menù",
+      "step2Title": "Chiamate dalle 18 o passate al furgone",
+      "step2Text": "Una chiamata al {phone} per prenotare l'orario, oppure ordinate davanti al forno.",
+      "step3Title": "Ritiro caldo sul posto",
+      "step3Text": "Pagamento con carta o contanti direttamente al furgone.",
+      "step3Note": "Non accettiamo assegni né buoni pasto.",
+      "locationReminder": "Il furgone cambia paese a seconda della sera.",
+      "locationLink": "Verifica la tappa di stasera",
+      "pwaKicker": "Scorciatoia mobile",
+      "pwaTitle": "Tenete il furgone in tasca",
+      "pwaText": "Accedete al menù, alla tappa di stasera e alla chiamata in 1 tocco dalla schermata home.",
+      "pwaInstallBtn": "Installa l'app",
+      "pwaInstalled": "App già installata su questo dispositivo",
+      "pwaTipIos": "iPhone (Safari): tocca Condividi poi «Aggiungi alla schermata Home».",
+      "pwaTipAndroid": "Android (Chrome): apri il menu ⋮ poi «Installa app»."
+    }
   }
 }

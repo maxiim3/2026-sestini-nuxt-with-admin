@@ -136,5 +136,117 @@
   },
   "notice": {
     "close": "Cerrar el mensaje"
+  },
+  "neon": {
+    "hero": {
+      "kicker": "Camión pizza al horno de leña · Hérault",
+      "titleStart": "La auténtica pizza",
+      "titleHighlight": "al horno de leña",
+      "titleEnd": "cerca de ti.",
+      "lead": "Masa casera madurada de 24 a 72h, productos frescos de temporada y llama viva — para llevar cada noche en el camión.",
+      "callCta": "Llamar · {phone}",
+      "menuCta": "Ver la carta",
+      "statusOpen": "Abierto esta noche en {city} · desde las {time}",
+      "statusLater": "Esta noche desde las {time} en {city}",
+      "statusNext": "Próximo fuego: {day} en {city}",
+      "statusClosed": "El horno descansa esta noche",
+      "dockTitle": "La ruta de la semana",
+      "dockSeeAll": "Todo el calendario",
+      "tonightBadge": "Esta noche",
+      "fromTime": "desde las {time}",
+      "directions": "Cómo llegar en Google Maps",
+      "restTitle": "El horno descansa este día",
+      "restHint": "Encuentra el camión en la próxima noche de apertura de la ruta.",
+      "jumpNext": "Ver la próxima noche"
+    },
+    "featured": {
+      "badge": "Edición efímera · Cantidades limitadas",
+      "compoBase": "Base",
+      "compoOven": "Al horno",
+      "compoAfter": "Al salir del horno",
+      "callCta": "Llamar · {phone}",
+      "menuLink": "Ver toda la carta"
+    },
+    "quickMenu": {
+      "kicker": "El Antojo de Esta Noche",
+      "title": "Elige tu pizza antes de llamar",
+      "subtitle": "Un adelanto de la carta de temporada, estirada a mano y horneada sobre piedra ardiente.",
+      "tabs": {
+        "all": "Todas",
+        "tomate": "Base tomate",
+        "creme": "Crema fresca",
+        "vegetarian": "Vegetarianas"
+      },
+      "vegetarianBadge": "Veg",
+      "empty": "No hay pizzas en esta categoría en la carta actual.",
+      "reset": "Mostrar todas las pizzas",
+      "seeFullMenu": "Descubrir toda la carta"
+    },
+    "club": {
+      "kicker": "El Club del Camión",
+      "title": "No te pierdas la próxima carta de temporada",
+      "lead": "Recibe nuestras nuevas cartas de temporada, la Pizza del Momento y las noticias importantes del camión y su ruta.",
+      "villageLabel": "Tu pueblo habitual (opcional)",
+      "emailLabel": "Tu correo electrónico",
+      "emailPlaceholder": "tu{'@'}ejemplo.es",
+      "submit": "Unirme al Club",
+      "submitting": "Enviando…",
+      "reassurance": "Cero spam, prometido. Solo noticias reales del camión · Baja en 1 clic.",
+      "success": "¡Bienvenido al Club! Recibirás las próximas noticias del camión por correo.",
+      "reactivated": "¡Qué alegría verte de vuelta! Tu suscripción vuelve a estar activa.",
+      "already": "¡Ya formas parte del Club del Camión! Hemos actualizado tu pueblo favorito.",
+      "errorGeneric": "No pudimos completar tu inscripción ahora mismo. Inténtalo de nuevo en un momento.",
+      "errorInvalid": "Introduce una dirección de correo válida."
+    },
+    "craft": {
+      "kicker": "Oficio y reseñas",
+      "title": "Un gesto franco, productos de verdad",
+      "photoCaption": "Estiradas a mano y cortadas calientes en la barra del camión.",
+      "pillars": {
+        "doughTitle": "Masa madurada 24 a 72h",
+        "doughText": "Fermentación lenta en frío para una corteza aireada, crujiente y muy ligera.",
+        "fireTitle": "Cocción al horno de leña",
+        "fireText": "Horno tradicional de llama viva: cocción rápida, borde dorado y auténtico aroma a brasa.",
+        "sourcingTitle": "Productos DOP y Hérault",
+        "sourcingText": "Mozzarella fior di latte, embutidos italianos seleccionados y productores locales de temporada."
+      },
+      "ratingLabel": "Valoración en Google",
+      "ratingScore": "4,9",
+      "ratingScale": "/ 5",
+      "googleLink": "Leer reseñas en Google",
+      "reviews": {
+        "r1Quote": "Masa increíblemente ligera e ingredientes generosos. ¡Llamamos a las 18h en cuanto el camión pasa por Pignan!",
+        "r1Author": "Camille R.",
+        "r1Place": "Pignan",
+        "r2Quote": "Las mejores pizzas al horno de leña de la zona. La Pizza del Momento siempre sorprende y el trato es genial.",
+        "r2Author": "Thomas L.",
+        "r2Place": "Vic-la-Gardiole",
+        "r3Quote": "Ingredientes frescos que saben de verdad, cocción perfecta y servicio ágil incluso los viernes.",
+        "r3Author": "Sophie M.",
+        "r3Place": "Villeneuve-lès-Maguelone"
+      }
+    },
+    "order": {
+      "kicker": "Fácil y rápido",
+      "title": "Pedir en 3 gestos",
+      "subtitle": "Pedido por teléfono o directamente en el camión. Recogida caliente en el sitio, sin comisiones.",
+      "step1Title": "Elige en la carta",
+      "step1Text": "Explora nuestras bases de tomate, crema fresca y la Pizza del Momento antes de llamar.",
+      "step1Link": "Abrir la carta",
+      "step2Title": "Llama desde las 18h o acércate",
+      "step2Text": "Llama al {phone} para reservar tu hora, o pide directamente delante del horno.",
+      "step3Title": "Recogida caliente en el sitio",
+      "step3Text": "Pago con tarjeta bancaria o en efectivo directamente en el camión.",
+      "step3Note": "No aceptamos cheques ni tickets restaurante.",
+      "locationReminder": "El camión cambia de pueblo según la noche.",
+      "locationLink": "Comprobar el lugar de esta noche",
+      "pwaKicker": "Acceso móvil",
+      "pwaTitle": "Lleva el camión en tu bolsillo",
+      "pwaText": "Consulta la carta, el pueblo de esta noche y llama en 1 toque desde tu pantalla de inicio.",
+      "pwaInstallBtn": "Instalar aplicación",
+      "pwaInstalled": "Aplicación instalada en este dispositivo",
+      "pwaTipIos": "iPhone (Safari): toca Compartir y luego «Añadir a pantalla de inicio».",
+      "pwaTipAndroid": "Android (Chrome): abre el menú ⋮ y luego «Instalar aplicación»."
+    }
   }
 }

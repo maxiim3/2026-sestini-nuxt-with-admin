@@ -136,5 +136,117 @@
   },
   "notice": {
     "close": "Close the message"
+  },
+  "neon": {
+    "hero": {
+      "kicker": "Wood-fired pizza truck · Hérault",
+      "titleStart": "Authentic pizza",
+      "titleHighlight": "fired over wood",
+      "titleEnd": "near you tonight.",
+      "lead": "Homemade dough matured 24 to 72 hours, fresh seasonal produce and live flames — baked to take away each evening.",
+      "callCta": "Call · {phone}",
+      "menuCta": "See the menu",
+      "statusOpen": "Open tonight in {city} · from {time}",
+      "statusLater": "Tonight from {time} in {city}",
+      "statusNext": "Next fire: {day} in {city}",
+      "statusClosed": "The oven is resting tonight",
+      "dockTitle": "This week's stops",
+      "dockSeeAll": "Full schedule",
+      "tonightBadge": "Tonight",
+      "fromTime": "from {time}",
+      "directions": "Google Maps directions",
+      "restTitle": "The oven rests on this day",
+      "restHint": "Catch the truck on the next open evening of the tour.",
+      "jumpNext": "Jump to next evening"
+    },
+    "featured": {
+      "badge": "Limited edition · While stocks last",
+      "compoBase": "Base",
+      "compoOven": "In the oven",
+      "compoAfter": "Out of the oven",
+      "callCta": "Call · {phone}",
+      "menuLink": "See the full menu"
+    },
+    "quickMenu": {
+      "kicker": "Tonight's Craving",
+      "title": "Pick your pizza before calling",
+      "subtitle": "A preview of the current seasonal menu, hand-stretched and blistered on hot stone.",
+      "tabs": {
+        "all": "All",
+        "tomate": "Tomato base",
+        "creme": "Crème fraîche",
+        "vegetarian": "Vegetarian"
+      },
+      "vegetarianBadge": "Veggie",
+      "empty": "No pizza in this category on the current menu.",
+      "reset": "Show all pizzas",
+      "seeFullMenu": "Explore the full menu"
+    },
+    "club": {
+      "kicker": "The Truck Club",
+      "title": "Never miss the next seasonal menu",
+      "lead": "Get early alerts for new seasonal menus, the Pizza of the Moment and key updates about the truck and its tour.",
+      "villageLabel": "Your usual village (optional)",
+      "emailLabel": "Your email address",
+      "emailPlaceholder": "you{'@'}example.com",
+      "submit": "Join the Club",
+      "submitting": "Joining…",
+      "reassurance": "Zero spam, ever. Only real truck updates · 1-click unsubscribe.",
+      "success": "Welcome to the Club! You'll receive the next truck updates by email.",
+      "reactivated": "Welcome back to the Club! Your subscription is active again.",
+      "already": "You're already part of the Truck Club! Your village preference has been saved.",
+      "errorGeneric": "We couldn't complete your signup right now. Please try again shortly.",
+      "errorInvalid": "Please enter a valid email address."
+    },
+    "craft": {
+      "kicker": "Craft & reviews",
+      "title": "Honest craft, seasonal produce",
+      "photoCaption": "Hand-stretched and sliced piping hot right at the truck counter.",
+      "pillars": {
+        "doughTitle": "24 to 72h matured dough",
+        "doughText": "Slow cold fermentation for an airy, crisp and light-to-digest crust.",
+        "fireTitle": "Wood-fired baking",
+        "fireText": "Traditional live wood oven: quick flash bake, blistered edge and real ember aroma.",
+        "sourcingTitle": "DOP & Hérault producers",
+        "sourcingText": "Fior di latte mozzarella, cured Italian meats and local seasonal harvests."
+      },
+      "ratingLabel": "Google customer rating",
+      "ratingScore": "4.9",
+      "ratingScale": "/ 5",
+      "googleLink": "Read reviews on Google",
+      "reviews": {
+        "r1Quote": "Incredibly light dough and generous toppings. We call right at 6pm whenever the truck stops in Pignan!",
+        "r1Author": "Camille R.",
+        "r1Place": "Pignan",
+        "r2Quote": "Best wood-fired pizzas around. The Pizza of the Moment is always a gem and the welcome at the truck is great.",
+        "r2Author": "Thomas L.",
+        "r2Place": "Vic-la-Gardiole",
+        "r3Quote": "Fresh ingredients that actually taste amazing, spot-on bake and smooth service even on Friday nights.",
+        "r3Author": "Sophie M.",
+        "r3Place": "Villeneuve-lès-Maguelone"
+      }
+    },
+    "order": {
+      "kicker": "Quick & easy",
+      "title": "Order in 3 steps",
+      "subtitle": "Order by phone or directly at the truck. Hot pickup on site, direct payment with no middleman.",
+      "step1Title": "Pick from the menu",
+      "step1Text": "Browse our tomato bases, crème fraîche classics and the Pizza of the Moment before calling.",
+      "step1Link": "Open the menu",
+      "step2Title": "Call from 6pm or walk up",
+      "step2Text": "Give us a ring on {phone} to book your pickup time, or order directly in front of the oven.",
+      "step3Title": "Hot pickup on site",
+      "step3Text": "Pay by card or cash right at the truck counter.",
+      "step3Note": "We do not accept cheques or meal vouchers.",
+      "locationReminder": "The truck moves to a different village each evening.",
+      "locationLink": "Check tonight's stop",
+      "pwaKicker": "Mobile shortcut",
+      "pwaTitle": "Keep the truck in your pocket",
+      "pwaText": "Check the menu, tonight's village and call in 1 tap straight from your home screen.",
+      "pwaInstallBtn": "Install app",
+      "pwaInstalled": "App installed on this device",
+      "pwaTipIos": "iPhone (Safari): tap Share then “Add to Home Screen”.",
+      "pwaTipAndroid": "Android (Chrome): open the ⋮ menu then “Install app”."
+    }
   }
 }

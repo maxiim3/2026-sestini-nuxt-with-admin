@@ -136,5 +136,117 @@
   },
   "notice": {
     "close": "Fermer le message"
+  },
+  "neon": {
+    "hero": {
+      "kicker": "Camion pizza au feu de bois · Hérault",
+      "titleStart": "La vraie pizza",
+      "titleHighlight": "au feu de bois",
+      "titleEnd": "près de chez vous.",
+      "lead": "Pâte maison maturée 24 à 72h, produits frais de saison et flamme vive — à emporter chaque soir au camion.",
+      "callCta": "Appeler · {phone}",
+      "menuCta": "Voir la carte",
+      "statusOpen": "Ouvert ce soir à {city} · dès {time}",
+      "statusLater": "Ce soir dès {time} à {city}",
+      "statusNext": "Prochain feu : {day} à {city}",
+      "statusClosed": "Le four se repose ce soir",
+      "dockTitle": "La tournée de la semaine",
+      "dockSeeAll": "Tout le planning",
+      "tonightBadge": "Ce soir",
+      "fromTime": "dès {time}",
+      "directions": "Itinéraire Google Maps",
+      "restTitle": "Le four se repose ce jour-là",
+      "restHint": "Retrouvez le camion lors de la prochaine soirée de la tournée.",
+      "jumpNext": "Voir la prochaine soirée"
+    },
+    "featured": {
+      "badge": "Édition éphémère · Quantités limitées",
+      "compoBase": "Base",
+      "compoOven": "Au four",
+      "compoAfter": "À la sortie du four",
+      "callCta": "Appeler · {phone}",
+      "menuLink": "Voir toute la carte"
+    },
+    "quickMenu": {
+      "kicker": "L'Envie du Soir",
+      "title": "Faites votre choix avant d'appeler",
+      "subtitle": "Aperçu de la carte de saison, façonnée à la main et saisie sur pierre brûlante.",
+      "tabs": {
+        "all": "Toutes",
+        "tomate": "Base tomate",
+        "creme": "Crème fraîche",
+        "vegetarian": "Végétariennes"
+      },
+      "vegetarianBadge": "Végé",
+      "empty": "Aucune pizza dans cette catégorie sur la carte actuelle.",
+      "reset": "Afficher toutes les pizzas",
+      "seeFullMenu": "Découvrir toute la carte"
+    },
+    "club": {
+      "kicker": "Le Club du Camion",
+      "title": "Ne manquez plus la prochaine carte de saison",
+      "lead": "Recevez nos nouvelles cartes de saison, la Pizza du Moment et les informations importantes du camion et de sa tournée.",
+      "villageLabel": "Votre village habituel (facultatif)",
+      "emailLabel": "Votre adresse e-mail",
+      "emailPlaceholder": "vous{'@'}exemple.fr",
+      "submit": "Rejoindre le Club",
+      "submitting": "Inscription…",
+      "reassurance": "Zéro spam, promis. Uniquement les vraies nouvelles du camion · Désinscription en 1 clic.",
+      "success": "Bienvenue dans le Club ! Vous recevrez les prochaines nouvelles du camion par e-mail.",
+      "reactivated": "Bon retour dans le Club ! Votre inscription est de nouveau active.",
+      "already": "Vous faites déjà partie du Club du Camion ! Votre village préféré est bien à jour.",
+      "errorGeneric": "Impossible de valider votre inscription pour le moment. Réessayez dans quelques instants.",
+      "errorInvalid": "Veuillez saisir une adresse e-mail valide."
+    },
+    "craft": {
+      "kicker": "Savoir-faire & avis",
+      "title": "Un geste franc, des produits justes",
+      "photoCaption": "Façonnées à la main et tranchées chaudes au comptoir du camion.",
+      "pillars": {
+        "doughTitle": "Pâte maturée 24 à 72h",
+        "doughText": "Fermentation lente à froid pour une pâte alvéolée, croustillante et légère à digérer.",
+        "fireTitle": "Cuisson au feu de bois",
+        "fireText": "Four traditionnel chauffé au bois vif : saisie rapide, croûte dorée et vraies notes de braise.",
+        "sourcingTitle": "Produits DOP & Hérault",
+        "sourcingText": "Mozzarella fior di latte, charcuteries italiennes sélectionnées et producteurs locaux de saison."
+      },
+      "ratingLabel": "Avis clients Google",
+      "ratingScore": "4,9",
+      "ratingScale": "/ 5",
+      "googleLink": "Lire les avis sur Google",
+      "reviews": {
+        "r1Quote": "Pâte incroyablement légère et garnitures généreuses. On appelle dès 18h quand le camion passe à Pignan !",
+        "r1Author": "Camille R.",
+        "r1Place": "Pignan",
+        "r2Quote": "Meilleures pizzas au feu de bois du coin. La Pizza du Moment est toujours une découverte et l'accueil au camion est top.",
+        "r2Author": "Thomas L.",
+        "r2Place": "Vic-la-Gardiole",
+        "r3Quote": "Des produits frais qui ont vraiment du goût, cuisson parfaite et service carré même le vendredi soir.",
+        "r3Author": "Sophie M.",
+        "r3Place": "Villeneuve-lès-Maguelone"
+      }
+    },
+    "order": {
+      "kicker": "Simple & rapide",
+      "title": "Commander en 3 gestes",
+      "subtitle": "Commande par téléphone ou directement au camion. Retrait chaud sur place, paiement direct sans intermédiaire.",
+      "step1Title": "Choisissez sur la carte",
+      "step1Text": "Parcourez nos bases tomate, crème fraîche et la Pizza du Moment avant d'appeler.",
+      "step1Link": "Ouvrir la carte",
+      "step2Title": "Appelez dès 18h ou passez au camion",
+      "step2Text": "Un coup de fil au {phone} pour réserver votre créneau, ou commandez directement devant le four.",
+      "step3Title": "Retrait chaud sur place",
+      "step3Text": "Paiement par carte bancaire ou espèces directement au camion.",
+      "step3Note": "Nous ne prenons ni les chèques ni les tickets restaurant.",
+      "locationReminder": "Le camion change de village selon le soir.",
+      "locationLink": "Vérifier l'emplacement du soir",
+      "pwaKicker": "Raccourci mobile",
+      "pwaTitle": "Garder le camion dans votre poche",
+      "pwaText": "Retrouvez la carte, l'emplacement du soir et l'appel en 1 tap directement depuis votre écran d'accueil.",
+      "pwaInstallBtn": "Installer l'application",
+      "pwaInstalled": "Application installée sur cet appareil",
+      "pwaTipIos": "iPhone (Safari) : touchez Partager puis « Sur l'écran d'accueil ».",
+      "pwaTipAndroid": "Android (Chrome) : ouvrez le menu ⋮ puis « Installer l'application »."
+    }
   }
 }

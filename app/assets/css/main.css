@@ -75,6 +75,25 @@
   --color-tomate-400: #e8573f;
   --color-tomate-500: #d13b24;
   --color-tomate-600: #b02c18;
+
+  /* ---------- Homepage « Feu Vif — Ardoise & Terre Cuite » (Neon) ---------- */
+  --font-neon-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-neon-ui: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-neon-farine: #FAF5EC;
+  --color-neon-pierre: #F1E7D6;
+  --color-neon-bordure: #E2D5BF;
+  --color-neon-four: #14110F;
+  --color-neon-four-soft: #1E1916;
+  --color-neon-four-line: #302924;
+  --color-neon-encre: #14110F;
+  --color-neon-cendre: #5B5248;
+  --color-neon-braise: #C84323;
+  --color-neon-braise-hover: #AD3417;
+  --color-neon-basilic: #2F7D4A;
+  --color-neon-ambre: #E89B2D;
+  --color-neon-creme-dark: #F7EFE2;
+  --color-neon-brume: #B8ACA0;
 }
 
 @layer base {
@@ -246,6 +265,84 @@
   .btn-ghost:hover {
     background: color-mix(in oklab, currentColor 8%, transparent);
     border-color: color-mix(in oklab, currentColor 55%, transparent);
+  }
+
+  /* ---------- Composants « Feu Vif — Ardoise & Terre Cuite » (Neon) ---------- */
+  .neon-page {
+    background-color: var(--color-neon-farine);
+    color: var(--color-neon-encre);
+    font-family: var(--font-neon-ui);
+    overflow-x: clip;
+  }
+
+  .neon-heading {
+    font-family: var(--font-neon-display);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 45, "WONK" 1;
+  }
+
+  .neon-kicker {
+    font-family: var(--font-neon-ui);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .neon-btn-braise {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3.1rem;
+    padding: 0.75rem 1.45rem;
+    border-radius: 9999px;
+    font-family: var(--font-neon-ui);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #FAF5EC;
+    background-color: var(--color-neon-braise);
+    box-shadow: 0 10px 26px -12px rgb(200 67 35 / 0.65);
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .neon-btn-braise:hover {
+    background-color: var(--color-neon-braise-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 30px -12px rgb(173 52 23 / 0.75);
+  }
+  .neon-btn-braise:focus-visible {
+    outline: 2px solid var(--color-neon-ambre);
+    outline-offset: 3px;
+  }
+
+  .neon-btn-outline-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 3.1rem;
+    padding: 0.75rem 1.45rem;
+    border-radius: 9999px;
+    font-family: var(--font-neon-ui);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-neon-creme-dark);
+    border: 1px solid rgb(247 239 226 / 0.28);
+    background-color: rgb(247 239 226 / 0.06);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .neon-btn-outline-dark:hover {
+    background-color: rgb(247 239 226 / 0.14);
+    border-color: rgb(247 239 226 / 0.52);
+  }
+  .neon-btn-outline-dark:focus-visible {
+    outline: 2px solid var(--color-neon-ambre);
+    outline-offset: 3px;
+  }
+
+  .neon-surface {
+    background-color: var(--color-neon-pierre);
+    border: 1px solid var(--color-neon-bordure);
   }
 }
 

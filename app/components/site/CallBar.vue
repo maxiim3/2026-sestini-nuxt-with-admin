@@ -33,7 +33,7 @@ const localePath = useLocalePath()
     </NuxtLink>
     <a
       :href="contact.phoneHref"
-      class="flex h-17 items-center justify-center gap-2 bg-rosso text-[15px] font-semibold"
+      class="flex h-17 items-center justify-center gap-2 bg-neon-braise text-[15px] font-semibold text-neon-farine transition-colors active:bg-neon-braise-hover"
       data-track="call_clicked"
       data-track-source="call-bar"
     >
