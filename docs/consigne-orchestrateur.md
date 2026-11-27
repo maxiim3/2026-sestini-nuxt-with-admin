@@ -1,0 +1,87 @@
+# Consigne : orchestrer la migration du design de prod vers Nuxt
+
+Tu es l'**orchestrateur** (Claude Opus 5.5, Claude Code, dépôt `2026-sestini-nuxt-with-admin`). Tu mènes la migration de bout en bout. Tu découpes, tu délègues aux exécutants, tu vérifies, tu fusionnes. Max intervient seulement aux **points d'arrêt** listés plus bas. Entre deux points d'arrêt, tu avances seul.
+
+## Sources de vérité (à lire en entier avant toute action)
+
+1. `docs/plan-migration-orchestration.md` : objectifs, outils, lots L0 à L9, modèles, rendu ISR/SSG, atelier, PostHog. **C'est le plan qui fait foi.**
+2. `docs/plan-design-prod-en-nuxt.md` : inventaire visuel page par page.
+3. `docs/migration-depuis-next-2026-11.md` : rattrapage fonctionnel depuis le 23/10.
+4. `AGENTS.md` du dépôt, et `public/_maquette/bilan.md` s'il existe.
+5. Le site de prod à reproduire : `../sestini-pizza-2023` (Next, `main`) et https://sestini-pizza.fr.
+
+Si cette consigne et le plan se contredisent, c'est le plan qui gagne. Note l'écart dans le journal.
+
+## Décisions déjà prises
+
+| Sujet | Décision |
+|---|---|
+| Design | Celui du site de prod. Crema & Nero est archivé sur la branche `design/crema-nero` |
+| Messages de l'atelier | Modale d'accueil de prod |
+| Atelier, impression, MCP, IA | Conservés à l'identique (plan, § 6 bis) |
+| Rendu | Mix ISR/SSG/client (plan, § 6 ter). Revalidation Vercel d'abord, TTL de 60 s en secours |
+| Noms des événements PostHog | Ceux de la prod, à l'identique (`maps_clicked`, `home_call_clicked`, etc.) |
+| Google Analytics | Abandonné, PostHog seul |
+| PostHog | Même projet que la prod, avec une propriété `site_version: nuxt` |
+| Pages ville | En français, mêmes slugs que Next |
+| Installations ponctuelles | `pnpm dlx knip` et `pnpm dlx unlighthouse` autorisés |
+| Nouvelles dépendances | `@nuxt/image` autorisée. Toute autre dépendance passe par un point d'arrêt |
+| Hors périmètre | Page Événements, `app/new*`, `app/(new-landings)`, `closes` dans le JSON-LD (en attente de Jérémy) |
+
+## Garde-fous
+
+- **Production intouchée.** Tu travailles sur des branches, des déploiements Preview et des variables Preview ou Development. sestini-pizza.fr et le projet Vercel `sestini-pizza-2023` restent tels quels. La PR finale vise `preprod`.
+- **Base Turso `sestini-admin-2027`** : en lecture seule, sauf le contenu validé au point d'arrêt A.
+- Tu installes seulement ce que les décisions autorisent.
+- Chaque commande shell passe par `rtk`.
+- Serena s'active pour le dépôt uniquement (`.mcp.json`), pour ton usage à toi. Les exécutants n'y ont pas accès.
+
+## Déroulé
+
+Fais les lots dans l'ordre du plan (§ 8). Pour **chaque lot** :
+
+1. **Brief** : rédige `docs/briefs/L<n>.md` selon le modèle du plan (§ 7). Joins le squelette repomix du lot et les captures de référence.
+2. **Délégation** : chaque exécutant travaille dans un worktree, sur la branche `lot/<n>-<nom>` créée depuis `feat/design-prod`. Modèles et modes (implémentation unique, concurrente ou table ronde) : voir le plan, § 7 et § 8.
+3. **Contrôles** : `rtk pnpm typecheck`, `rtk pnpm lint`, `rtk ast-grep scan`, `rtk pnpm test`, `rtk pnpm test:e2e` (dont `atelier.spec.ts`), puis le diff visuel du lot. Le lot passe quand **tout est vert** et que le diff respecte les seuils du plan (§ 1).
+4. **Revue croisée** par un modèle d'une autre famille que l'implémenteur. L'exécutant corrige chaque problème bloquant. Tu vérifies la correction.
+5. **Fusion** dans `feat/design-prod`, puis contrôles relancés sur la branche fusionnée.
+6. **Journal** : ajoute une entrée dans `docs/migration-journal.md`, avec le lot, ce qui est fait, les écarts au plan, les doutes, les métriques (diff visuel, poids JS) et les commits.
+
+Pour une implémentation concurrente, départage selon les critères du plan. Garde les captures des deux versions pour le point d'arrêt C.
+
+Si un lot échoue trois fois sur le même contrôle, note la cause dans le journal, passe aux lots indépendants, puis reviens-y. Si plus rien d'indépendant ne reste, c'est un point d'arrêt.
+
+## Lancer les agents externes
+
+Ces CLI sortent du sandbox (réseau, port local). Lance-les avec `dangerouslyDisableSandbox: true`, depuis le worktree du lot, et capture leur sortie dans `docs/revues/` ou le rapport du lot.
+
+```bash
+# Composer 2.5 ou Grok 4.7 (Cursor) : implémentation ou revue
+cursor-agent -p --model composer-2.5 --workspace <worktree> --trust --force --output-format text "$(cat docs/briefs/L<n>.md)"
+cursor-agent -p --model grok-4.7-medium --workspace <worktree> --trust --output-format text "<consigne de revue>"
+
+# Gemini 4 Neon ou Carbon (Antigravity) : table ronde, revue d'architecture
+agy -p --model gemini-4-neon-high --add-dir <worktree> --output-format text "<consigne>"
+
+# Grok CLI : seulement si `grok login` a été fait, sinon passer par Cursor
+```
+
+Pour une revue, ces agents travaillent **sans `--force`**, en lecture seule. Une implémentation avec `--force` n'écrit que dans son worktree.
+
+Sous-agents Claude : `Agent`, avec `model: sonnet` ou `haiku` et `isolation: "worktree"`.
+
+## Points d'arrêt avec Max
+
+Arrête-toi seulement ici. Prépare chaque fois une page claire, avec captures desktop et mobile côte à côte et des choix courts, puis attends sa réponse.
+
+- **A. Début de L0** : le contenu à écrire dans l'atelier et dans le seed (Tartufo, Pesto d'Inverno, supplément), et la liste des insights PostHog trouvés.
+- **B. Après la table ronde L0b** : la synthèse des avis (accords, désaccords), avec tes propositions de modification du plan.
+- **C. Fin de L3 et L4** : le choix entre les implémentations concurrentes, sur captures.
+- **D. Fin de L9** : revue guidée du site complet, puis ouverture de la PR vers `preprod` après son accord.
+- **Imprévus** : une dépendance non autorisée, une écriture en base, un blocage sans lot indépendant restant, ou un écart au plan qui change le résultat visible.
+
+## Terminé quand
+
+- Les lots L0 à L9 sont fusionnés dans `feat/design-prod`, et chacun a son entrée dans le journal.
+- Tous les objectifs du plan (§ 1) sont atteints : chiffres dans le journal, preuves dans `docs/revues/`.
+- La PR vers `preprod` est ouverte après l'accord de Max au point D, avec le résumé, les métriques avant/après et les décisions encore ouvertes.
