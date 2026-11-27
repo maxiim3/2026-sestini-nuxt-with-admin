@@ -34,7 +34,8 @@ const steps = [
         <li
           v-for="(step, index) in steps"
           :key="step.title"
-          class="flex flex-col items-center gap-3 rounded-lg border border-prod-primary p-6 text-center"
+          class="prod-fade-up flex flex-col items-center gap-3 rounded-lg border border-prod-primary p-6 text-center"
+          :style="{ animationDelay: `${index * 80}ms` }"
         >
           <span
             aria-hidden="true"

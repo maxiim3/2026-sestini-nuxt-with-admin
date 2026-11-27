@@ -30,9 +30,10 @@ const promises = [
 
       <ul class="grid w-full gap-10 md:grid-cols-3 md:gap-6">
         <li
-          v-for="item in promises"
+          v-for="(item, index) in promises"
           :key="item.title"
-          class="flex flex-col items-center gap-3"
+          class="prod-fade-up flex flex-col items-center gap-3"
+          :style="{ animationDelay: `${index * 80}ms` }"
         >
           <UIcon
             :name="item.icon"

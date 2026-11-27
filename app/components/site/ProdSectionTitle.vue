@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="flex items-center justify-center gap-2">
+  <div class="prod-fade-up flex items-center justify-center gap-2">
     <span
       aria-hidden="true"
       class="h-0 w-8 shrink-0 border xs:w-12"

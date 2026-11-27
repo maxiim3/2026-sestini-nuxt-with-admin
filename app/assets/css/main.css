@@ -310,6 +310,42 @@
   to { opacity: 1; clip-path: inset(0); transform: none; }
 }
 
+@keyframes prod-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes prod-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.prod-fade-up {
+  animation: prod-fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.prod-pop {
+  animation: prod-pop 0.3s cubic-bezier(0, 0.71, 0.2, 1.01) both;
+}
+
+.prod-modal-enter-active,
+.prod-modal-leave-active {
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.prod-modal-enter-active > section,
+.prod-modal-leave-active > section {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+.prod-modal-enter-from,
+.prod-modal-leave-to {
+  opacity: 0;
+}
+.prod-modal-enter-from > section,
+.prod-modal-leave-to > section {
+  opacity: 0;
+  transform: scale(0.96) translateY(20px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -11,6 +11,7 @@ useHead(() => ({
 <template>
   <div class="min-h-dvh bg-prod-base-100 font-inter text-prod-primary antialiased">
     <SiteHeader />
+    <SiteWelcomeModal />
     <main id="contenu">
       <slot />
     </main>

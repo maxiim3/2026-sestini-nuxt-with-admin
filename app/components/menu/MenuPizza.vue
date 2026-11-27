@@ -22,7 +22,7 @@ const cookedIngredients = computed(() =>
 <template>
   <article
     :id="pizza.slug"
-    class="flex scroll-mt-24 flex-col gap-0.5 py-2"
+    class="prod-fade-up flex scroll-mt-24 flex-col gap-0.5 py-2"
     :aria-labelledby="`pizza-${pizza.slug}`"
   >
     <header class="flex items-center justify-between gap-2">

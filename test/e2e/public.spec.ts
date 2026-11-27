@@ -30,6 +30,11 @@ test('modale de bienvenue', async ({ browser }, testInfo) => {
   await page.reload()
   await page.waitForTimeout(800)
   await expect(dialog).toHaveCount(0)
+  // Bouton discret de réouverture dans le pied de page
+  const reopen = page.getByRole('button', { name: 'Voir l\'annonce' })
+  await reopen.scrollIntoViewIfNeeded()
+  await reopen.click()
+  await expect(dialog).toBeVisible()
 })
 
 test('la carte : sections, filtres et allergènes', async ({ page }) => {

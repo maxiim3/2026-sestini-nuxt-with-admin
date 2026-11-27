@@ -13,7 +13,6 @@ usePageSeo({
 
 <template>
   <div>
-    <SiteWelcomeModal />
     <HomeProdHero />
     <HomeProdTonightSection />
     <HomeProdHowToOrder />

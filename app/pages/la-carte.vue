@@ -63,7 +63,7 @@ function scrollToSection(sectionId: string) {
       >
         <button
           type="button"
-          class="flex size-20 flex-col items-center justify-center gap-2 rounded-lg border border-prod-primary p-2 text-xs font-semibold uppercase transition-colors xs:h-24 xs:w-32 xs:text-base"
+          class="group flex size-20 flex-col items-center justify-center gap-2 rounded-lg border border-prod-primary p-2 text-xs font-semibold uppercase transition-colors xs:h-24 xs:w-32 xs:text-base"
           :class="selectedCategory === 'pizzas' ? 'bg-prod-primary text-prod-primary-content' : 'bg-transparent text-prod-primary hover:bg-prod-base-200'"
           data-track="menu_category_selected"
           data-track-category="pizzas"
@@ -71,14 +71,14 @@ function scrollToSection(sectionId: string) {
         >
           <UIcon
             name="i-lucide-pizza"
-            class="size-6"
+            class="size-6 transition-transform duration-200 group-hover:scale-110"
           />
           <span>pizzas</span>
         </button>
 
         <button
           type="button"
-          class="flex size-20 flex-col items-center justify-center gap-2 rounded-lg border border-prod-primary p-2 text-xs font-semibold uppercase transition-colors xs:h-24 xs:w-32 xs:text-base"
+          class="group flex size-20 flex-col items-center justify-center gap-2 rounded-lg border border-prod-primary p-2 text-xs font-semibold uppercase transition-colors xs:h-24 xs:w-32 xs:text-base"
           :class="selectedCategory === 'boissons' ? 'bg-prod-primary text-prod-primary-content' : 'bg-transparent text-prod-primary hover:bg-prod-base-200'"
           data-track="menu_category_selected"
           data-track-category="boissons"
@@ -86,7 +86,7 @@ function scrollToSection(sectionId: string) {
         >
           <UIcon
             name="i-lucide-cup-soda"
-            class="size-6"
+            class="size-6 transition-transform duration-200 group-hover:scale-110"
           />
           <span>boissons</span>
         </button>

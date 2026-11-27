@@ -4,6 +4,9 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const brand = useBrand()
 const contact = useContact()
+const { data } = useSite()
+const reopenSignal = useState<number>('welcome-modal-reopen', () => 0)
+const hasAnnouncement = computed(() => Boolean(data.value?.modal || data.value?.featured?.length))
 const currentYear = new Date().getFullYear()
 
 function changeLocale(event: Event) {
@@ -68,13 +71,23 @@ function changeLocale(event: Event) {
       <li class="py-1">
         © {{ currentYear }} Tous droits réservés.
       </li>
-      <li>
+      <li class="flex items-center gap-2">
         <NuxtLink
           :to="localePath('mentions-legales')"
           class="underline-offset-4 hover:underline"
         >
           {{ t('footer.legal') }}
         </NuxtLink>
+        <template v-if="hasAnnouncement">
+          <span>·</span>
+          <button
+            type="button"
+            class="underline-offset-4 hover:text-prod-primary hover:underline"
+            @click="reopenSignal++"
+          >
+            Voir l'annonce
+          </button>
+        </template>
       </li>
       <li class="flex items-center gap-2 text-xs text-prod-primary/70">
         <NuxtLink

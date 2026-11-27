@@ -9,7 +9,7 @@ definePageMeta({
 
 const { t } = useI18n()
 const { hour, date, tr } = useLocalized()
-const { data } = await useSite()
+const { data, status } = await useSite()
 const route = useRoute()
 const router = useRouter()
 const contact = useContact()
@@ -97,13 +97,14 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
         class="mx-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
       >
         <button
-          v-for="item in regularDays"
+          v-for="(item, idx) in regularDays"
           :key="item.daySlug"
           type="button"
           :aria-selected="selectedDay?.daySlug === item.daySlug"
           :aria-label="selectedDay?.daySlug === item.daySlug ? `Vous avez sélectionné ${item.daySlug}` : `Nous trouver les ${item.daySlug}`"
-          class="select-none rounded-lg border border-prod-base-100 px-3 py-2 text-sm font-semibold uppercase transition-colors xs:text-base md:text-lg"
+          class="prod-pop select-none rounded-lg border border-prod-base-100 px-3 py-2 text-sm font-semibold uppercase transition-colors xs:text-base md:text-lg"
           :class="selectedDay?.daySlug === item.daySlug ? 'cursor-default bg-prod-base-100 text-prod-primary' : 'bg-transparent text-prod-base-100 hover:bg-prod-base-200 hover:text-prod-primary'"
+          :style="{ animationDelay: `${idx * 60}ms` }"
           data-track="location_day_selected"
           :data-track-day="item.daySlug"
           @click="selectDay(item.daySlug)"
@@ -111,6 +112,12 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           {{ item.daySlug }}
         </button>
       </section>
+
+      <SiteLoadingLogoSpin
+        v-if="status === 'pending' && !selectedDay"
+        dark
+        class="my-8"
+      />
 
       <template v-if="selectedDay">
         <ul class="w-full max-w-2xl border-y border-neutral-800 py-4 text-center text-base uppercase md:text-lg">

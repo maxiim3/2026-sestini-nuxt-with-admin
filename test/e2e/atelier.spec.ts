@@ -33,4 +33,22 @@ test('connexion par lien magique puis modification publiée sur le site', async 
   const site = await (await request.get('/api/public/site')).json()
   const margherita = site.menu.sections[0].pizzas.find((p: { slug: string }) => p.slug === 'la-margherita')
   expect(margherita.priceCents).toBe(1200)
+
+  // Vérifie les pages admin Messages, Réglages (Identité & Marque) et Abonnés + export CSV
+  await page.goto('/atelier/messages')
+  await expect(page.getByRole('heading', { name: 'Messages', exact: true })).toBeVisible()
+
+  await page.goto('/atelier/reglages')
+  await expect(page.getByText('Identité & Marque')).toBeVisible()
+
+  const subRes = await request.post('/api/public/subscribe', {
+    data: { email: 'test-e2e@sestini.local', source: 'e2e' },
+  })
+  expect(subRes.status()).toBe(200)
+
+  await page.goto('/atelier/abonnes')
+  await expect(page.getByText('test-e2e@sestini.local')).toBeVisible()
+  const csvRes = await page.request.get('/api/admin/subscribers?format=csv')
+  expect(csvRes.status()).toBe(200)
+  expect(await csvRes.text()).toContain('test-e2e@sestini.local')
 })

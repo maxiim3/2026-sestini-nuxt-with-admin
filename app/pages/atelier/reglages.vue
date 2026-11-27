@@ -11,6 +11,7 @@ const { data: users, refresh: refreshUsers } = await useFetch('/api/admin/users'
 const { apply, pending } = useAdminWrite()
 
 interface Form {
+  brand: { name: string, shortName: string, tagline: string }
   contact: { phone: string, email: string, instagram: string, facebook: string, company: string }
   features: { desserts: boolean, reviews: boolean, featuredOnHome: boolean }
   pitch: { title: string, text: string }
@@ -20,10 +21,12 @@ function read<T extends object>(key: string): Partial<T> {
   return (settings.value?.[key] ?? {}) as Partial<T>
 }
 function fromSettings(): Form {
+  const brand = read<Form['brand']>('site.brand')
   const contact = read<Form['contact']>('site.contact')
   const features = read<Form['features']>('site.features')
   const pitch = read<Form['pitch']>('site.pitch')
   return {
+    brand: { name: brand.name ?? 'Sestini Pizza', shortName: brand.shortName ?? 'Sestini', tagline: brand.tagline ?? 'La pizza au feu de bois' },
     contact: { phone: contact.phone ?? '', email: contact.email ?? '', instagram: contact.instagram ?? '', facebook: contact.facebook ?? '', company: contact.company ?? '' },
     features: { desserts: features.desserts ?? false, reviews: features.reviews ?? true, featuredOnHome: features.featuredOnHome ?? true },
     pitch: { title: pitch.title ?? '', text: pitch.text ?? '' },
@@ -35,7 +38,7 @@ watch(settings, () => {
   form.value = fromSettings()
 })
 
-const KEYS = { contact: 'site.contact', features: 'site.features', pitch: 'site.pitch' } as const
+const KEYS = { brand: 'site.brand', contact: 'site.contact', features: 'site.features', pitch: 'site.pitch' } as const
 type Section = keyof typeof KEYS
 const changed = computed(() => {
   const base = fromSettings()
@@ -50,6 +53,7 @@ const FEATURES = [
 
 const problems = computed(() => {
   const list: string[] = []
+  if (!form.value.brand.name.trim()) list.push('Le nom complet de l\'enseigne ne peut pas être vide.')
   const c = form.value.contact
   if (c.email && !/^\S+@\S+\.\S+$/.test(c.email)) list.push('L\'adresse e-mail ne semble pas valide.')
   for (const [label, value] of [['Instagram', c.instagram], ['Facebook', c.facebook]] as const) {
@@ -115,6 +119,40 @@ async function addUser() {
 
     <template v-else>
       <div class="grid items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
+        <UCard class="xl:col-span-2">
+          <template #header>
+            <h2 class="font-display text-lg font-semibold tracking-wide">
+              Identité &amp; Marque
+            </h2>
+            <p class="text-xs text-stone-500">
+              Nom affiché sur le site public, les données structurées SEO et la modale (utile lors d'une reprise).
+            </p>
+          </template>
+          <div class="grid gap-4 md:grid-cols-3">
+            <UFormField label="Nom complet">
+              <UInput
+                v-model="form.brand.name"
+                placeholder="Sestini Pizza"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField label="Nom court">
+              <UInput
+                v-model="form.brand.shortName"
+                placeholder="Sestini"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField label="Accroche">
+              <UInput
+                v-model="form.brand.tagline"
+                placeholder="La pizza au feu de bois"
+                class="w-full"
+              />
+            </UFormField>
+          </div>
+        </UCard>
+
         <UCard>
           <template #header>
             <h2 class="font-display text-lg font-semibold tracking-wide">
