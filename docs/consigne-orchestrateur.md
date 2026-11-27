@@ -87,10 +87,10 @@ Si cette consigne et le plan se contredisent, c'est le plan qui gagne. Note l'é
 
 ## Déroulé
 
-Fais les lots dans l'ordre du plan (§ 8). Pour **chaque lot** :
+Avance **par vagues** (plan, § 8). Dans une vague, lance tous les lots en même temps. Pour **chaque lot** :
 
-1. **Brief** : rédige `docs/briefs/L<n>.md` selon le modèle du plan (§ 7). Joins le squelette repomix du lot et les captures de référence.
-2. **Délégation** : chaque exécutant travaille dans un worktree, sur la branche `lot/<n>-<nom>` créée depuis `feat/design-prod`. Modèles et modes (implémentation unique, concurrente ou table ronde) : voir le plan, § 7 et § 8.
+1. **Brief** : rédige `docs/briefs/L<n>.md` selon le modèle du plan (§ 7). Joins le squelette repomix du lot et les captures de référence. Liste les tests du lot repris du plan (§ 3 ter), ainsi que le port et les fichiers dont il est propriétaire (§ 3 bis).
+2. **Délégation** : chaque exécutant travaille dans son worktree, selon les règles du plan (§ 3 bis). Les tests sont écrits dans le lot, avant le code pour la partie fonctionnelle. Modèles et modes : plan, § 7 et § 8.
 3. **Contrôles** : `rtk pnpm typecheck`, `rtk pnpm lint`, `rtk ast-grep scan`, `rtk pnpm test`, `rtk pnpm test:e2e` (dont `atelier.spec.ts`), puis le diff visuel du lot. Le lot passe quand **tout est vert** et que le diff respecte les seuils du plan (§ 1).
 4. **Revue croisée** par un modèle d'une autre famille que l'implémenteur. L'exécutant corrige chaque problème bloquant. Tu vérifies la correction.
 5. **Fusion** dans `feat/design-prod`, puis contrôles relancés sur la branche fusionnée.
@@ -125,7 +125,7 @@ Une skill ne se charge qu'au moment et dans le lot indiqués ci-dessous. Chaque 
 
 | Skill | Qui | Quand | Déclencheur exact |
 |---|---|---|---|
-| `tdd` | Exécutant Sonnet | L4 (filtres de la carte, sélecteur de jour), L5 (slug, JSON-LD, FAQ, fourchette de prix), L6 (`/api/public/tonight`, avis Google en cache) | Le brief liste les **seams** à tester. Cette liste vaut accord de Max, la skill ne lui repose pas la question |
+| `tdd` | Exécutant Sonnet | L4 et L4b, L5a, L6 : les tests fonctionnels du plan (§ 3 ter) | Le brief liste les **seams** à tester, repris du § 3 ter. Cette liste vaut accord de Max, la skill ne lui repose pas la question |
 | `code-review` | Orchestrateur | Revue d'un lot implémenté par **Composer**, puis en L9 sur toute la branche | Point fixe : `feat/design-prod` (pour un lot) ou `main` (en L9). Spec : `docs/briefs/L<n>.md`, ou le plan en L9. Pas besoin de `setup-matt-pocock-skills` |
 | `diagnosing-bugs` | Orchestrateur ou exécutant | N'importe quel lot | Seulement si un même contrôle échoue **deux fois**, ou si L7 mesure une régression de performance |
 | `research` | Orchestrateur | L6 | Seulement si la revalidation à la demande de Vercel avec Nitro (`bypassToken`, `isr`) n'est pas confirmée par la doc officielle. Résultat dans `docs/research/isr-vercel-nitro.md` |

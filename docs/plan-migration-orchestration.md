@@ -82,10 +82,64 @@ Garde-fou permanent : **rien en production**. sestini-pizza.fr reste sur le proj
 rtk pnpm typecheck  →  rtk pnpm lint  →  rtk ast-grep scan  →  rtk pnpm test  →  rtk pnpm test:e2e --grep <lot>  →  diff visuel du lot
 ```
 
-- **TDD pour la logique** (skill `tdd`) : « ouvert ce soir », sélecteur de jour, filtres de la carte, slug et JSON-LD des pages ville, fourchette de prix. On écrit le test d'abord, en reprenant les cas du code Next.
+- **TDD pour la logique** (skill `tdd`) : on écrit le test d'abord, en reprenant les cas du code Next. Liste en § 3 ter.
 - **Contrat de données** : les exécutants n'utilisent que les types de `useSite()`. Aucune modification du schéma de base sans l'orchestrateur.
 - **Périmètre fermé** : chaque brief liste les fichiers autorisés. L'orchestrateur rejette tout diff qui en sort.
-- **Revue croisée** : le relecteur est toujours d'une autre famille de modèles que l'implémenteur (§ 6).
+- **Revue croisée** : le relecteur est toujours d'une autre famille de modèles que l'implémenteur (§ 7).
+
+---
+
+## 3 bis. Worktrees
+
+Chaque lot, et chaque implémentation d'un lot double, a **son worktree et sa branche**, tous deux créés depuis `feat/design-prod`. On ne code jamais directement dans le dossier principal : il reste celui de l'orchestrateur, sur `feat/design-prod`.
+
+| Règle | Détail |
+|---|---|
+| Emplacement | `.claude/worktrees/lot-<n>-<nom>[-<modèle>]`. Les sous-agents Claude passent par `isolation: "worktree"`. Pour Cursor et Antigravity, l'orchestrateur crée le worktree : `git worktree add .claude/worktrees/lot-3-accueil-composer -b lot/3-accueil-composer feat/design-prod` (hors sandbox, `.git/worktrees` y est en lecture seule) |
+| Installation | `pnpm install --frozen-lockfile --prefer-offline` dans le worktree (store pnpm partagé, rapide) |
+| Base de données | **Locale uniquement** : SQLite dans `.data/` du worktree, alimentée par le seed. On ne copie jamais `.env` dans un worktree. Les exécutants ne touchent pas à Turso |
+| Ports | Port propre à chaque worktree : `PORT=3000+n` pour le dev, `E2E_PORT=3456+10·n` pour les e2e. L0 rend le port de `playwright.config.ts` réglable par `E2E_PORT`, car il est fixé à 3456 aujourd'hui |
+| Builds simultanés | **4 au plus** à la fois, pour la machine. Les implémentations en trop attendent leur tour |
+| Fichiers partagés | Un seul propriétaire par fichier : `app/assets/css/main.css` → L1 ; `app/layouts/default.vue` → L2 ; `nuxt.config.ts` → L6 ; fichiers i18n → chaque lot n'ajoute que ses propres clés (`home.*`, `menu.*`, `city.*`, `find.*`). Tout autre besoin passe par une demande à l'orchestrateur |
+| Fusion | L'exécutant rebase son lot sur `feat/design-prod` à jour. Les contrôles complets doivent passer **après** le rebase. L'orchestrateur fusionne un lot à la fois, dans l'ordre où les lots sont prêts |
+| Nettoyage | `git worktree remove` après la fusion. La branche du lot perdant d'une double implémentation est gardée jusqu'au point C, puis supprimée |
+
+## 3 ter. Tests : simples, utiles, fonctionnels et e2e
+
+Un test est **utile** s'il protège un comportement que le client ou Max verrait casser. Il passe par l'interface publique : une fonction exportée, une route, ou la page dans le navigateur. On ne teste ni le balisage, ni les classes, ni les détails internes, et on ne fait pas de snapshot de HTML. Les valeurs attendues sont **écrites en dur**, tirées de la prod ou du rattrapage. Chaque test est écrit dans le lot qui livre le comportement, en tranches verticales (skill `tdd` pour les tests fonctionnels).
+
+Budgets : environ 20 tests fonctionnels (`test/unit`, `pnpm test`, moins de 5 s au total) et environ 15 parcours e2e (`test/e2e`, desktop et mobile, moins de 4 min au total).
+
+### Tests fonctionnels (Vitest)
+
+| Lot | Comportement protégé |
+|---|---|
+| L4 | Le filtre Spéciales n'affiche que les spéciales. Le filtre Suppléments affiche le supplément « Légumes, Crème de potimarron, Amandes effilées » |
+| L4 / L6 | « Ce soir » : ouvert, fermé ou prochain passage, au bon lieu, à l'heure de Paris, avec les exceptions et fermetures de l'atelier (on complète `schedule.test.ts`) |
+| L5 | Chaque lieu de l'atelier donne **le même slug que Next**. Tableau attendu copié depuis `getAllCityPages` de la prod |
+| L5 | Un slug inconnu donne 404 |
+| L5 | JSON-LD : fourchette de prix calculée sur les seules pizzas actives, `@id …/<slug>#restaurant`, `opens` présent |
+| L5 | FAQ d'une ville : mêmes questions que `buildCityFaq` de Next |
+| L6 | Parité PostHog : la liste des noms `data-track` du site est égale à la liste des événements de la prod (§ 6) |
+| L6 | Avis Google : une réponse de l'API est mise en cache ; si l'API échoue, le cache est servi (le `fetch` est simulé à la frontière) |
+| L6 | `routeRules` : chaque route a le mode de rendu prévu en § 6 ter (tableau route → mode) |
+
+### Parcours e2e (Playwright)
+
+| Lot | Parcours |
+|---|---|
+| L2 | Un message programmé dans l'atelier **s'ouvre en modale** sur l'accueil, se ferme, et ne revient pas dans la même session |
+| L2 / L6 | Clic sur Appeler (en-tête, barre mobile) : le lien `tel:` est le bon et l'événement `call_clicked` part avec son `placement`. Requêtes PostHog interceptées par `page.route` |
+| L3 | L'accueil montre la pizza du moment, ce soir, et l'appel à commander. Un seul H1. La meta description fait moins de 160 caractères |
+| L4 | La carte, sur mobile : filtre Spéciales, puis fiche d'une pizza avec ses allergènes |
+| L4 / L6 | Nous trouver : choix d'un jour (`location_day_selected`), puis Itinéraire (`maps_clicked` avec `city`) |
+| L5 | `/<slug>` d'une ville : 200, canonical, JSON-LD, horaires, bouton d'appel. La page figure dans `sitemap.xml` |
+| L6 | `/accueil` et `/home` redirigent en 301 vers `/`. Les en-têtes de sécurité sont présents |
+| L6 | Une page publique demandée par l'admin connecté puis déconnecté donne **le même HTML** (pas de fuite de session dans le cache) |
+| Tous | `atelier.spec.ts` reste vert. L'aperçu des messages montre la modale |
+| L7 | Contre l'URL Preview Vercel : 2ᵉ requête en `x-vercel-cache: HIT`, puis une publication dans l'atelier apparaît en moins de 60 s |
+
+Les tests e2e de l'ancien design (bandeau, accueil Crema & Nero) sont réécrits dans le lot qui remplace le comportement, pas supprimés en bloc. Le diff visuel prod/Nuxt sert d'outil de comparaison en L0, à la fin de chaque lot et en L9. Il ne fait pas partie de la CI.
 
 ---
 
@@ -258,26 +312,36 @@ Fini quand : typecheck, lint, ast-grep scan, tests et e2e du lot verts ; diff vi
 
 ## 8. Lots, séquence et attribution
 
+Les lots qui ne dépendent pas du design (L5 logique, L6) démarrent **dès la vague 1**, en même temps que L1. `∥` = en parallèle, chacun dans son worktree (§ 3 bis).
+
 ```
-L0   Préparation           Haiku       captures prod, Lighthouse de référence, inventaire ast-grep,
-                                       squelettes repomix, liste des variables d'environnement, insights PostHog (MCP)
-L0b  Table ronde du plan   Opus + Gemini Neon/Carbon + Grok   → Max tranche
-L1   Fondations            Sonnet      thème, polices, logos, icônes, règles ast-grep en CI   (revue : Grok)
-L2   Layout + modale       Sonnet      en-tête, pied de page, TonightBanner, barre d'appel, modale (revue : Gemini)
-──── en parallèle, 4 worktrees ────
-L3   Accueil               Sonnet ∥ Composer (double implémentation)                  (revue croisée)
-L4   Carte + Nous trouver  Sonnet ∥ Composer pour la carte, Sonnet seul pour Nous trouver
-L5   Pages ville + SEO     Sonnet, TDD  (JSON-LD, sitemap, llms.txt)                  (revue : Grok)
-L6   Services + rendu      Sonnet      PostHog (parité), avis Google, redirections, en-têtes, variables Vercel Preview,
-                                       routeRules ISR/SSG + invalidation depuis l'atelier (§ 6 ter)   (revue : Opus)
-──────────────────────────────────
-L7   Performances          Opus        mesure contre la référence, corrections ciblées
-L8   Nettoyage dette       Sonnet + Serena (orchestrateur)   knip, safe_delete, règles ast-grep finales
-L9   Vérification finale   Table ronde de revue (Grok, Gemini, GPT-5.6 Sol) + /code-review + /security-review
-                           → revue guidée avec Max (desktop et mobile côte à côte) → PR vers preprod
+VAGUE 0  L0  Préparation, 6 tâches ∥ (Haiku sauf mention)
+             captures prod ∥ Lighthouse de référence ∥ inventaire ast-grep ∥ squelettes repomix
+             ∥ insights PostHog (orchestrateur, MCP) ∥ harnais de test (E2E_PORT, interception PostHog, seed local)
+         L0b Table ronde du plan : Opus ∥ Gemini Neon ∥ Gemini Carbon ∥ Grok 4.7         → point B
+
+VAGUE 1  L1  Fondations : thème, polices, logos, icônes, règles ast-grep   Sonnet          revue : Grok
+       ∥ L5a Pages ville, logique : slugs, JSON-LD, FAQ, sitemap (TDD)      Sonnet          revue : Grok
+       ∥ L6  Services + rendu : PostHog, avis Google, redirections,         Sonnet          revue : Opus
+             en-têtes, routeRules ISR/SSG, invalidation, variables Preview
+
+VAGUE 2  L2  Layout + modale (a besoin de L1)                               Sonnet          revue : Gemini
+
+VAGUE 3  L3  Accueil                  Sonnet ∥ Composer (double)                           revue croisée
+       ∥ L4  La carte                 Sonnet ∥ Composer (double)                           revue croisée
+       ∥ L4b Nous trouver             Sonnet                                               revue : Grok
+       ∥ L5b Pages ville, rendu (a besoin de L2 et L5a)  Sonnet                            revue : Gemini
+             (6 worktrees, 4 builds à la fois au plus)                                     → point C
+
+VAGUE 4  L7  Performances, mesure contre la référence + test Preview ISR    Opus
+VAGUE 5  L8  Nettoyage de la dette : knip, Serena safe_delete               Sonnet + orchestrateur
+VAGUE 6  L9  Table ronde de revue : Grok ∥ Gemini ∥ GPT-5.6 Sol ∥ /code-review ∥ /security-review
+             → revue guidée avec Max → PR vers preprod                                      → point D
 ```
 
-Durée estimée : 2 à 3 jours, revues comprises. L3 à L6 se font en parallèle, ce qui compense le temps des revues.
+Les revues croisées d'un lot tournent pendant que les lots suivants avancent. Elles ne bloquent que la fusion du lot relu.
+
+Durée estimée : 2 à 3 jours, revues comprises.
 
 ---
 
