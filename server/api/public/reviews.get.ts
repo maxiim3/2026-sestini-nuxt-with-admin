@@ -1,9 +1,19 @@
-import { fetchGoogleReviews } from '../../services/reviews'
+import { fetchGoogleReviews, type GoogleReview } from '../../services/reviews'
 
-export default defineCachedEventHandler(async (event) => {
+const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 10 // 10 jours
+
+let cached: { reviews: GoogleReview[], expiresAt: number } | null = null
+
+export default defineEventHandler(async (event) => {
+  const now = Date.now()
+  if (cached && cached.expiresAt > now) {
+    return { reviews: cached.reviews, source: 'google' as const }
+  }
+
   const { googlePlaces } = useRuntimeConfig(event)
-  return await fetchGoogleReviews(googlePlaces)
-}, {
-  maxAge: 60 * 60 * 24 * 10, // 10 jours, comme revalidate côté prod Next
-  name: 'google-reviews',
+  const result = await fetchGoogleReviews(googlePlaces)
+  if (result.source === 'google' && result.reviews.length) {
+    cached = { reviews: result.reviews, expiresAt: now + CACHE_TTL_MS }
+  }
+  return result
 })

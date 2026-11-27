@@ -18,10 +18,18 @@ const storageKey = computed(() => {
 
 const open = ref(false)
 const expandedId = ref<string | null>(null)
+const closeBtn = useTemplateRef<HTMLButtonElement>('closeBtn')
 
 watch(featured, (list) => {
   if (list[0] && !expandedId.value) expandedId.value = list[0].id
 }, { immediate: true })
+
+watch(open, (isOpen) => {
+  if (typeof document !== 'undefined') {
+    document.body.style.overflow = isOpen ? 'hidden' : ''
+  }
+  if (isOpen) nextTick(() => closeBtn.value?.focus())
+})
 
 onMounted(() => {
   if (!hasContent.value || !storageKey.value) return
@@ -47,7 +55,10 @@ function onKeydown(e: KeyboardEvent) {
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  if (typeof document !== 'undefined') document.body.style.overflow = ''
+})
 
 const bodyParagraphs = computed(() => {
   if (!modal.value) return []
@@ -84,9 +95,10 @@ const bodyParagraphs = computed(() => {
             class="opacity-75 transition hover:opacity-100"
           />
           <button
+            ref="closeBtn"
             type="button"
             aria-label="Fermer le message"
-            class="ml-auto flex items-center gap-3 hover:underline"
+            class="ml-auto flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-prod-warning hover:underline"
             @click="close"
           >
             <span class="hidden font-inter text-sm md:block">Fermer</span>
@@ -124,7 +136,7 @@ const bodyParagraphs = computed(() => {
                   @click="expandedId = expandedId === item.id ? null : item.id"
                 >
                   <h3 class="font-cinzel text-lg font-bold lg:text-xl">
-                    {{ item.pizza.name }}
+                    {{ tr(item.pizza, 'name') }}
                     <span class="pl-3 font-cinzel-deco text-sm font-medium opacity-80 lg:text-lg">
                       {{ formatPrice(item.pizza.priceCents) }}
                     </span>
@@ -140,18 +152,18 @@ const bodyParagraphs = computed(() => {
                   v-if="expandedId === item.id"
                   class="mt-3 space-y-2 text-center font-inter sm:text-left"
                 >
-                  <p>Base {{ item.pizza.baseLabel }}</p>
+                  <p>Base {{ tr(item.pizza, 'baseLabel') }}</p>
                   <div v-if="item.pizza.avant.length">
                     <h4 class="font-cinzel text-sm font-semibold md:text-base">
                       Ingrédients cuits
                     </h4>
-                    <p>{{ item.pizza.avant.map(i => i.name).join(', ') }}.</p>
+                    <p>{{ item.pizza.avant.map(i => tr(i, 'name')).join(', ') }}.</p>
                   </div>
                   <div v-if="item.pizza.apres.length">
                     <h4 class="font-cinzel text-sm font-semibold md:text-base">
                       Ingrédients après cuisson
                     </h4>
-                    <p>{{ item.pizza.apres.map(i => i.name).join(', ') }}.</p>
+                    <p>{{ item.pizza.apres.map(i => tr(i, 'name')).join(', ') }}.</p>
                   </div>
                   <div
                     v-if="item.pizza.imageUrl"
@@ -159,7 +171,7 @@ const bodyParagraphs = computed(() => {
                   >
                     <img
                       :src="item.pizza.imageUrl"
-                      :alt="item.pizza.imageAlt || `Photo de ${item.pizza.name}`"
+                      :alt="item.pizza.imageAlt || `Photo de ${tr(item.pizza, 'name')}`"
                       class="size-full object-cover object-top"
                     >
                   </div>
@@ -196,7 +208,25 @@ const bodyParagraphs = computed(() => {
           </template>
 
           <!-- Boutons d'action modale -->
-          <div class="mt-2 flex w-full max-w-2xl flex-col items-center justify-center gap-3 px-4 sm:flex-row md:gap-8">
+          <div
+            v-if="!showFeatured && modal?.ctas?.length"
+            class="mt-2 flex w-full max-w-2xl flex-col items-center justify-center gap-3 px-4 sm:flex-row md:gap-8"
+          >
+            <NuxtLink
+              v-for="cta in modal.ctas"
+              :key="cta.href + cta.label"
+              :to="cta.href.startsWith('/') ? localePath(cta.href) : cta.href"
+              class="flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wide transition hover:scale-105 hover:shadow-lg sm:w-52"
+              :class="cta.variant === 'primary' ? 'bg-prod-accent text-prod-primary' : 'border border-prod-neutral bg-prod-primary text-prod-primary-content'"
+              @click="close"
+            >
+              {{ cta.label }}
+            </NuxtLink>
+          </div>
+          <div
+            v-else
+            class="mt-2 flex w-full max-w-2xl flex-col items-center justify-center gap-3 px-4 sm:flex-row md:gap-8"
+          >
             <NuxtLink
               :to="localePath('nous-trouver')"
               class="flex w-full items-center justify-center gap-3 rounded-full border border-prod-neutral bg-prod-primary px-4 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary-content opacity-85 transition hover:scale-105 hover:opacity-100 hover:shadow-lg sm:w-52"
@@ -229,7 +259,7 @@ const bodyParagraphs = computed(() => {
         </div>
 
         <div class="relative z-10 w-24 opacity-70 md:w-32 lg:w-36">
-          <SiteLogoLogoMinify class="invert" />
+          <SiteLogoMinify class="invert" />
         </div>
       </section>
     </div>

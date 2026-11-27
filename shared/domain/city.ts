@@ -4,6 +4,13 @@ import type { ScheduleLocation } from './schedule'
 
 export interface CitySnapshotInput {
   settings?: Record<string, unknown>
+  typicalWeek?: Array<{
+    weekday: number
+    open: boolean
+    location: ScheduleLocation | null
+    opensAt: string | null
+    exception: unknown | null
+  } | null>
   week: Array<{
     weekday: number
     open: boolean
@@ -11,6 +18,7 @@ export interface CitySnapshotInput {
     opensAt: string | null
     exception: unknown | null
   } | null>
+  locations?: ScheduleLocation[]
   menu?: {
     sections: Array<{ pizzas: Array<{ priceCents: number }> }>
   } | null
@@ -128,12 +136,13 @@ function buildCityFaq(brand: string, city: string, location: ScheduleLocation, d
   ]
 }
 
-/** Construit les pages villes françaises depuis la semaine type du snapshot public */
+/** Construit les pages villes françaises depuis la semaine type (indépendante des fermetures) */
 export function getCityPages(snap: CitySnapshotInput): CityPageData[] {
-  // Privilégie un jour ordinaire par jour de semaine sur les 14 jours du snapshot
+  const sourceDays = snap.typicalWeek?.length ? snap.typicalWeek : snap.week
   const byWeekday = new Map<Weekday, { location: ScheduleLocation, opensAt: string }>()
-  for (const day of snap.week) {
-    if (!day || !day.open || !day.location || day.exception) continue
+  for (const day of sourceDays) {
+    if (!day || !day.open || !day.location) continue
+    if (!snap.typicalWeek && day.exception) continue
     const wd = day.weekday as Weekday
     if (!byWeekday.has(wd)) {
       byWeekday.set(wd, { location: day.location, opensAt: day.opensAt ?? '18:00' })
@@ -153,6 +162,12 @@ export function getCityPages(snap: CitySnapshotInput): CityPageData[] {
       openingLabel: formatOpeningHour(info.opensAt),
     })
     byCity.set(slug, entry)
+  }
+
+  // Assure qu'un emplacement référencé reste en 200 même si un planning saisonnier est temporairement vide
+  for (const location of snap.locations ?? []) {
+    const slug = citySlug(location.city)
+    if (!byCity.has(slug)) byCity.set(slug, { location, days: [] })
   }
 
   const brand = getBrandName(snap)

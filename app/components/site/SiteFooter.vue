@@ -21,7 +21,7 @@ function changeLocale(event: Event) {
           :to="localePath('index')"
           :aria-label="brand.name"
         >
-          <SiteLogoLogoMinify class="w-20 sm:w-24 md:w-36" />
+          <SiteLogoMinify class="w-20 sm:w-24 md:w-36" />
         </NuxtLink>
         <div class="flex items-center justify-center gap-3">
           <a

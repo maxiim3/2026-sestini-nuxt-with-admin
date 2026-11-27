@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { getCityPageBySlug } from '~~/shared/domain/city'
 
+defineI18nRoute({ locales: ['fr'] })
+
 const route = useRoute()
 const slug = computed(() => String(route.params.city ?? ''))
 const { data } = await useSite()
@@ -102,7 +104,10 @@ const mapsHref = computed(() => directionsUrl(page.value!.location))
             <h3 class="font-cinzel text-lg font-semibold uppercase">
               Jours et horaires
             </h3>
-            <ul class="space-y-1 text-base md:text-lg">
+            <ul
+              v-if="page.days.length"
+              class="space-y-1 text-base md:text-lg"
+            >
               <li
                 v-for="d in page.days"
                 :key="d.dayName"
@@ -111,6 +116,12 @@ const mapsHref = computed(() => directionsUrl(page.value!.location))
                 <span class="font-semibold text-prod-accent">Dès {{ d.openingLabel }}</span>
               </li>
             </ul>
+            <p
+              v-else
+              class="text-sm text-prod-primary-content/80"
+            >
+              Consultez la page Nous trouver pour connaître les prochains jours d'ouverture.
+            </p>
             <p class="text-sm text-prod-primary-content/80">
               L'heure de fin de service varie selon les soirs.
             </p>

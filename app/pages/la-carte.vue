@@ -2,7 +2,7 @@
 import { formatPrice } from '~~/shared/domain/money'
 
 definePageMeta({
-  i18n: { paths: { fr: '/la-carte', en: '/menu', es: '/la-carta', it: '/il-menu' } },
+  i18n: { paths: { fr: '/la-carte', en: '/menu', es: '/carta', it: '/menu' } },
 })
 
 const { t, locale } = useI18n()
@@ -291,7 +291,7 @@ function scrollToSection(sectionId: string) {
                 class="my-2 flex flex-col items-center justify-between gap-1 md:flex-row"
               >
                 <h4 class="max-w-[70vw] text-center font-sans text-sm font-normal md:text-left md:text-base">
-                  {{ tr(supp, 'name') }}
+                  {{ tr(supp, 'label') }}
                 </h4>
                 <span
                   aria-hidden="true"

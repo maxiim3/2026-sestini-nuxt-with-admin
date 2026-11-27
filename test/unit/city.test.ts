@@ -73,4 +73,14 @@ describe('city domain', () => {
     expect(getCityPageBySlug('vic-la-gardiole', mockSnap)?.city).toBe('Vic-la-Gardiole')
     expect(getCityPageBySlug('montpellier', mockSnap)).toBeUndefined()
   })
+
+  it('préserve les pages villes même si toutes les dates sont marquées en exception de fermeture', () => {
+    const holidaySnap = {
+      ...mockSnap,
+      typicalWeek: mockSnap.week,
+      week: mockSnap.week.map(d => ({ ...d, open: false, location: null, exception: { id: 'vac', kind: 'closed' } })),
+      locations: [pignan, vic, villeneuve],
+    } as unknown as PublicSnapshot
+    expect(getCityPages(holidaySnap).map(p => p.slug)).toEqual(['pignan', 'vic-la-gardiole', 'villeneuve-les-maguelone'])
+  })
 })

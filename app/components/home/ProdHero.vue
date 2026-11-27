@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const brand = useBrand()
 const contact = useContact()
+const { t, locale } = useI18n()
 </script>
 
 <template>
@@ -17,18 +18,18 @@ const contact = useContact()
     />
 
     <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-6 text-center md:gap-8">
-      <SiteLogoLogoMainLogo
+      <SiteLogoMainLogo
         role="img"
         :aria-label="brand.name"
         class="w-48 sm:w-64 md:w-80"
       />
 
       <h1 class="font-cinzel text-2xl font-semibold uppercase tracking-wide text-prod-primary sm:text-3xl md:text-4xl">
-        La pizza au feu de bois à emporter
+        {{ locale === 'fr' ? 'La pizza au feu de bois à emporter' : `${t('home.heroTitleStart')} ${t('home.heroTitleMiddle')} ${t('home.heroTitleEnd')}` }}
       </h1>
 
       <p class="max-w-xl text-base text-prod-primary/90 sm:text-lg">
-        Du mercredi au dimanche dès 18h, à Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.
+        {{ locale === 'fr' ? 'Du mercredi au dimanche dès 18h, à Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.' : t('home.heroLead') }}
       </p>
 
       <SiteTonightBanner

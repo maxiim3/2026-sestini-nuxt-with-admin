@@ -34,3 +34,40 @@ Démarré le 27 novembre 2026 sur `feat/design-prod`.
     - `rtk pnpm test:e2e` : ✅ 16/16 passés (26,0 s)
     - Playwright interactif (`/`, 1440×900 & 390×844) : ✅ `h1Count=1`, `0` débordement horizontal, dock 7 jours interactif OK, `POST /api/public/subscribe` → `200`
     - Captures : `public/_maquette/neon/home-desktop.png` et `public/_maquette/neon/home-mobile.png`
+
+## Phase 2 — Portage du design Prod sur `feat/design-prod` (Vagues 1–3, Review & Comparaison visuelle)
+
+### Commits sur `feat/design-prod`
+- `3406788` — `feat(socle): ajouter thème prod, logos SVG, domaine villes, avis Google et parité PostHog`
+  - Palette Tailwind v4 `coconut` / `woodsmoke` / `spice` + tokens sémantiques `prod-*` + polices `Cinzel` / `Cinzel Decorative` / `Inter` (`app/assets/css/main.css`)
+  - Composable `useBrand()` lisant `settings['site.brand']`
+  - Logos SVG fidèles (`app/components/site/logo/{MainLogo,LogoMinify,LogoRounded}.vue`, correction du tracé `Z` dans `LogoMinify`)
+  - Atomes `ProdSectionTitle.vue` et `ProdActionButton.vue`
+  - Domaine villes françaises `shared/domain/city.ts` (`officialCity`, `citySlug`, `getCityPages`, `getCityPageBySlug`) + JSON-LD `cityPageJsonLd` + endpoint `/api/__sitemap__/urls` + `/api/public/seo?type=city&slug=...` + TDD `test/unit/city.test.ts`
+  - Service `server/services/reviews.ts` & `/api/public/reviews` + `test/unit/reviews.test.ts`
+  - Parité PostHog (`site_version: 'nuxt'`) et `routeRules` (`301` `/home` et `/accueil`, en-têtes sécurité, `no-store` `/atelier/**`, `/print/**`, `/api/admin/**`, `/mcp`, ISR conditionnel Vercel)
+- `6b2d189` — `feat(layout): porter header, footer, barre d'appel, bannière ce soir et modale bienvenue`
+  - `SiteHeader.vue`, `SiteFooter.vue`, `SocialLinks.vue`, `ShareButton.vue`, `CallBar.vue`, `TonightBanner.vue`, `WelcomeModal.vue`, suppression de `SiteNotice.vue`, mise à jour `app/layouts/default.vue`
+- `4fc5647` — `feat(pages): porter accueil, la carte, nous trouver et pages villes prod`
+  - `app/pages/index.vue` + 6 sections `app/components/home/Prod*.vue` (avec collecte discrète d'e-mails `POST /api/public/subscribe` en pied d'accueil)
+  - `app/pages/la-carte.vue`, `app/components/menu/{MenuPizza,MenuBaseTitle}.vue` (catégories Pizzas/Boissons, 5 filtres avec icône œil, allergènes pâte en tête)
+  - `app/pages/nous-trouver.vue` (sélecteur de jour, carte OSM interactive, planning extensible sans heure de fermeture)
+  - `app/pages/[city].vue` (`/pignan`, `/vic-la-gardiole`, `/villeneuve-les-maguelone`)
+  - Mise à jour de `test/e2e/public.spec.ts`
+
+### Relecture croisée Opus (`docs/revues/design-prod-review.md`) & Contrôle visuel
+- **Relecture Claude Opus (effort medium via `deleguer.sh`)** + correctifs appliqués :
+  - Suppression des avis Google de secours fictifs (`reviews: []` si clé API absente ou erreur) et mise en cache 10 jours strictement conditionnée à `source === 'google'`
+  - Résilience des pages villes via `typicalWeek` + `locations` (plus de 404 pendant une fermeture exceptionnelle) et restriction i18n `defineI18nRoute({ locales: ['fr'] })` sur `[city].vue`
+  - Restauration des chemins i18n `/es/carta` et `/it/menu` sur `la-carte.vue`
+  - Attribut `inert` sur `CallBar` masquée, focus initial + verrouillage du scroll + traduction `tr()` + rendu des `modal.ctas` sur `WelcomeModal.vue`, parité `data-track-source` sur `ProdActionButton.vue`
+- **Contrôle visuel Playwright** (`public/_maquette/nuxt-prod/*` vs `public/_maquette/prod/*`) :
+  - Correction des noms auto-importés Nuxt (`SiteLogoMainLogo`, `SiteLogoRounded`, `SiteLogoMinify`) et du champ `tr(supp, 'label')` pour afficher tous les intitulés de suppléments sur `/la-carte`.
+
+### Vérifications finales post-édition
+- `rtk pnpm typecheck` : ✅ 0 erreur TypeScript
+- `rtk pnpm lint` : ✅ 0 erreur ESLint
+- `rtk pnpm test` : ✅ 9 fichiers, 50/50 tests passés
+- `rtk pnpm check:vue` : ✅ 62 fichiers `.vue` analysés, 18 `data-track` recensés, 0 erreur
+- `rtk pnpm build` : ✅ OK (35,9 s)
+- `E2E_PORT=3466 CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" rtk pnpm test:e2e` : ✅ 16/16 passés (21,3 s — `atelier.spec.ts` + `public.spec.ts` desktop & mobile)

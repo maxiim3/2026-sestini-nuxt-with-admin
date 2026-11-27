@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FALLBACK_REVIEWS, normalizeReviews } from '../../server/services/reviews'
+import { fetchGoogleReviews, normalizeReviews } from '../../server/services/reviews'
 
 describe('google reviews service', () => {
   it('filtre les avis 5 étoiles et trie du plus récent au plus ancien', () => {
@@ -11,8 +11,9 @@ describe('google reviews service', () => {
     expect(list.map(r => r.author_name)).toEqual(['C', 'B'])
   })
 
-  it('fournit des avis de secours valides à 5 étoiles', () => {
-    expect(FALLBACK_REVIEWS.length).toBeGreaterThanOrEqual(3)
-    expect(FALLBACK_REVIEWS.every(r => r.rating === 5)).toBe(true)
+  it('ne renvoie aucun avis fictif si la clé Google Places est absente', async () => {
+    const res = await fetchGoogleReviews({})
+    expect(res.source).toBe('unavailable')
+    expect(res.reviews).toEqual([])
   })
 })

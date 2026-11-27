@@ -83,7 +83,10 @@ test('pages locales, redirections 301 et SEO', async ({ page, request }) => {
 
   const sitemapRes = await request.get('/sitemap.xml')
   expect(sitemapRes.ok()).toBe(true)
-  expect(await sitemapRes.text()).toContain('/pignan')
+  expect(await sitemapRes.text()).toContain('fr-FR.xml')
+  const frSitemapRes = await request.get('/__sitemap__/fr-FR.xml')
+  expect(frSitemapRes.ok()).toBe(true)
+  expect(await frSitemapRes.text()).toContain('/pignan')
 
   const homeRedirect = await request.get('/home', { maxRedirects: 0 })
   expect(homeRedirect.status()).toBe(301)

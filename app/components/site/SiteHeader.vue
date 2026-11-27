@@ -39,7 +39,7 @@ const navItems = computed(() => [
         :aria-label="brand.name"
         class="hidden shrink-0 xs:block"
       >
-        <SiteLogoLogoRounded class="w-10 fill-prod-primary md:w-12" />
+        <SiteLogoRounded class="w-10 fill-prod-primary md:w-12" />
       </NuxtLink>
 
       <nav

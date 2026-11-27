@@ -21,6 +21,7 @@ const whereHref = computed(() => (route.path === '/' ? '#ce-soir' : '/nous-trouv
 
 <template>
   <div
+    :inert="!visible || undefined"
     class="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-prod-primary/15 bg-prod-base-100/90 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] font-inter backdrop-blur transition-transform duration-300 md:hidden"
     :class="!visible && 'pointer-events-none translate-y-full'"
     :aria-hidden="!visible"
