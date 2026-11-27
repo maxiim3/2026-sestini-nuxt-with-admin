@@ -17,11 +17,12 @@ export default defineNuxtPlugin(() => {
     autocapture: false,
     person_profiles: 'never',
   })
+  posthog.register({ site_version: 'nuxt' })
 
-  const track = (path: string) => !path.startsWith('/atelier') && !path.startsWith('/print')
-  if (track(router.currentRoute.value.path)) posthog.capture('$pageview')
+  const track = (path: string) => !path.startsWith('/atelier') && !path.startsWith('/print') && !path.startsWith('/mcp')
+  if (track(router.currentRoute.value.path)) posthog.capture('$pageview', { site_version: 'nuxt' })
   router.afterEach((to, from) => {
-    if (to.path !== from.path && track(to.path)) nextTick(() => posthog.capture('$pageview'))
+    if (to.path !== from.path && track(to.path)) nextTick(() => posthog.capture('$pageview', { site_version: 'nuxt' }))
   })
 
   document.addEventListener('click', (e) => {
@@ -32,6 +33,6 @@ export default defineNuxtPlugin(() => {
         .filter(([k]) => k.startsWith('track') && k !== 'track')
         .map(([k, v]) => [k.slice(5).toLowerCase(), v]),
     )
-    posthog.capture(el.dataset.track!, { ...props, path: router.currentRoute.value.path })
+    posthog.capture(el.dataset.track!, { ...props, path: router.currentRoute.value.path, site_version: 'nuxt' })
   }, { capture: true })
 })

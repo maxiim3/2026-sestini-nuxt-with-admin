@@ -1,12 +1,29 @@
+import { citySlug, getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
 import { WEEKDAY_SLUGS } from '../../shared/domain/constants'
 import { formatPrice } from '../../shared/domain/money'
 import type { PublicSnapshot } from './catalog'
 
 const SCHEMA_DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
+function brandInfo(snap: PublicSnapshot) {
+  const brand = (snap.settings['site.brand'] ?? {}) as { name?: string, shortName?: string, tagline?: string }
+  return {
+    name: brand.name || 'Sestini Pizza',
+    shortName: brand.shortName || 'Sestini',
+    tagline: brand.tagline || 'La pizza au feu de bois',
+  }
+}
+
 function phoneE164(snap: PublicSnapshot) {
   const contact = (snap.settings['site.contact'] ?? {}) as { phone?: string }
   return (contact.phone ?? '07 88 52 91 78').replace(/\D/g, '').replace(/^0/, '+33')
+}
+
+function allPrices(snap: PublicSnapshot) {
+  return [
+    ...(snap.menu?.sections.flatMap(s => s.pizzas.map(p => p.priceCents)) ?? []),
+    ...snap.featured.map(f => f.pizza.priceCents),
+  ]
 }
 
 /** Semaine type (hors exceptions) : lieu → jours d'ouverture */
@@ -21,19 +38,21 @@ function typicalWeek(snap: PublicSnapshot) {
   return [...byLocation.values()]
 }
 
-export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
+function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, location: NonNullable<PublicSnapshot['week'][number]['location']>, days: { weekday: number, opensAt: string }[]) {
+  const brand = brandInfo(snap)
   const id = `${siteUrl}/#restaurant`
-  const prices = snap.menu?.sections.flatMap(s => s.pizzas.map(p => p.priceCents)) ?? []
+  const prices = allPrices(snap)
   const priceRange = prices.length ? `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}` : '€€'
-  const contact = (snap.settings['site.contact'] ?? {}) as { email?: string, instagram?: string, facebook?: string }
   const telephone = phoneE164(snap)
+  const city = officialCity(location.city)
+  const slug = citySlug(location.city)
 
-  const places = typicalWeek(snap).map(({ location, days }) => ({
+  return {
     '@type': 'Restaurant',
-    '@id': `${siteUrl}/nous-trouver#${location.slug}`,
-    'name': `Sestini Pizza ${location.city}`,
-    'description': `Camion pizza au feu de bois à ${location.city} (${location.name}), pizzas à emporter le ${days.map(d => WEEKDAY_SLUGS[d.weekday as 1]).join(' et le ')} soir.`,
-    'url': `${siteUrl}/nous-trouver`,
+    '@id': `${siteUrl}/${slug}#restaurant`,
+    'name': `${brand.name} ${city}`,
+    'description': `Camion pizza au feu de bois ${brand.name} à ${city} (${location.name}), pizzas à emporter le ${days.map(d => WEEKDAY_SLUGS[d.weekday as 1]).join(' et le ')} soir.`,
+    'url': `${siteUrl}/${slug}`,
     telephone,
     'image': `${siteUrl}/og/home-fr.jpg`,
     'servesCuisine': ['Pizza', 'Italienne'],
@@ -41,10 +60,21 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
     'hasMenu': `${siteUrl}/la-carte`,
     'acceptsReservations': false,
     'parentOrganization': { '@id': id },
-    'address': { '@type': 'PostalAddress', 'streetAddress': location.address, 'addressLocality': location.city, 'postalCode': location.zip, 'addressRegion': 'Occitanie', 'addressCountry': 'FR' },
+    'address': { '@type': 'PostalAddress', 'streetAddress': location.address, 'addressLocality': city, 'postalCode': location.zip, 'addressRegion': 'Occitanie', 'addressCountry': 'FR' },
     'geo': { '@type': 'GeoCoordinates', 'latitude': location.lat, 'longitude': location.lng },
     'openingHoursSpecification': days.map(d => ({ '@type': 'OpeningHoursSpecification', 'dayOfWeek': `https://schema.org/${SCHEMA_DAYS[d.weekday]}`, 'opens': d.opensAt })),
-  }))
+  }
+}
+
+export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
+  const brand = brandInfo(snap)
+  const id = `${siteUrl}/#restaurant`
+  const prices = allPrices(snap)
+  const priceRange = prices.length ? `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}` : '€€'
+  const contact = (snap.settings['site.contact'] ?? {}) as { email?: string, instagram?: string, facebook?: string }
+  const telephone = phoneE164(snap)
+
+  const places = typicalWeek(snap).map(({ location, days }) => locationRestaurantNode(snap, siteUrl, location, days))
 
   return {
     '@context': 'https://schema.org',
@@ -52,12 +82,12 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
       {
         '@type': ['Organization', 'FoodEstablishment'],
         '@id': id,
-        'name': 'Sestini Pizza',
-        'alternateName': ['Sestini', 'Sestini Pizza Montpellier'],
+        'name': brand.name,
+        'alternateName': [brand.shortName, `${brand.name} Montpellier`],
         'url': siteUrl,
         'logo': `${siteUrl}/icons/icon-512.png`,
         'image': `${siteUrl}/og/home-fr.jpg`,
-        'slogan': 'La pizza au feu de bois',
+        'slogan': brand.tagline,
         telephone,
         'email': contact.email,
         'sameAs': [contact.facebook, contact.instagram].filter(Boolean),
@@ -68,8 +98,30 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
         'areaServed': ['Montpellier', ...new Set(places.map(p => p.address.addressLocality))].map(name => ({ '@type': 'City', name })),
         'subOrganization': places.map(p => ({ '@id': p['@id'] })),
       },
-      { '@type': 'WebSite', '@id': `${siteUrl}/#website`, 'url': siteUrl, 'name': 'Sestini Pizza', 'inLanguage': ['fr-FR', 'en-GB', 'es-ES', 'it-IT'], 'publisher': { '@id': id } },
+      { '@type': 'WebSite', '@id': `${siteUrl}/#website`, 'url': siteUrl, 'name': brand.name, 'inLanguage': ['fr-FR', 'en-GB', 'es-ES', 'it-IT'], 'publisher': { '@id': id } },
       ...places,
+    ],
+  }
+}
+
+export function cityPageJsonLd(page: CityPageData, snap: PublicSnapshot, siteUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      locationRestaurantNode(snap, siteUrl, page.location, page.days.map(d => ({ weekday: d.weekday, opensAt: d.opensAt }))),
+      {
+        '@type': 'FAQPage',
+        '@id': `${siteUrl}/${page.slug}#faq`,
+        'inLanguage': 'fr-FR',
+        'mainEntity': page.faq.map(({ question, answer }) => ({
+          '@type': 'Question',
+          'name': question,
+          'acceptedAnswer': {
+            '@type': 'Answer',
+            'text': answer,
+          },
+        })),
+      },
     ],
   }
 }
@@ -122,6 +174,7 @@ ${featured ? `\n## Pizza du moment\n${featured}\n` : ''}
 ## Pages
 - [La carte](${siteUrl}/la-carte)
 - [Nous trouver](${siteUrl}/nous-trouver)
+${getCityPages(snap).map(p => `- [Pizza à ${p.city}](${siteUrl}/${p.slug})`).join('\n')}
 - Versions : [English](${siteUrl}/en), [Español](${siteUrl}/es), [Italiano](${siteUrl}/it)
 `
 }

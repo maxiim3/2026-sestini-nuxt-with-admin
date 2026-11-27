@@ -48,12 +48,42 @@ export default defineNuxtConfig({
       projectId: '',
       host: 'https://eu.posthog.com',
     },
+    googlePlaces: {
+      apiKey: '',
+      placeId: '',
+    },
     public: {
       posthog: {
         key: '',
         host: 'https://eu.i.posthog.com',
       },
     },
+  },
+  routeRules: {
+    '/home': { redirect: { to: '/', statusCode: 301 } },
+    '/accueil': { redirect: { to: '/', statusCode: 301 } },
+    '/atelier/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/print/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/api/admin/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/mcp': { headers: { 'Cache-Control': 'no-store' } },
+    '/**': {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      },
+    },
+    ...(process.env.VERCEL
+      ? {
+          '/': { isr: 600 },
+          '/la-carte': { isr: 600 },
+          '/nous-trouver': { isr: 600 },
+          '/pignan': { isr: 600 },
+          '/vic-la-gardiole': { isr: 600 },
+          '/villeneuve-les-maguelone': { isr: 600 },
+        }
+      : {}),
   },
   compatibilityDate: '2026-10-01',
 
@@ -181,6 +211,7 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
+    sources: ['/api/__sitemap__/urls'],
     exclude: ['/atelier/**', '/print/**', '/mcp/**'],
   },
 })
