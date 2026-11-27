@@ -142,27 +142,21 @@ async function save(mode: 'publish' | 'draft') {
         </UFormField>
         <UFormField
           label="Avant cuisson"
-          help="Entrée pour ajouter. Un ingrédient inconnu est créé automatiquement."
+          help="Sélectionnez un ingrédient existant ou tapez un nouveau nom pour le créer automatiquement."
         >
-          <UInputTags
+          <AdminIngredientCombobox
             v-model="form.avant"
-            class="w-full"
-            placeholder="Ajouter un ingrédient"
+            :extra-names="ingredientNames"
+            placeholder="Rechercher ou ajouter un ingrédient…"
           />
         </UFormField>
         <UFormField label="Après cuisson">
-          <UInputTags
+          <AdminIngredientCombobox
             v-model="form.apres"
-            class="w-full"
-            placeholder="Ajouter un ingrédient"
+            :extra-names="ingredientNames"
+            placeholder="Rechercher ou ajouter un ingrédient…"
           />
         </UFormField>
-        <p
-          v-if="ingredientNames.length"
-          class="-mt-3 text-xs text-stone-500"
-        >
-          Ingrédients connus : {{ ingredientNames.slice(0, 12).join(', ') }}…
-        </p>
         <UFormField label="Allergènes supplémentaires">
           <USelectMenu
             v-model="form.extraAllergens"
