@@ -29,7 +29,31 @@
   },
   "menu": {
     "title": "Menu",
+    "seoTitle": "Wood-Fired Pizza Menu · Sestini Pizza",
+    "seoDescription": "Explore Sestini Pizza’s seasonal wood-fired menu near Montpellier: 31 cm tomato, cream and special pizzas, drinks, extras and allergen details.",
     "subtitle": "Wood-fired pizzas, to take away",
+    "selectCategory": "Select a category",
+    "categoriesAria": "Menu categories",
+    "discoverPizzas": "Discover our pizzas",
+    "discoverDrinks": "Discover our drinks",
+    "filtersAria": "Filter pizza categories",
+    "filtersHeading": "Filters",
+    "filterButtons": {
+      "featured": "Pizza of the Moment",
+      "rouges": "Tomato Base Pizzas",
+      "blanches": "Crème Fraîche Pizzas",
+      "speciales": "Special Pizzas",
+      "supplements": "Extras"
+    },
+    "featuredSection": {
+      "single": "Pizza of the moment",
+      "plural": "Pizzas of the moment"
+    },
+    "supplementsTitle": "Our extras",
+    "drinksTitle": "Our drinks",
+    "allergensBase": "All our pizzas contain soy, gluten and milk.",
+    "allergensMoreInfo": "For more information regarding other potential traces of allergens, please ask our team.",
+    "alcoholNotice": "Takeaway only — on-site alcohol consumption is prohibited (French takeaway licence, art. L3331-3 CSP). Sale of alcohol to minors is prohibited (art. L3342-1). Alcohol abuse is dangerous for your health; drink responsibly (art. L3323-4).",
     "categories": {
       "pizzas": "Pizzas",
       "drinks": "Drinks",

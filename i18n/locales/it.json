@@ -29,7 +29,31 @@
   },
   "menu": {
     "title": "Il menù",
+    "seoTitle": "Il menù delle pizze al forno a legna · Sestini Pizza",
+    "seoDescription": "Scoprite il menù di Sestini Pizza vicino a Montpellier: pizze da 31 cm al forno a legna, basi pomodoro, panna e speciali, bevande e allergeni.",
     "subtitle": "Pizze al forno a legna, da asporto",
+    "selectCategory": "Selezionate una categoria",
+    "categoriesAria": "Categorie del menù",
+    "discoverPizzas": "Scoprite le nostre pizze",
+    "discoverDrinks": "Scoprite le nostre bevande",
+    "filtersAria": "Filtra le categorie di pizze",
+    "filtersHeading": "Filtri",
+    "filterButtons": {
+      "featured": "Pizze del Momento",
+      "rouges": "Pizze Base Pomodoro",
+      "blanches": "Pizze Panna Fresca",
+      "speciales": "Pizze Speciali",
+      "supplements": "Aggiunte"
+    },
+    "featuredSection": {
+      "single": "Pizza del momento",
+      "plural": "Pizze del momento"
+    },
+    "supplementsTitle": "Le nostre aggiunte",
+    "drinksTitle": "Le nostre bevande",
+    "allergensBase": "Tutte le nostre pizze contengono soia, glutine e latte.",
+    "allergensMoreInfo": "Per maggiori informazioni su eventuali altre tracce di allergeni, chiedete al nostro team.",
+    "alcoholNotice": "Solo da asporto — vietato il consumo di alcolici sul posto (licenza d'asporto, art. L3331-3 CSP). Vietata la vendita di alcolici ai minori (art. L3342-1). L'abuso di alcol è pericoloso per la salute, consumare con moderazione (art. L3323-4).",
     "categories": {
       "pizzas": "Pizze",
       "drinks": "Bevande",

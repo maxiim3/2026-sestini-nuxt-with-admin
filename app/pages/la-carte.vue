@@ -11,10 +11,9 @@ const { data } = await useSite()
 await useJsonLd('menu')
 
 usePageSeo({
-  title: () => (locale.value === 'fr' ? 'La carte : pizzas au feu de bois, produits frais et de saison' : `${t('menu.title')} · Sestini Pizza`),
-  description: () => 'La carte de Sestini Pizza : pizzas au feu de bois à base tomate, crème ou spéciales, avec ingrédients, prix et allergènes. À emporter près de Montpellier, à Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.',
+  title: () => t('menu.seoTitle'),
+  description: () => t('menu.seoDescription'),
   og: 'carte',
-  canonicalPath: '/la-carte',
 })
 
 type Category = 'pizzas' | 'boissons'
@@ -54,17 +53,18 @@ function scrollToSection(sectionId: string) {
 
     <div class="flex flex-col items-center justify-center">
       <p class="text-center text-2xs sm:text-xs">
-        Sélectionnez une catégorie
+        {{ t('menu.selectCategory') }}
       </p>
 
       <section
-        aria-label="Catégories de la carte"
+        :aria-label="t('menu.categoriesAria')"
         class="mx-2 mb-10 mt-4 flex flex-wrap items-center justify-center gap-2 xs:gap-4"
       >
         <button
           type="button"
           class="group flex size-20 flex-col items-center justify-center gap-2 rounded-lg border border-prod-primary p-2 text-xs font-semibold uppercase transition-colors xs:h-24 xs:w-32 xs:text-base"
           :class="selectedCategory === 'pizzas' ? 'bg-prod-primary text-prod-primary-content' : 'bg-transparent text-prod-primary hover:bg-prod-base-200'"
+          :aria-pressed="selectedCategory === 'pizzas'"
           data-track="menu_category_selected"
           data-track-category="pizzas"
           @click="selectedCategory = 'pizzas'"
@@ -73,13 +73,14 @@ function scrollToSection(sectionId: string) {
             name="i-lucide-pizza"
             class="size-6 transition-transform duration-200 group-hover:scale-110"
           />
-          <span>pizzas</span>
+          <span>{{ t('menu.categories.pizzas') }}</span>
         </button>
 
         <button
           type="button"
           class="group flex size-20 flex-col items-center justify-center gap-2 rounded-lg border border-prod-primary p-2 text-xs font-semibold uppercase transition-colors xs:h-24 xs:w-32 xs:text-base"
           :class="selectedCategory === 'boissons' ? 'bg-prod-primary text-prod-primary-content' : 'bg-transparent text-prod-primary hover:bg-prod-base-200'"
+          :aria-pressed="selectedCategory === 'boissons'"
           data-track="menu_category_selected"
           data-track-category="boissons"
           @click="selectedCategory = 'boissons'"
@@ -88,21 +89,21 @@ function scrollToSection(sectionId: string) {
             name="i-lucide-cup-soda"
             class="size-6 transition-transform duration-200 group-hover:scale-110"
           />
-          <span>boissons</span>
+          <span>{{ t('menu.categories.drinks') }}</span>
         </button>
       </section>
 
       <p class="mb-6 text-center text-base uppercase md:text-lg">
-        Découvrez nos {{ selectedCategory }}
+        {{ selectedCategory === 'pizzas' ? t('menu.discoverPizzas') : t('menu.discoverDrinks') }}
       </p>
 
       <nav
         v-if="selectedCategory === 'pizzas'"
-        aria-label="Filtrer les catégories de pizzas"
+        :aria-label="t('menu.filtersAria')"
         class="mx-auto mb-8 w-full max-w-4xl space-y-2 px-4"
       >
         <h2 class="text-center font-cinzel text-base font-semibold uppercase italic text-coconut-200">
-          Filtres
+          {{ t('menu.filtersHeading') }}
         </h2>
         <div class="flex flex-col flex-wrap justify-center gap-2 sm:flex-row">
           <button
@@ -119,7 +120,7 @@ function scrollToSection(sectionId: string) {
               :name="showPizzaDuMoment ? 'i-lucide-eye' : 'i-lucide-eye-off'"
               class="size-5 shrink-0"
             />
-            <span>Pizzas du Moment</span>
+            <span>{{ t('menu.filterButtons.featured') }}</span>
           </button>
 
           <button
@@ -135,7 +136,7 @@ function scrollToSection(sectionId: string) {
               :name="showPizzasRouges ? 'i-lucide-eye' : 'i-lucide-eye-off'"
               class="size-5 shrink-0"
             />
-            <span>Pizzas Base Tomate</span>
+            <span>{{ t('menu.filterButtons.rouges') }}</span>
           </button>
 
           <button
@@ -151,7 +152,7 @@ function scrollToSection(sectionId: string) {
               :name="showPizzasBlanches ? 'i-lucide-eye' : 'i-lucide-eye-off'"
               class="size-5 shrink-0"
             />
-            <span>Pizzas Crème Fraîche</span>
+            <span>{{ t('menu.filterButtons.blanches') }}</span>
           </button>
 
           <button
@@ -167,7 +168,7 @@ function scrollToSection(sectionId: string) {
               :name="showSpecialPizzas ? 'i-lucide-eye' : 'i-lucide-eye-off'"
               class="size-5 shrink-0"
             />
-            <span>Pizzas Spéciales</span>
+            <span>{{ t('menu.filterButtons.speciales') }}</span>
           </button>
 
           <button
@@ -183,138 +184,152 @@ function scrollToSection(sectionId: string) {
               :name="showSupplements ? 'i-lucide-eye' : 'i-lucide-eye-off'"
               class="size-5 shrink-0"
             />
-            <span>Suppléments</span>
+            <span>{{ t('menu.filterButtons.supplements') }}</span>
           </button>
         </div>
       </nav>
     </div>
 
     <div class="w-full flex-1 bg-prod-primary px-4 py-10 text-prod-base-100 md:px-8 md:py-12">
-      <ul class="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8">
-        <template v-if="selectedCategory === 'pizzas'">
-          <template v-if="showPizzaDuMoment && featuredPizzas.length">
-            <li>
-              <MenuBaseTitle
-                id="section-pizza-du-moment"
-                :title="featuredPizzas.length > 1 ? 'Pizzas du moment' : 'Pizza du moment'"
-                icon="i-lucide-star"
-              />
-            </li>
-            <li
-              v-for="pdm in featuredPizzas"
-              :key="`pdm-${pdm.id}`"
-              class="w-full"
-            >
-              <MenuPizza :pizza="pdm" />
-            </li>
-          </template>
-
-          <li class="flex flex-col items-center justify-center gap-0.5 text-center">
-            <p class="flex items-center justify-center gap-1 font-semibold opacity-75">
-              <UIcon
-                name="i-lucide-info"
-                class="size-4"
-              />
-              {{ t('menu.allergens') }}
-            </p>
-            <p class="text-sm opacity-80">
-              Toutes nos pizzas contiennent du soja, du gluten et du lait.
-            </p>
-            <p class="text-sm opacity-80">
-              Pour plus d'informations concernant d'autres éventuels traces d'allergènes veuillez consulter la direction
-            </p>
+      <ul
+        v-if="selectedCategory === 'pizzas'"
+        class="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8"
+      >
+        <template v-if="showPizzaDuMoment && featuredPizzas.length">
+          <li>
+            <MenuBaseTitle
+              id="section-pizza-du-moment"
+              :title="featuredPizzas.length > 1 ? t('menu.featuredSection.plural') : t('menu.featuredSection.single')"
+              icon="i-lucide-star"
+            />
           </li>
-
-          <template v-if="showPizzasRouges && rougePizzas.length">
-            <li>
-              <MenuBaseTitle
-                id="section-base-tomate"
-                :title="t('menu.sections.rouges')"
-                icon="i-lucide-flame"
-              />
-            </li>
-            <li
-              v-for="pizza in rougePizzas"
-              :key="pizza.id"
-              class="w-full"
-            >
-              <MenuPizza :pizza="pizza" />
-            </li>
-          </template>
-
-          <template v-if="showPizzasBlanches && blanchePizzas.length">
-            <li>
-              <MenuBaseTitle
-                id="section-creme-fraiche"
-                :title="t('menu.sections.blanches')"
-                icon="i-lucide-milk"
-              />
-            </li>
-            <li
-              v-for="pizza in blanchePizzas"
-              :key="pizza.id"
-              class="w-full"
-            >
-              <MenuPizza :pizza="pizza" />
-            </li>
-          </template>
-
-          <template v-if="showSpecialPizzas && specialePizzas.length">
-            <li>
-              <MenuBaseTitle
-                id="section-speciales"
-                :title="t('menu.sections.speciales')"
-                icon="i-lucide-sparkles"
-              />
-            </li>
-            <li
-              v-for="pizza in specialePizzas"
-              :key="pizza.id"
-              class="w-full"
-            >
-              <MenuPizza :pizza="pizza" />
-            </li>
-          </template>
-
-          <template v-if="showSupplements && supplements.length">
-            <li>
-              <MenuBaseTitle
-                id="section-supplements"
-                title="Nos suppléments"
-                icon="i-lucide-plus-circle"
-              />
-            </li>
-            <li class="w-full space-y-2">
-              <header
-                v-for="supp in supplements"
-                :key="supp.id"
-                class="my-2 flex flex-col items-center justify-between gap-1 md:flex-row"
-              >
-                <h4 class="max-w-[70vw] text-center font-sans text-sm font-normal md:text-left md:text-base">
-                  {{ tr(supp, 'label') }}
-                </h4>
-                <span
-                  aria-hidden="true"
-                  class="invisible mx-2 flex-grow border border-dashed border-prod-base-100/60 md:visible"
-                />
-                <span class="whitespace-nowrap font-sans font-semibold tabular-nums">
-                  {{ formatPrice(supp.priceCents) }}
-                </span>
-              </header>
-            </li>
-          </template>
+          <li
+            v-for="pdm in featuredPizzas"
+            :key="`pdm-${pdm.id}`"
+            class="w-full"
+          >
+            <MenuPizza :pizza="pdm" />
+          </li>
         </template>
 
-        <template v-else>
+        <li class="flex flex-col items-center justify-center gap-0.5 text-center">
+          <p class="flex items-center justify-center gap-1 font-semibold opacity-75">
+            <UIcon
+              name="i-lucide-info"
+              class="size-4"
+            />
+            {{ t('menu.allergens') }}
+          </p>
+          <p class="text-sm opacity-80">
+            {{ t('menu.allergensBase') }}
+          </p>
+          <p class="text-sm opacity-80">
+            {{ t('menu.allergensMoreInfo') }}
+          </p>
+        </li>
+
+        <template v-if="showPizzasRouges && rougePizzas.length">
+          <li>
+            <MenuBaseTitle
+              id="section-base-tomate"
+              :title="t('menu.sections.rouges')"
+              icon="i-lucide-flame"
+            />
+          </li>
+          <li
+            v-for="pizza in rougePizzas"
+            :key="pizza.id"
+            class="w-full"
+          >
+            <MenuPizza :pizza="pizza" />
+          </li>
+        </template>
+
+        <template v-if="showPizzasBlanches && blanchePizzas.length">
+          <li>
+            <MenuBaseTitle
+              id="section-creme-fraiche"
+              :title="t('menu.sections.blanches')"
+              icon="i-lucide-milk"
+            />
+          </li>
+          <li
+            v-for="pizza in blanchePizzas"
+            :key="pizza.id"
+            class="w-full"
+          >
+            <MenuPizza :pizza="pizza" />
+          </li>
+        </template>
+
+        <template v-if="showSpecialPizzas && specialePizzas.length">
+          <li>
+            <MenuBaseTitle
+              id="section-speciales"
+              :title="t('menu.sections.speciales')"
+              icon="i-lucide-sparkles"
+            />
+          </li>
+          <li
+            v-for="pizza in specialePizzas"
+            :key="pizza.id"
+            class="w-full"
+          >
+            <MenuPizza :pizza="pizza" />
+          </li>
+        </template>
+
+        <template v-if="showSupplements && supplements.length">
+          <li>
+            <MenuBaseTitle
+              id="section-supplements"
+              :title="t('menu.supplementsTitle')"
+              icon="i-lucide-plus-circle"
+            />
+          </li>
+          <li class="w-full space-y-2">
+            <header
+              v-for="supp in supplements"
+              :key="supp.id"
+              class="my-2 flex flex-col items-center justify-between gap-1 md:flex-row"
+            >
+              <h3 class="max-w-[70vw] text-center font-sans text-sm font-normal md:text-left md:text-base">
+                {{ tr(supp, 'label') }}
+              </h3>
+              <span
+                aria-hidden="true"
+                class="invisible mx-2 flex-grow border border-dashed border-prod-base-100/60 md:visible"
+              />
+              <span class="whitespace-nowrap font-sans font-semibold tabular-nums">
+                {{ formatPrice(supp.priceCents) }}
+              </span>
+            </header>
+          </li>
+        </template>
+      </ul>
+
+      <!-- Boissons toujours présentes dans le DOM SSR (`v-show`) pour l'indexation SEO/GEO -->
+      <section
+        v-show="selectedCategory === 'boissons'"
+        aria-labelledby="section-boissons"
+        class="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8"
+      >
+        <MenuBaseTitle
+          id="section-boissons"
+          :title="t('menu.drinksTitle')"
+          icon="i-lucide-cup-soda"
+        />
+
+        <ul class="flex w-full flex-col items-center justify-center gap-6">
           <li
             v-for="drink in drinks"
             :key="drink.id"
             class="w-full py-1"
           >
             <header class="flex items-center justify-between gap-2">
-              <h4 class="max-w-[70vw] font-cinzel text-sm font-bold uppercase xs:text-base md:text-lg lg:text-xl">
+              <h3 class="max-w-[70vw] font-cinzel text-sm font-bold uppercase xs:text-base md:text-lg lg:text-xl">
                 {{ tr(drink, 'name') }}{{ drink.volume ? ` (${drink.volume})` : '' }}
-              </h4>
+              </h3>
               <span
                 aria-hidden="true"
                 class="mx-2 flex-grow border border-dashed border-prod-base-100/60"
@@ -324,8 +339,12 @@ function scrollToSection(sectionId: string) {
               </span>
             </header>
           </li>
-        </template>
-      </ul>
+        </ul>
+
+        <p class="mt-2 max-w-2xl rounded-lg border border-prod-base-100/20 bg-prod-base-100/5 px-4 py-3 text-center text-xs leading-relaxed text-prod-primary-content/85 sm:text-sm">
+          {{ t('menu.alcoholNotice') }}
+        </p>
+      </section>
     </div>
   </div>
 </template>

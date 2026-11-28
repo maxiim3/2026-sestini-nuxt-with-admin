@@ -29,7 +29,31 @@
   },
   "menu": {
     "title": "La carta",
+    "seoTitle": "La carta de pizzas al horno de leña · Sestini Pizza",
+    "seoDescription": "Descubra la carta de Sestini Pizza cerca de Montpellier: pizzas de 31 cm al horno de leña, bases de tomate, crema y especiales, bebidas y alérgenos.",
     "subtitle": "Pizzas al horno de leña, para llevar",
+    "selectCategory": "Seleccione una categoría",
+    "categoriesAria": "Categorías de la carta",
+    "discoverPizzas": "Descubra nuestras pizzas",
+    "discoverDrinks": "Descubra nuestras bebidas",
+    "filtersAria": "Filtrar las categorías de pizzas",
+    "filtersHeading": "Filtros",
+    "filterButtons": {
+      "featured": "Pizzas del Momento",
+      "rouges": "Pizzas Base Tomate",
+      "blanches": "Pizzas Crema Fresca",
+      "speciales": "Pizzas Especiales",
+      "supplements": "Extras"
+    },
+    "featuredSection": {
+      "single": "Pizza del momento",
+      "plural": "Pizzas del momento"
+    },
+    "supplementsTitle": "Nuestros extras",
+    "drinksTitle": "Nuestras bebidas",
+    "allergensBase": "Todas nuestras pizzas contienen soja, gluten y leche.",
+    "allergensMoreInfo": "Para más información sobre posibles trazas de otros alérgenos, consulte con nuestro equipo.",
+    "alcoholNotice": "Solo para llevar — prohibido el consumo de alcohol en el lugar (licencia para llevar, art. L3331-3 CSP). Prohibida la venta de alcohol a menores (art. L3342-1). El abuso de alcohol es peligroso para la salud, consúmalo con moderación (art. L3323-4).",
     "categories": {
       "pizzas": "Pizzas",
       "drinks": "Bebidas",

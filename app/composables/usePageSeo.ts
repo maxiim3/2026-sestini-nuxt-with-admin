@@ -1,28 +1,33 @@
-type OgPage = 'home' | 'carte' | 'nous-trouver' | 'city'
+type OgPage = 'home' | 'carte' | 'nous-trouver' | 'city' | 'editorial'
 
-/** Titre, description, image de partage (par page et par langue) et URL canonique */
+/**
+ * Titre, description, image de partage et og:url (par page et par langue).
+ * Les balises `<link rel="canonical">` et `hreflang` sont gérées exclusivement par
+ * `useLocaleHead()` dans `app/layouts/default.vue` afin d'éviter tout doublon.
+ */
 export function usePageSeo(options: {
   title: MaybeRefOrGetter<string>
   description: MaybeRefOrGetter<string>
   og: OgPage
+  /** @deprecated Conservé pour compatibilité : le canonical est géré par `useLocaleHead()` */
   canonicalPath?: MaybeRefOrGetter<string | undefined>
 }) {
   const { locale } = useI18n()
+  const route = useRoute()
   const site = useSiteConfig()
   const brand = useBrand()
-  const ogSlug = computed(() => (options.og === 'city' ? 'home' : options.og))
-  const ogLang = computed(() => (options.og === 'city' ? 'fr' : locale.value))
+  const isFrOnlyOg = computed(() => options.og === 'city' || options.og === 'editorial')
+  const ogSlug = computed(() => (isFrOnlyOg.value ? 'home' : options.og))
+  const ogLang = computed(() => (isFrOnlyOg.value ? 'fr' : locale.value))
   const image = computed(() => `${site.url}/og/${ogSlug.value}-${ogLang.value}.jpg`)
-  const canonicalUrl = computed(() => {
-    const path = toValue(options.canonicalPath)
-    return path ? `${site.url}${path}` : undefined
-  })
+  const ogUrl = computed(() => `${site.url}${route.path}`)
 
   useSeoMeta({
     title: () => toValue(options.title),
     description: () => toValue(options.description),
     ogTitle: () => toValue(options.title),
     ogDescription: () => toValue(options.description),
+    ogUrl,
     ogType: 'website',
     ogSiteName: () => brand.value.name,
     ogImage: image,
@@ -32,10 +37,6 @@ export function usePageSeo(options: {
     twitterCard: 'summary_large_image',
     twitterImage: image,
   })
-
-  useHead(() => ({
-    link: canonicalUrl.value ? [{ rel: 'canonical', href: canonicalUrl.value }] : [],
-  }))
 }
 
 /** Données structurées schema.org, servies par /api/public/seo */
@@ -55,4 +56,16 @@ export function useJsonLd(kind: 'restaurant' | 'menu' | { type: 'city', slug: st
       : [],
   }))
   return request
+}
+
+/** Injecte un bloc JSON-LD calculé localement (ex. FAQPage, AboutPage, CollectionPage) */
+export function useStructuredData(key: string, payload: MaybeRefOrGetter<Record<string, unknown> | undefined>) {
+  useHead(() => {
+    const data = toValue(payload)
+    return {
+      script: data
+        ? [{ key: `ld-${key}`, type: 'application/ld+json', innerHTML: JSON.stringify(data) }]
+        : [],
+    }
+  })
 }
