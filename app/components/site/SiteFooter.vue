@@ -18,7 +18,7 @@ function changeLocale(event: Event) {
 <template>
   <SiteShareButton />
   <footer class="relative flex flex-col items-center justify-center gap-4 bg-prod-base-100 px-4 py-10 pb-[calc(5rem+env(safe-area-inset-bottom))] font-inter text-prod-primary lg:flex-row lg:items-start lg:gap-12 lg:pb-12">
-    <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/80 transition duration-150 hover:text-prod-primary md:text-sm lg:items-end lg:text-right">
+    <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/85 transition duration-150 md:text-sm lg:items-end lg:text-right">
       <li class="flex flex-col items-center justify-center gap-2 md:my-2 lg:items-end">
         <NuxtLink
           :to="localePath('index')"
@@ -26,17 +26,17 @@ function changeLocale(event: Event) {
         >
           <SiteLogoMinify class="w-20 sm:w-24 md:w-36" />
         </NuxtLink>
-        <div class="flex items-center justify-center gap-3">
+        <div class="flex items-center justify-center gap-2">
           <a
             :href="contact.facebook"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Facebook"
-            class="transition duration-150 hover:scale-105"
+            class="inline-flex size-11 items-center justify-center rounded-full text-prod-primary transition duration-150 hover:scale-105 hover:bg-prod-base-200/70"
           >
             <UIcon
               name="i-simple-icons-facebook"
-              class="size-6 sm:size-7 md:size-8"
+              class="size-6 sm:size-7"
             />
           </a>
           <a
@@ -44,11 +44,11 @@ function changeLocale(event: Event) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
-            class="transition duration-150 hover:scale-105"
+            class="inline-flex size-11 items-center justify-center rounded-full text-prod-primary transition duration-150 hover:scale-105 hover:bg-prod-base-200/70"
           >
             <UIcon
               name="i-simple-icons-instagram"
-              class="size-6 sm:size-7 md:size-8"
+              class="size-6 sm:size-7"
             />
           </a>
         </div>
@@ -71,7 +71,7 @@ function changeLocale(event: Event) {
       <li class="py-1">
         © {{ currentYear }} Tous droits réservés.
       </li>
-      <li class="flex items-center gap-2">
+      <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:justify-end">
         <NuxtLink
           :to="localePath('mentions-legales')"
           class="underline-offset-4 hover:underline"
@@ -79,7 +79,7 @@ function changeLocale(event: Event) {
           {{ t('footer.legal') }}
         </NuxtLink>
         <template v-if="hasAnnouncement">
-          <span>·</span>
+          <span aria-hidden="true">·</span>
           <button
             type="button"
             class="underline-offset-4 hover:text-prod-primary hover:underline"
@@ -89,21 +89,37 @@ function changeLocale(event: Event) {
           </button>
         </template>
       </li>
-      <li class="flex items-center gap-2 text-xs text-prod-primary/70">
+      <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
+        <NuxtLink
+          to="/savoir-faire"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >Notre savoir-faire</NuxtLink>
+        <span aria-hidden="true">·</span>
+        <NuxtLink
+          to="/faq"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >FAQ</NuxtLink>
+        <span aria-hidden="true">·</span>
+        <NuxtLink
+          to="/montpellier-et-alentours"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >Montpellier &amp; alentours</NuxtLink>
+      </li>
+      <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
         <NuxtLink
           to="/pignan"
-          class="hover:text-prod-primary hover:underline"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
         >Pignan</NuxtLink>
-        <span>·</span>
+        <span aria-hidden="true">·</span>
         <NuxtLink
           to="/vic-la-gardiole"
-          class="hover:text-prod-primary hover:underline"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
         >Vic-la-Gardiole</NuxtLink>
-        <span>·</span>
+        <span aria-hidden="true">·</span>
         <NuxtLink
           to="/villeneuve-les-maguelone"
-          class="hover:text-prod-primary hover:underline"
-        >Villeneuve</NuxtLink>
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >Villeneuve-lès-Maguelone</NuxtLink>
       </li>
     </ul>
 
@@ -112,24 +128,24 @@ function changeLocale(event: Event) {
       class="h-px w-24 bg-prod-primary/15 lg:h-48 lg:w-px"
     />
 
-    <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/80 transition duration-150 hover:text-prod-primary md:text-sm lg:items-start lg:text-left">
+    <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/85 transition duration-150 md:text-sm lg:items-start lg:text-left">
       <li class="mb-1 text-sm font-light uppercase tracking-wide md:text-base">
         Design and Development
       </li>
       <li>
         <strong>Maxime Tamburrini</strong> - Digital Solution Studio &#64;{{ currentYear }}
       </li>
-      <li class="flex items-center gap-2.5 py-1">
+      <li class="flex items-center gap-1 py-1">
         <a
           href="https://github.com/maxiim3"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="GitHub de Maxime Tamburrini"
-          class="opacity-75 transition hover:opacity-100"
+          class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
         >
           <UIcon
             name="i-simple-icons-github"
-            class="size-4"
+            class="size-5"
           />
         </a>
         <a
@@ -137,11 +153,11 @@ function changeLocale(event: Event) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="LinkedIn de Maxime Tamburrini"
-          class="opacity-75 transition hover:opacity-100"
+          class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
         >
           <UIcon
             name="i-simple-icons-linkedin"
-            class="size-4"
+            class="size-5"
           />
         </a>
       </li>

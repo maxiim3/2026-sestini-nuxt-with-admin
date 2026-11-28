@@ -29,7 +29,31 @@
   },
   "menu": {
     "title": "La carte",
+    "seoTitle": "La carte des pizzas au feu de bois · Sestini Pizza",
+    "seoDescription": "Découvrez la carte Sestini Pizza près de Montpellier : pizzas au feu de bois 31 cm, bases tomate, crème et spéciales, boissons et allergènes.",
     "subtitle": "Pizzas au feu de bois, à emporter",
+    "selectCategory": "Sélectionnez une catégorie",
+    "categoriesAria": "Catégories de la carte",
+    "discoverPizzas": "Découvrez nos pizzas",
+    "discoverDrinks": "Découvrez nos boissons",
+    "filtersAria": "Filtrer les catégories de pizzas",
+    "filtersHeading": "Filtres",
+    "filterButtons": {
+      "featured": "Pizzas du Moment",
+      "rouges": "Pizzas Base Tomate",
+      "blanches": "Pizzas Crème Fraîche",
+      "speciales": "Pizzas Spéciales",
+      "supplements": "Suppléments"
+    },
+    "featuredSection": {
+      "single": "Pizza du moment",
+      "plural": "Pizzas du moment"
+    },
+    "supplementsTitle": "Nos suppléments",
+    "drinksTitle": "Nos boissons",
+    "allergensBase": "Toutes nos pizzas contiennent du soja, du gluten et du lait.",
+    "allergensMoreInfo": "Pour plus d'informations concernant d'autres éventuelles traces d'allergènes, veuillez consulter la direction.",
+    "alcoholNotice": "Vente à emporter uniquement — consommation d'alcool sur place interdite (petite licence à emporter, art. L3331-3 CSP). Vente d'alcool interdite aux mineurs (art. L3342-1). L'abus d'alcool est dangereux pour la santé, à consommer avec modération (art. L3323-4).",
     "categories": {
       "pizzas": "Pizzas",
       "drinks": "Boissons",
