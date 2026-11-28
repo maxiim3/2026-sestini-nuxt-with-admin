@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getCityPageBySlug } from '~~/shared/domain/city'
+import { getCityPageBySlug, getCityPages } from '~~/shared/domain/city'
 
 defineI18nRoute({ locales: ['fr'] })
 
@@ -19,12 +19,14 @@ usePageSeo({
   title: () => page.value!.title,
   description: () => page.value!.description,
   og: 'city',
-  canonicalPath: () => `/${page.value!.slug}`,
 })
 
 await useJsonLd({ type: 'city', slug: slug.value })
 
 const mapsHref = computed(() => directionsUrl(page.value!.location))
+const otherCities = computed(() =>
+  data.value ? getCityPages(data.value).filter(c => c.slug !== page.value?.slug) : [],
+)
 </script>
 
 <template>
@@ -32,15 +34,19 @@ const mapsHref = computed(() => directionsUrl(page.value!.location))
     v-if="page"
     class="min-h-screen bg-prod-base-100 pt-24 font-inter text-prod-primary md:pt-32"
   >
-    <!-- En-tête : un seul H1 + CTA appel / itinéraire / carte -->
+    <!-- En-tête : un seul H1 + intro différenciée par commune + CTA -->
     <section class="px-4 pb-12 pt-4 md:pb-16">
-      <div class="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
+      <div class="mx-auto flex max-w-4xl flex-col items-center gap-7 text-center">
         <h1 class="text-center font-cinzel text-2xl font-semibold uppercase text-prod-primary md:text-4xl">
           {{ brand.name }} à {{ page.city }}
         </h1>
-        <p class="mx-4 text-center text-base md:text-lg">
-          Camion pizza au feu de bois à emporter. Pâte maison reposée plusieurs jours, produits frais, locaux et de saison.
+        <p class="mx-4 max-w-3xl text-center text-base leading-relaxed text-prod-primary/90 md:text-lg">
+          {{ page.local.intro }}
         </p>
+
+        <div class="w-full max-w-2xl">
+          <SiteTonightBanner :placement="`ville-${page.slug}`" />
+        </div>
 
         <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
           <SiteProdActionButton
@@ -83,7 +89,7 @@ const mapsHref = computed(() => directionsUrl(page.value!.location))
       </div>
     </section>
 
-    <!-- Emplacement et horaires -->
+    <!-- Emplacement, horaires et repères locaux -->
     <section
       aria-labelledby="infos-emplacement"
       class="bg-prod-primary px-4 py-16 text-prod-primary-content md:py-24"
@@ -95,8 +101,8 @@ const mapsHref = computed(() => directionsUrl(page.value!.location))
         >
           Où et quand nous trouver à {{ page.city }}
         </SiteProdSectionTitle>
-        <p class="mx-4 text-center text-base md:text-lg">
-          Vente à emporter uniquement, à retirer sur place.
+        <p class="mx-4 max-w-3xl text-center text-base leading-relaxed md:text-lg">
+          {{ page.local.accessNote }}
         </p>
 
         <div class="grid w-full gap-6 md:grid-cols-2">
@@ -123,7 +129,7 @@ const mapsHref = computed(() => directionsUrl(page.value!.location))
               Consultez la page Nous trouver pour connaître les prochains jours d'ouverture.
             </p>
             <p class="text-sm text-prod-primary-content/80">
-              L'heure de fin de service varie selon les soirs.
+              Vente à emporter uniquement. L'heure de fin de service varie selon l'affluence.
             </p>
           </div>
 
@@ -155,10 +161,32 @@ const mapsHref = computed(() => directionsUrl(page.value!.location))
             </p>
           </div>
         </div>
+
+        <!-- Accès depuis Montpellier et communes limitrophes -->
+        <div class="w-full rounded-lg border border-prod-base-100/20 bg-prod-base-100/5 p-6 text-left">
+          <h3 class="text-center font-cinzel text-lg font-semibold uppercase">
+            Accès depuis Montpellier et les communes voisines
+          </h3>
+          <p class="mt-2 text-center text-sm font-medium text-prod-accent md:text-base">
+            {{ page.local.montpellierDriveTime }}
+          </p>
+          <p class="mt-3 text-sm leading-relaxed text-prod-primary-content/90 md:text-base">
+            {{ page.local.localHighlight }}
+          </p>
+          <ul class="mt-4 flex flex-wrap justify-center gap-2 text-xs font-medium md:text-sm">
+            <li
+              v-for="commune in page.local.nearbyCommunes"
+              :key="commune"
+              class="rounded-full border border-prod-base-100/25 bg-prod-primary px-3 py-1 text-prod-primary-content"
+            >
+              {{ commune }}
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- FAQ -->
+    <!-- FAQ locale -->
     <section
       aria-labelledby="faq-emplacement"
       class="bg-prod-base-100 px-4 py-16 text-prod-primary md:py-24"
@@ -177,27 +205,87 @@ const mapsHref = computed(() => directionsUrl(page.value!.location))
             <dt class="font-cinzel text-base font-semibold text-coconut-200 md:text-lg">
               {{ item.question }}
             </dt>
-            <dd class="mt-2 text-sm text-prod-primary/90 md:text-base">
+            <dd class="mt-2 text-sm leading-relaxed text-prod-primary/90 md:text-base">
               {{ item.answer }}
             </dd>
           </div>
         </dl>
 
-        <div class="flex flex-wrap items-center justify-center gap-4 pt-2 text-sm">
+        <!-- Maillage vers les autres communes et pages GEO -->
+        <section
+          v-if="otherCities.length"
+          aria-labelledby="autres-soirs"
+          class="mt-4 w-full rounded-lg border border-prod-primary/20 bg-prod-base-200/50 p-6"
+        >
+          <h2
+            id="autres-soirs"
+            class="font-cinzel text-lg font-semibold uppercase text-coconut-200"
+          >
+            Les autres soirs de la semaine
+          </h2>
+          <p class="mt-2 text-sm text-prod-primary/85">
+            Le camion {{ brand.name }} se déplace aussi dans deux autres communes autour de Montpellier :
+          </p>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            <li
+              v-for="other in otherCities"
+              :key="other.slug"
+              class="rounded-md border border-prod-primary/20 bg-prod-base-100/70 p-4 text-left"
+            >
+              <h3 class="font-cinzel text-base font-semibold text-prod-primary">
+                <NuxtLink
+                  :to="`/${other.slug}`"
+                  class="underline-offset-4 hover:text-coconut-200 hover:underline"
+                >
+                  Pizza au feu de bois à {{ other.city }}
+                </NuxtLink>
+              </h3>
+              <p class="mt-1 text-xs text-prod-primary/85 sm:text-sm">
+                {{ other.days.map(d => d.dayName).join(' et ') }} dès {{ other.days[0]?.openingLabel ?? '18h' }} — {{ other.location.name }}
+              </p>
+            </li>
+          </ul>
+        </section>
+
+        <nav
+          aria-label="Liens utiles"
+          class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm"
+        >
+          <NuxtLink
+            to="/montpellier-et-alentours"
+            class="underline underline-offset-4 hover:text-coconut-200"
+          >
+            Montpellier et alentours
+          </NuxtLink>
+          <span aria-hidden="true">·</span>
           <NuxtLink
             to="/la-carte"
-            class="underline underline-offset-4 hover:text-coconut-300"
+            class="underline underline-offset-4 hover:text-coconut-200"
           >
             Découvrir la carte complète
           </NuxtLink>
           <span aria-hidden="true">·</span>
           <NuxtLink
-            to="/"
-            class="underline underline-offset-4 hover:text-coconut-300"
+            to="/savoir-faire"
+            class="underline underline-offset-4 hover:text-coconut-200"
           >
-            Retour à l'accueil
+            Notre savoir-faire
           </NuxtLink>
-        </div>
+          <span aria-hidden="true">·</span>
+          <NuxtLink
+            to="/faq"
+            class="underline underline-offset-4 hover:text-coconut-200"
+          >
+            FAQ complète
+          </NuxtLink>
+          <span aria-hidden="true">·</span>
+          <NuxtLink
+            to="/nous-trouver"
+            class="underline underline-offset-4 hover:text-coconut-200"
+          >
+            Planning détaillé
+          </NuxtLink>
+        </nav>
       </div>
     </section>
   </div>

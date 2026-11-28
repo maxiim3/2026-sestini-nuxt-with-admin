@@ -1,0 +1,252 @@
+import { describe, expect, it } from 'vitest'
+import { cityPageJsonLd, llmsTxt, menuJsonLd, restaurantJsonLd, typicalWeek } from '../../server/services/seo'
+import type { PublicSnapshot } from '../../server/services/catalog'
+import { getCityPages } from '../../shared/domain/city'
+import { faqPageJsonLd, getAllFaqItems } from '../../shared/domain/faq'
+
+const SITE_URL = 'https://www.sestini-pizza.fr'
+
+const makeLoc = (id: string, slug: string, city: string, name: string, address: string, zip: string, lat: number, lng: number) => ({
+  id,
+  slug,
+  name,
+  address,
+  city,
+  zip,
+  lat,
+  lng,
+})
+
+const pignan = makeLoc('l1', 'pignan', 'Pignan', 'Parking Coopérative Oléicole', '1 Ancienne Route de Cournonterral', '34570', 43.57884, 3.75509)
+const vic = makeLoc('l2', 'vic-la-gardiole', 'Vic La Gardiole', 'Parking La Couleur Des Saisons', '2 Chemin de la Source', '34110', 43.4986, 3.78784)
+const villeneuve = makeLoc('l3', 'villeneuve', 'Villeneuve-lès-Maguelone', 'Parking Intermarché Super', '93 Rue des Troènes', '34750', 43.53764, 3.85798)
+const eventLoc = makeLoc('l4', 'event-laverune', 'Lavérune', 'Place de la Mairie', '1 Place de la Mairie', '34880', 43.585, 3.805)
+
+const regularWeek = [
+  { date: '2026-11-25', weekday: 3, open: true, location: pignan, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
+  { date: '2026-11-26', weekday: 4, open: true, location: vic, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
+  { date: '2026-11-27', weekday: 5, open: true, location: pignan, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
+  { date: '2026-11-28', weekday: 6, open: true, location: villeneuve, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
+  { date: '2026-11-29', weekday: 7, open: true, location: villeneuve, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
+  { date: '2026-11-30', weekday: 1, open: false, location: null, opensAt: null, closesAt: null, seasonId: 's1', exception: null },
+  { date: '2026-12-01', weekday: 2, open: false, location: null, opensAt: null, closesAt: null, seasonId: 's1', exception: null },
+]
+
+const baseSnapshot = {
+  generatedAt: '2026-11-28T18:00:00.000Z',
+  settings: {
+    'site.brand': { name: 'Sestini Pizza', shortName: 'Sestini', tagline: 'La pizza au feu de bois' },
+    'site.contact': {
+      phone: '07 88 52 91 78',
+      email: 'sestini.pizza@gmail.com',
+      instagram: 'https://www.instagram.com/sestini.pizza',
+      facebook: 'https://www.facebook.com/sestini.pizza',
+    },
+  },
+  typicalWeek: regularWeek,
+  week: regularWeek,
+  locations: [pignan, vic, villeneuve, eventLoc],
+  menu: {
+    id: 'm1',
+    slug: 'automne-hiver',
+    name: 'Automne-Hiver',
+    tagline: null,
+    i18n: {},
+    sections: [
+      {
+        section: 'rouges',
+        pizzas: [
+          {
+            id: 'p1',
+            slug: 'marguerite',
+            name: 'Marguerite',
+            baseKind: 'tomate',
+            baseLabel: 'Sauce tomate',
+            priceCents: 1100,
+            imageUrl: null,
+            imageAlt: null,
+            avant: [{ id: 'i1', slug: 'mozza', name: 'Mozzarella fior di latte', kind: 'fromage', allergens: ['lait'], i18n: {} }],
+            apres: [{ id: 'i2', slug: 'basilic', name: 'Basilic frais', kind: 'herbe', allergens: [], i18n: {} }],
+            allergens: ['gluten', 'lait', 'soja'],
+            extraAllergens: [],
+            tags: { vegetarian: true, meat: false, fish: false },
+            i18n: {},
+            archived: false,
+          },
+          {
+            id: 'p2',
+            slug: 'regina',
+            name: 'Regina',
+            baseKind: 'tomate',
+            baseLabel: 'Sauce tomate',
+            priceCents: 1350,
+            imageUrl: null,
+            imageAlt: null,
+            avant: [{ id: 'i3', slug: 'jambon', name: 'Jambon blanc', kind: 'viande', allergens: [], i18n: {} }],
+            apres: [],
+            allergens: ['gluten', 'lait', 'soja'],
+            extraAllergens: [],
+            tags: { vegetarian: false, meat: true, fish: false },
+            i18n: {},
+            archived: false,
+          },
+        ],
+      },
+    ],
+  },
+  featured: [
+    {
+      id: 'f1',
+      title: 'Pizza du moment',
+      pitch: 'Potimarron rôti et noisettes',
+      pizza: {
+        id: 'p3',
+        slug: 'automne',
+        name: 'La Potimarron',
+        baseKind: 'speciale',
+        baseLabel: 'Crème de potimarron',
+        priceCents: 1650,
+        imageUrl: null,
+        imageAlt: null,
+        avant: [{ id: 'i4', slug: 'scamorza', name: 'Scamorza fumée', kind: 'fromage', allergens: ['lait'], i18n: {} }],
+        apres: [{ id: 'i5', slug: 'noisettes', name: 'Noisettes torréfiées', kind: 'autre', allergens: ['fruits-a-coque'], i18n: {} }],
+        allergens: ['fruits-a-coque', 'gluten', 'lait', 'soja'],
+        extraAllergens: [],
+        tags: { vegetarian: true, meat: false, fish: false },
+        i18n: {},
+        archived: false,
+      },
+    },
+  ],
+  drinks: [
+    { id: 'd1', name: 'Bière Italienne', volume: '33cl', category: 'biere', priceCents: 350, position: 1, i18n: {} },
+    { id: 'd2', name: 'Vin Rouge Local', volume: '75cl', category: 'vin', priceCents: 1200, position: 2, i18n: {} },
+  ],
+  supplements: [
+    { id: 's1', label: 'Burrata entière', priceCents: 400, position: 1, i18n: {} },
+  ],
+  desserts: [],
+} as unknown as PublicSnapshot
+
+describe('SEO & GEO services', () => {
+  it('conserve les 3 emplacements dans typicalWeek(), JSON-LD et /llms.txt pendant une semaine 100 % fermée', () => {
+    const closedHolidaySnap = {
+      ...baseSnapshot,
+      week: regularWeek.map(day => ({
+        ...day,
+        open: false,
+        location: null,
+        opensAt: null,
+        exception: { id: 'vac', kind: 'closed', startsOn: '2026-11-25', endsOn: '2026-12-01', locationId: null, opensAt: null, closesAt: null, note: 'Congés d\'hiver' },
+      })),
+    } as unknown as PublicSnapshot
+
+    const entries = typicalWeek(closedHolidaySnap)
+    expect(entries).toHaveLength(3)
+    expect(entries.map(e => e.location.city)).toEqual(['Pignan', 'Vic La Gardiole', 'Villeneuve-lès-Maguelone'])
+
+    const ld = restaurantJsonLd(closedHolidaySnap, SITE_URL)
+    const graph = ld['@graph'] as Array<Record<string, unknown>>
+    const restaurants = graph.filter(node => node['@type'] === 'Restaurant')
+    expect(restaurants).toHaveLength(3)
+    expect(restaurants.every(r => typeof r.hasMap === 'string' && r.hasMap.includes('google.com/maps'))).toBe(true)
+
+    const root = graph[0]!
+    expect(root.foundingDate).toBe('2022')
+    expect(root.paymentAccepted).toBe('Cash, Credit Card')
+    expect(root.currenciesAccepted).toBe('EUR')
+    expect((root.subOrganization as unknown[]).length).toBe(3)
+    const served = (root.areaServed as Array<{ name: string }>).map(a => a.name)
+    expect(served).toContain('Montpellier')
+    expect(served).toContain('Saint-Jean-de-Védas')
+    expect(served).toContain('Frontignan')
+
+    const txt = llmsTxt(closedHolidaySnap, SITE_URL)
+    expect(txt).toContain('Pignan')
+    expect(txt).toContain('Vic-la-Gardiole')
+    expect(txt).toContain('Villeneuve-lès-Maguelone')
+    expect(txt).toContain('Congés d\'hiver')
+  })
+
+  it('génère un /llms.txt complet avec toutes les données clés GEO et légales', () => {
+    const txt = llmsTxt(baseSnapshot, SITE_URL)
+
+    expect(txt).toContain('Last-Updated: 2026-11-28')
+    expect(txt).toContain('2022')
+    expect(txt).toContain('31 cm')
+    expect(txt).toContain('80 %')
+    expect(txt).toContain('220–250 °C')
+    expect(txt).toContain('FODMAPs')
+    expect(txt).toContain('contiennent bien du gluten')
+    expect(txt).toContain('L3331-3')
+    expect(txt).toContain('L3342-1')
+    expect(txt).toContain('La Potimarron')
+    expect(txt).toContain('Burrata entière')
+    expect(txt).toContain('Bière Italienne')
+    expect(txt).toContain(`${SITE_URL}/faq`)
+    expect(txt).toContain(`${SITE_URL}/savoir-faire`)
+    expect(txt).toContain(`${SITE_URL}/montpellier-et-alentours`)
+  })
+
+  it('enrichit menuJsonLd avec Pizza du moment, suppléments, VegetarianDiet et inLanguage dynamique', () => {
+    const frMenu = menuJsonLd(baseSnapshot, SITE_URL, 'fr')
+    expect(frMenu.inLanguage).toBe('fr-FR')
+
+    const enMenu = menuJsonLd(baseSnapshot, SITE_URL, 'en')
+    expect(enMenu.inLanguage).toBe('en-GB')
+
+    const sectionNames = frMenu.hasMenuSection.map(s => s.name)
+    expect(sectionNames).toContain('Pizza du moment')
+    expect(sectionNames).toContain('Pizzas rouges')
+    expect(sectionNames).toContain('Suppléments')
+    expect(sectionNames).toContain('Boissons')
+
+    const rouges = frMenu.hasMenuSection.find(s => s.name === 'Pizzas rouges')!
+    const marguerite = rouges.hasMenuItem.find(i => i.name === 'Marguerite') as Record<string, unknown>
+    const regina = rouges.hasMenuItem.find(i => i.name === 'Regina') as Record<string, unknown>
+    expect(marguerite.suitableForDiet).toBe('https://schema.org/VegetarianDiet')
+    expect(regina.suitableForDiet).toBeUndefined()
+  })
+
+  it('évite la duplication du nœud Restaurant sur cityPageJsonLd', () => {
+    const pages = getCityPages(baseSnapshot)
+    const pignanPage = pages.find(p => p.slug === 'pignan')!
+    const cityLd = cityPageJsonLd(pignanPage, baseSnapshot, SITE_URL)
+    const graph = cityLd['@graph'] as Array<Record<string, unknown>>
+
+    expect(graph.some(node => node['@type'] === 'Restaurant')).toBe(false)
+    expect(graph.some(node => node['@type'] === 'FAQPage')).toBe(true)
+    const webPage = graph.find(node => node['@type'] === 'WebPage')!
+    expect(webPage.mainEntity).toEqual({ '@id': `${SITE_URL}/pignan#restaurant` })
+  })
+
+  it('filtre les communes sans créneau régulier dans getCityPages et différencie les contenus locaux', () => {
+    const pages = getCityPages(baseSnapshot)
+    expect(pages.map(p => p.slug)).toEqual(['pignan', 'vic-la-gardiole', 'villeneuve-les-maguelone'])
+    expect(pages.some(p => p.slug === 'laverune')).toBe(false)
+    expect(pages.every(p => p.days.length > 0)).toBe(true)
+
+    // Contenus locaux distincts entre les 3 communes
+    const intros = new Set(pages.map(p => p.local.intro))
+    expect(intros.size).toBe(3)
+  })
+
+  it('génère un JSON-LD FAQPage valide contenant les informations vérifiées', () => {
+    const items = getAllFaqItems({ brandName: 'Sestini Pizza', phone: '07 88 52 91 78' })
+    expect(items.length).toBeGreaterThanOrEqual(10)
+
+    const ld = faqPageJsonLd(SITE_URL, { brandName: 'Sestini Pizza', phone: '07 88 52 91 78' })
+    expect(ld['@type']).toBe('FAQPage')
+    expect(ld.inLanguage).toBe('fr-FR')
+    expect(ld.mainEntity).toHaveLength(items.length)
+
+    const serialized = JSON.stringify(ld)
+    expect(serialized).toContain('31 cm')
+    expect(serialized).toContain('80 %')
+    expect(serialized).toContain('220 à 250 °C')
+    expect(serialized).toContain('FODMAPs')
+    expect(serialized).toContain('contiennent bien du gluten')
+    expect(serialized).toContain('L3331-3')
+    expect(serialized).toContain('L3342-1')
+  })
+})

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { GoogleReview } from '~~/server/services/reviews'
+import { GOOGLE_REVIEW_URL } from '~~/shared/domain/faq'
 
 const { data: siteData } = useSite()
 const { data } = await useFetch<{ reviews: GoogleReview[] }>('/api/public/reviews', {
@@ -95,6 +96,22 @@ const reviews = computed(() => (reviewsEnabled.value ? (data.value?.reviews ?? [
           </div>
         </div>
       </article>
+    </div>
+
+    <div class="mt-6 flex justify-center px-4">
+      <a
+        :href="GOOGLE_REVIEW_URL"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-prod-base-100/35 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary-content transition hover:bg-prod-base-100 hover:text-prod-primary sm:text-sm"
+      >
+        <UIcon
+          name="i-lucide-message-square-heart"
+          aria-hidden="true"
+          class="size-4 shrink-0"
+        />
+        <span>Laisser un avis sur Google</span>
+      </a>
     </div>
   </section>
 </template>
