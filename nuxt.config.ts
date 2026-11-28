@@ -59,13 +59,21 @@ export default defineNuxtConfig({
       },
     },
   },
+  ignore: ['public/_maquette/**'],
+
   routeRules: {
     '/home': { redirect: { to: '/', statusCode: 301 } },
     '/accueil': { redirect: { to: '/', statusCode: 301 } },
-    '/atelier/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/atelier/**': { ssr: false, headers: { 'Cache-Control': 'no-store' } },
     '/print/**': { headers: { 'Cache-Control': 'no-store' } },
     '/api/admin/**': { headers: { 'Cache-Control': 'no-store' } },
     '/mcp': { headers: { 'Cache-Control': 'no-store' } },
+    '/jeu/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/confirmer/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/gain/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/images/**': { headers: { 'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400' } },
+    '/icons/**': { headers: { 'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400' } },
+    '/brand/**': { headers: { 'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400' } },
     '/**': {
       headers: {
         'X-Content-Type-Options': 'nosniff',
@@ -76,12 +84,22 @@ export default defineNuxtConfig({
     },
     ...(process.env.VERCEL
       ? {
-          '/': { isr: 600 },
-          '/la-carte': { isr: 600 },
-          '/nous-trouver': { isr: 600 },
-          '/pignan': { isr: 600 },
-          '/vic-la-gardiole': { isr: 600 },
-          '/villeneuve-les-maguelone': { isr: 600 },
+          '/': { isr: 60 },
+          '/la-carte': { isr: 60 },
+          '/nous-trouver': { isr: 60 },
+          '/pignan': { isr: 60 },
+          '/vic-la-gardiole': { isr: 60 },
+          '/villeneuve-les-maguelone': { isr: 60 },
+          '/faq': { isr: 60 },
+          '/savoir-faire': { isr: 60 },
+          '/montpellier-et-alentours': { isr: 60 },
+          '/mentions-legales': { isr: 60 },
+          '/en': { isr: 60 },
+          '/en/**': { isr: 60 },
+          '/es': { isr: 60 },
+          '/es/**': { isr: 60 },
+          '/it': { isr: 60 },
+          '/it/**': { isr: 60 },
         }
       : {}),
   },
@@ -181,9 +199,9 @@ export default defineNuxtConfig({
     } as Record<string, unknown>,
     workbox: {
       navigateFallback: null,
-      // Précache léger : styles, polices, icônes. Le JS (dont la 3D) est mis en cache à l'usage.
-      globPatterns: ['**/*.{css,woff2,svg}', 'icons/*.png'],
-      globIgnores: ['**/og/**', '**/screenshots/**'],
+      // Précache léger : styles, polices latines publiques, favicon et icône principale.
+      globPatterns: ['**/*.css', '**/*-latin-*.woff2', 'favicon.svg', 'brand/*.svg', 'icons/icon-192.png', 'icons/favicon-48.png'],
+      globIgnores: ['**/og/**', '**/screenshots/**', '**/_maquette/**', '**/fraunces-*.woff2', '**/_modele_*.css', '**/error-*.css'],
       runtimeCaching: [
         {
           urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith('/_nuxt/'),
@@ -207,11 +225,43 @@ export default defineNuxtConfig({
   },
 
   robots: {
-    disallow: ['/atelier', '/api', '/mcp', '/print'],
+    groups: [
+      {
+        userAgent: '*',
+        allow: ['/'],
+        disallow: ['/atelier', '/api', '/mcp', '/print', '/confirmer', '/gain'],
+      },
+      {
+        userAgent: [
+          'OAI-SearchBot',
+          'ChatGPT-User',
+          'GPTBot',
+          'ClaudeBot',
+          'Claude-SearchBot',
+          'PerplexityBot',
+          'Google-Extended',
+          'Applebot-Extended',
+        ],
+        allow: ['/'],
+        disallow: ['/atelier', '/api', '/mcp', '/print', '/confirmer', '/gain'],
+      },
+    ],
   },
 
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
-    exclude: ['/atelier/**', '/print/**', '/mcp/**'],
+    exclude: [
+      '/atelier/**',
+      '/print/**',
+      '/mcp/**',
+      '/mentions-legales',
+      '/en/legal-notice',
+      '/es/aviso-legal',
+      '/it/note-legali',
+      '/jeu/**',
+      '/confirmer/**',
+      '/gain/**',
+      '/reglement-jeu/**',
+    ],
   },
 })

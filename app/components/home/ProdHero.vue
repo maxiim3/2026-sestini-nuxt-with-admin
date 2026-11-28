@@ -6,12 +6,27 @@ const { t, locale } = useI18n()
 
 <template>
   <section class="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-prod-base-100 px-4 pb-14 pt-24 text-prod-primary md:pt-28">
-    <img
-      src="/images/accueil-four.jpg"
-      alt=""
-      fetchpriority="high"
-      class="absolute inset-0 size-full object-cover object-[65%_60%] opacity-50 md:object-center"
-    >
+    <picture class="pointer-events-none absolute inset-0 size-full">
+      <source
+        type="image/avif"
+        srcset="/images/accueil-four-640.avif 640w, /images/accueil-four-1024.avif 1024w, /images/accueil-four-1600.avif 1600w"
+        sizes="100vw"
+      >
+      <source
+        type="image/webp"
+        srcset="/images/accueil-four-640.webp 640w, /images/accueil-four-1024.webp 1024w, /images/accueil-four-1600.webp 1600w"
+        sizes="100vw"
+      >
+      <img
+        src="/images/accueil-four.jpg"
+        alt=""
+        width="2000"
+        height="1335"
+        fetchpriority="high"
+        decoding="async"
+        class="size-full object-cover object-[65%_60%] opacity-50 md:object-center"
+      >
+    </picture>
     <div
       aria-hidden="true"
       class="absolute inset-0 bg-gradient-to-b from-prod-base-100/75 via-prod-base-100/45 to-prod-base-100/95"
@@ -29,7 +44,7 @@ const { t, locale } = useI18n()
       </h1>
 
       <p class="max-w-xl text-base text-prod-primary/90 sm:text-lg">
-        {{ locale === 'fr' ? 'Du mercredi au dimanche dès 18h, à Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.' : t('home.heroLead') }}
+        {{ locale === 'fr' ? 'Du mercredi au dimanche dès 18h près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.' : t('home.heroLead') }}
       </p>
 
       <SiteTonightBanner
