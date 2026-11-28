@@ -15,6 +15,13 @@
       "when": 1795790412710,
       "tag": "0001_sharp_wonder_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795897683044,
+      "tag": "0002_clever_mordo",
+      "breakpoints": true
     }
   ]
 }
