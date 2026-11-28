@@ -71,3 +71,33 @@ Démarré le 27 novembre 2026 sur `feat/design-prod`.
 - `rtk pnpm check:vue` : ✅ 62 fichiers `.vue` analysés, 18 `data-track` recensés, 0 erreur
 - `rtk pnpm build` : ✅ OK (35,9 s)
 - `E2E_PORT=3466 CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" rtk pnpm test:e2e` : ✅ 16/16 passés (21,3 s — `atelier.spec.ts` + `public.spec.ts` desktop & mobile)
+
+### Compléments admin & finitions (27 novembre 2026 soir)
+- `b4a3fb2` — `feat(admin,ui): câbler réglages marque, abonnés CSV, avis Google et micro-animations`
+- `fbe8431` — `feat(admin): ajouter l'auto-complétion combobox sur les ingrédients des pizzas`
+
+## Phase 3 — Audits & Sprint 100 % Nuxt (28 novembre 2026)
+
+### Audits préalables (`docs/audits/`)
+- `docs/audits/perf-a11y-2026-11.md` : audit Perf & Accessibilité réel (Chrome headless + build)
+- `docs/audits/seo-geo-2026-11.md` : audit SEO/GEO, concurrence Montpellier, fact-checks pâte/gluten (FODMAPs), alcool (L3331-3/L3342-1/L3323-4 CSP) et trajets réels
+- `docs/audits/grand-jeu-noel-brief.md` : analyse PR #88 + `carnet-clients` + conformité Google Business Profile (dissociation stricte avis/jeu) et droit FR (zéro tombola, zéro alcool)
+
+### 3 Vagues exécutées en parallèle (worktrees isolés) et fusionnées dans `feat/design-prod`
+- **Vague 1 (`lot/perf-a11y` → `80276f6`)** :
+  - `posthog-js` en import dynamique post-hydratation + `<UApp>` isolé à l'admin + `/atelier/**` en `ssr: false` → **chunk d'entrée JS : `170,2 Ko → 64,4 Ko gz` (-62 %)**
+  - Image héro responsive `<picture>` AVIF/WebP (`640w` = `14,3 Ko AVIF`, **-95 % sur mobile**)
+  - Polices latines uniquement (`30 → 6 woff2` public) + exclusion `_maquette` → **précache SW : `1 089 Ko → 472 Ko` (-57 %)**
+  - Contraste CTA « Appeler » `5,36:1` (`#945407`), `/mentions-legales` migré thème sombre `prod`, `WelcomeModal` passée en **bandeau non intrusif** par défaut + modale au clic avec piège/restauration de focus et accordéon valide, `aria-pressed` sur `/nous-trouver`, `Cache-Control` sur `reviews.get.ts`, ISR `60 s` Vercel + sitemap/robots bots IA
+- **Vague 2 (`lot/seo-geo` → `25c7fbf`)** :
+  - Suppression double canonical / canonicals FR en dur, fix critique `typicalWeek()` (`seo.ts`), boissons SSR (`v-show`) + mention alcool CSP, JSON-LD enrichi (`foundingDate: 2022`, `areaServed`, `VegetarianDiet`, PDM, non-duplication `[city].vue`)
+  - `/llms.txt` enrichi complet + nouvelles pages GEO `/faq` (`FAQPage`), `/savoir-faire`, `/montpellier-et-alentours`, 3 villes différenciées, lien avis Google organique
+  - 6 nouveaux tests unitaires (`test/unit/seo.test.ts`)
+- **Vague 3 (`lot/jeu-noel` → `7673571`)** :
+  - Module Grand Jeu de Noël 100 % natif Nuxt : tables Drizzle `contests` / `contest_entries` + migration `0002_clever_mordo.sql`, seed `noel-2026` (`2 → 20 déc. 2026`, 100 % gagnant par village, zéro alcool, zéro tombola)
+  - Double opt-in Resend, consentement newsletter RGPD dissocié, anti-fraude email, tirage cryptographique Fisher-Yates, pages `/jeu/[slug]`, `/confirmer/[token]`, `/gain/[code]` (horloge temps réel anti-capture), `/reglement-jeu/[slug]`, écran caisse `/atelier/jeux`, `ContestBanner.vue` branché dans `default.vue`, pont avis Google 100 % dissocié
+  - 16 nouveaux tests unitaires & intégration (`test/unit/contests.test.ts`)
+- **Intégration & L8** :
+  - Branchement `<SiteContestBanner />` dans `default.vue`, décalage au-dessus de `CallBar` mobile, dédoublonnage `id="rounded_hoven"` dans `LogoRounded.vue`
+  - Parité PostHog restaurée (`directions_clicked` → `maps_clicked`)
+  - Suppression des 2 fichiers orphelins Crema & Nero (`DecoText.ts`, `TonightPill.vue`) identifiés par `knip`

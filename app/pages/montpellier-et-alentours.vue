@@ -201,7 +201,7 @@ useStructuredData('montpellier-alentours', () => ({
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex min-h-[40px] items-center rounded-full border border-prod-base-100/35 px-3 py-2 text-prod-primary-content transition hover:bg-prod-base-100 hover:text-prod-primary"
-                data-track="directions_clicked"
+                data-track="maps_clicked"
                 data-track-placement="montpellier-alentours"
                 :data-track-city="city.city"
               >

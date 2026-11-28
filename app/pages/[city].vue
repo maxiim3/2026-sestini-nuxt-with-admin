@@ -65,7 +65,7 @@ const otherCities = computed(() =>
             :href="mapsHref"
             variant="secondary"
             icon="i-lucide-navigation"
-            track="directions_clicked"
+            track="maps_clicked"
             placement="page-ville"
             :city="page.city"
             external

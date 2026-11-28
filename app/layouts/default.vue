@@ -17,5 +17,6 @@ useHead(() => ({
     </main>
     <SiteFooter />
     <SiteCallBar />
+    <SiteContestBanner />
   </div>
 </template>

@@ -68,7 +68,7 @@ const openingLabel = computed(() => formatOpeningHour(nextOpening.value?.day.ope
         rel="noopener noreferrer"
         :aria-label="`Itinéraire Google Maps vers ${city}`"
         class="inline-flex min-h-[44px] flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-full border border-prod-primary/40 bg-prod-base-100 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary transition hover:border-prod-primary hover:bg-prod-base-300 active:scale-95 md:flex-initial"
-        data-track="directions_clicked"
+        data-track="maps_clicked"
         :data-track-placement="props.placement"
         :data-track-city="city"
       >

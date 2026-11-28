@@ -151,7 +151,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
             :href="directionsUrl(selectedDay.location)"
             variant="secondary"
             icon="i-lucide-navigation"
-            track="directions_clicked"
+            track="maps_clicked"
             placement="nous-trouver"
             :city="officialCity(selectedDay.location.city)"
             external

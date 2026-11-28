@@ -52,7 +52,7 @@ const visible = computed(() => Boolean(contest.value) && !dismissed.value)
     <aside
       v-if="visible && contest"
       aria-label="Jeu concours en cours"
-      class="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-2xl rounded-2xl border border-coconut-300/40 bg-prod-base-100/95 px-4 py-3 text-prod-primary shadow-2xl backdrop-blur sm:px-5"
+      class="fixed inset-x-3 bottom-20 z-40 mx-auto max-w-2xl rounded-2xl border border-coconut-300/40 bg-prod-base-100/95 px-4 py-3 text-prod-primary shadow-2xl backdrop-blur sm:px-5 md:bottom-4"
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="min-w-0 flex-1">
