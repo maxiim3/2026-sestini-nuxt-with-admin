@@ -1,5 +1,6 @@
 import { count } from 'drizzle-orm'
 import type { Allergen, BaseKind, DrinkCategory, IngredientKind, MenuSection, Weekday } from '../../shared/domain/constants'
+import { DEFAULT_PRIZE_PLAN } from '../../shared/domain/contest'
 import legacy from './seed/legacy.json'
 import translationsJson from './seed/translations.json'
 import * as s from './schema'
@@ -67,10 +68,31 @@ export const SITE_SETTINGS = {
   },
 } as const
 
+export const DEFAULT_NOEL_CONTEST = {
+  slug: 'noel-2026',
+  title: 'Le grand jeu de Noël',
+  tagline: 'Tout le monde gagne un cadeau !',
+  startsAt: '2026-12-02T00:00:00+01:00',
+  endsAt: '2026-12-20T23:59:59+01:00',
+  prizeValidUntil: '2027-01-31T23:59:59+01:00',
+  status: 'active' as const,
+  allWin: true,
+  prizePlan: DEFAULT_PRIZE_PLAN,
+}
+
+async function ensureDefaultContest(db: Database): Promise<void> {
+  const [existing] = await db.select({ n: count() }).from(s.contests)
+  if (existing && existing.n > 0) return
+  await db.insert(s.contests).values(DEFAULT_NOEL_CONTEST).onConflictDoNothing()
+}
+
 /** Remplit une base vide avec les données de l'ancien site. Retourne false si la base contient déjà des données. */
 export async function seedDatabase(db: Database): Promise<boolean> {
   const [row] = await db.select({ n: count() }).from(s.locations)
-  if (row && row.n > 0) return false
+  if (row && row.n > 0) {
+    await ensureDefaultContest(db)
+    return false
+  }
 
   await db.transaction(async (tx) => {
     await tx.insert(s.users).values({ email: 'maxiim3@proton.me', name: 'Maxime', role: 'owner' })
@@ -213,6 +235,9 @@ export async function seedDatabase(db: Database): Promise<boolean> {
         i18n: modalI18n('Événement exceptionnel'),
       },
     ])
+
+    // Jeu de Noël par défaut (actif automatiquement dans la fenêtre 2 déc. → 20 déc. 2026)
+    await tx.insert(s.contests).values(DEFAULT_NOEL_CONTEST).onConflictDoNothing()
   })
 
   return true
