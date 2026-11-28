@@ -21,7 +21,9 @@ useSeoMeta({ title: () => `${t('legal.title')} · Sestini Pizza`, robots: 'noind
           </h2>
           <p>
             Sestini Pizza, camion pizza au feu de bois<template v-if="contact.company">
-              , {{ contact.company }}
+              — {{ contact.company }}
+            </template><template v-if="contact.siret">
+              (SIRET : {{ contact.siret }})
             </template>. Téléphone :
             <a
               :href="contact.phoneHref"
@@ -33,8 +35,11 @@ useSeoMeta({ title: () => `${t('legal.title')} · Sestini Pizza`, robots: 'noind
               class="font-medium text-coconut-200 underline underline-offset-4 hover:text-coconut-100"
             >{{ contact.email }}</a>.
           </p>
-          <p class="mt-1 text-sm text-prod-primary/75">
-            Adresse du siège à compléter.
+          <p
+            v-if="contact.address"
+            class="mt-1 text-sm text-prod-primary/80"
+          >
+            Siège social : {{ contact.address }}.
           </p>
         </section>
 
@@ -49,7 +54,7 @@ useSeoMeta({ title: () => `${t('legal.title')} · Sestini Pizza`, robots: 'noind
           <h2 class="mb-2 font-cinzel text-sm font-semibold uppercase tracking-widest text-coconut-200">
             Crédits
           </h2>
-          <p>Design et développement : Maxime Tamburrini, Digital Solution Studio. Photo d'accueil provisoire : Unsplash.</p>
+          <p>Design et développement : Maxime Tamburrini, Digital Solution Studio.</p>
         </section>
 
         <section>

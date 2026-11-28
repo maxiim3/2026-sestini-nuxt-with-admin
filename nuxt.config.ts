@@ -214,7 +214,7 @@ export default defineNuxtConfig({
           options: { cacheName: 'site-data', networkTimeoutSeconds: 4, expiration: { maxEntries: 4, maxAgeSeconds: 7 * 86400 } },
         },
         {
-          urlPattern: ({ request, url }: { request: Request, url: URL }) => request.mode === 'navigate' && !/^\/(atelier|api|mcp|print)/.test(url.pathname),
+          urlPattern: ({ request, url }: { request: Request, url: URL }) => request.mode === 'navigate' && !/^\/(atelier|api|mcp|print|jeu|confirmer|gain|reglement-jeu)/.test(url.pathname),
           handler: 'NetworkFirst',
           options: { cacheName: 'pages', networkTimeoutSeconds: 4, expiration: { maxEntries: 30, maxAgeSeconds: 7 * 86400 } },
         },

@@ -8,12 +8,15 @@ export default defineEventHandler(async (event) => {
   const db = await readyDb()
   const result = await drawAdminContest(db, slug)
   if (!result) throw createError({ statusCode: 404, statusMessage: 'Jeu introuvable.' })
+  if (!result.ok) throw createError({ statusCode: 409, statusMessage: result.message })
 
   let emailsSent = 0
   let emailsFailed = 0
 
   if (!result.alreadyDrawn && result.winners.length > 0) {
-    const origin = getRequestURL(event).origin
+    const origin = process.env.VERCEL_ENV === 'production'
+      ? 'https://www.sestini-pizza.fr'
+      : getRequestURL(event).origin
     for (const winner of result.winners) {
       const gainUrl = `${origin}/gain/${encodeURIComponent(winner.prizeCode)}`
       const mail = buildWinnerEmail({
@@ -27,8 +30,13 @@ export default defineEventHandler(async (event) => {
         prizeValidUntil: result.contest.prizeValidUntil,
       })
       try {
-        await sendMail(mail)
-        emailsSent++
+        const res = await sendMail(mail)
+        if (res.delivered) {
+          emailsSent++
+        }
+        else {
+          emailsFailed++
+        }
       }
       catch (err) {
         emailsFailed++

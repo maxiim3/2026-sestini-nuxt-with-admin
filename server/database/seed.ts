@@ -59,7 +59,9 @@ export const SITE_SETTINGS = {
     email: 'sestini.pizza@gmail.com',
     instagram: 'https://www.instagram.com/sestini.pizza',
     facebook: 'https://www.facebook.com/sestini.pizza',
-    company: 'SARL 10558442XD',
+    company: 'Entrepreneur individuel — Jérémy Sestini',
+    siret: '912 422 250 00015',
+    address: '6 rue des Micocouliers, 34750 Villeneuve-lès-Maguelone',
   },
   'site.features': { desserts: false, reviews: true, featuredOnHome: true },
   'site.pitch': {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { TIMEZONE } from '~~/shared/domain/constants'
-import { formatParisDate, formatParisDateTime, GOOGLE_REVIEW_URL, type PrizeKind } from '~~/shared/domain/contest'
+import { formatParisDate, formatParisDateTime, type PrizeKind } from '~~/shared/domain/contest'
 
 definePageMeta({ i18n: false })
 useSeoMeta({
@@ -198,36 +198,6 @@ const liveDateParis = computed(() => {
             </div>
           </div>
         </section>
-
-        <!-- Bloc Avis Google 100 % dissocié & facultatif -->
-        <aside
-          aria-labelledby="gain-google-review-heading"
-          class="rounded-2xl border border-coconut-300/35 bg-prod-base-200/80 p-6 text-prod-primary"
-        >
-          <p
-            id="gain-google-review-heading"
-            class="font-cinzel text-xs font-semibold uppercase tracking-wider text-coconut-200"
-          >
-            Un coup de pouce indépendant du jeu
-          </p>
-          <p class="mt-2 text-sm leading-relaxed text-prod-primary">
-            (Sans lien avec le jeu et totalement facultatif) Si vous avez déjà goûté nos pizzas, un avis sur Google aide beaucoup notre camion artisanal.
-          </p>
-          <a
-            :href="GOOGLE_REVIEW_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-prod-primary/40 bg-prod-base-100 px-5 py-2.5 text-xs font-semibold uppercase tracking-wide text-prod-primary transition hover:border-prod-secondary hover:bg-prod-secondary"
-            data-track="google_review_clicked"
-            data-track-placement="contest-gain"
-          >
-            <UIcon
-              name="i-lucide-star"
-              class="size-4 text-coconut-200"
-            />
-            Laisser un avis sur Google
-          </a>
-        </aside>
       </template>
     </div>
   </div>

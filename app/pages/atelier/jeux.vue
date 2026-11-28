@@ -467,8 +467,8 @@ async function saveEdit() {
                 size="sm"
                 color="primary"
                 icon="i-lucide-sparkles"
-                :label="c.drawnAt ? 'Tirage effectué' : 'Lancer le tirage'"
-                :disabled="Boolean(c.drawnAt) || c.stats.confirmed === 0"
+                :label="c.drawnAt ? 'Tirage effectué' : (c.phase === 'ended' ? 'Lancer le tirage' : 'Tirage après clôture')"
+                :disabled="Boolean(c.drawnAt) || c.phase !== 'ended' || c.stats.confirmed === 0"
                 @click="contestToDraw = c"
               />
             </div>

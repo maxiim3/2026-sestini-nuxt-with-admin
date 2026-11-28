@@ -12,7 +12,7 @@ const { apply, pending } = useAdminWrite()
 
 interface Form {
   brand: { name: string, shortName: string, tagline: string }
-  contact: { phone: string, email: string, instagram: string, facebook: string, company: string }
+  contact: { phone: string, email: string, instagram: string, facebook: string, company: string, siret: string, address: string }
   features: { desserts: boolean, reviews: boolean, featuredOnHome: boolean }
   pitch: { title: string, text: string }
 }
@@ -27,7 +27,15 @@ function fromSettings(): Form {
   const pitch = read<Form['pitch']>('site.pitch')
   return {
     brand: { name: brand.name ?? 'Sestini Pizza', shortName: brand.shortName ?? 'Sestini', tagline: brand.tagline ?? 'La pizza au feu de bois' },
-    contact: { phone: contact.phone ?? '', email: contact.email ?? '', instagram: contact.instagram ?? '', facebook: contact.facebook ?? '', company: contact.company ?? '' },
+    contact: {
+      phone: contact.phone ?? '',
+      email: contact.email ?? '',
+      instagram: contact.instagram ?? '',
+      facebook: contact.facebook ?? '',
+      company: contact.company ?? '',
+      siret: contact.siret ?? '',
+      address: contact.address ?? '',
+    },
     features: { desserts: features.desserts ?? false, reviews: features.reviews ?? true, featuredOnHome: features.featuredOnHome ?? true },
     pitch: { title: pitch.title ?? '', text: pitch.text ?? '' },
   }
@@ -197,12 +205,35 @@ async function addUser() {
               />
             </UFormField>
             <UFormField
-              label="Société"
-              help="Affiché en bas du site, par exemple « SARL 10558442XD »."
+              label="Statut / Raison sociale"
+              help="Affiché dans le pied de page, les mentions légales et les règlements de jeu."
             >
               <UInput
                 v-model="form.contact.company"
                 icon="i-lucide-building-2"
+                placeholder="Entrepreneur individuel — Jérémy Sestini"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField
+              label="Numéro SIRET"
+              help="14 chiffres officiels (SIRENE)."
+            >
+              <UInput
+                v-model="form.contact.siret"
+                icon="i-lucide-hash"
+                placeholder="912 422 250 00015"
+                class="w-full"
+              />
+            </UFormField>
+            <UFormField
+              label="Adresse du siège"
+              help="Affichée dans les mentions légales et les règlements de jeu."
+            >
+              <UInput
+                v-model="form.contact.address"
+                icon="i-lucide-map-pin"
+                placeholder="6 rue des Micocouliers, 34750 Villeneuve-lès-Maguelone"
                 class="w-full"
               />
             </UFormField>

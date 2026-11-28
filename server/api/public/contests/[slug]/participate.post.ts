@@ -56,7 +56,17 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  const origin = getRequestURL(event).origin
+  if (result.status === 'cooldown') {
+    return {
+      ok: true,
+      status: 'pending_confirmation' as const,
+      message: 'Un e-mail de confirmation vient déjà de vous être envoyé. Vérifiez votre boîte de réception (et vos courriers indésirables) avant de réessayer dans quelques minutes.',
+    }
+  }
+
+  const origin = process.env.VERCEL_ENV === 'production'
+    ? 'https://www.sestini-pizza.fr'
+    : getRequestURL(event).origin
   const confirmUrl = `${origin}/confirmer/${encodeURIComponent(result.confirmToken)}`
   const mail = buildConfirmationEmail({
     to: result.email,
@@ -67,11 +77,12 @@ export default defineEventHandler(async (event) => {
     endsAt: result.contest.endsAt,
   })
 
-  try {
-    await sendMail(mail)
-  }
-  catch (err) {
-    console.warn('[contests] Envoi e-mail de confirmation échoué :', err)
+  const sent = await sendMail(mail)
+  if (!sent.delivered && process.env.VERCEL) {
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'L’envoi de l’e-mail de confirmation est momentanément indisponible. Réessayez dans quelques minutes.',
+    })
   }
 
   return {

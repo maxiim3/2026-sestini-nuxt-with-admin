@@ -56,11 +56,18 @@ useSeoMeta({
             Le présent jeu gratuit et sans obligation d’achat est organisé par <strong>Sestini Pizza</strong>
             <template v-if="contact.company">
               ({{ contact.company }})
-            </template>, camion pizza artisanal au feu de bois près de Montpellier.
+            </template><template v-if="contact.siret">
+              , immatriculée sous le numéro SIRET <strong>{{ contact.siret }}</strong>
+            </template><template v-if="contact.address">
+              , domiciliée au {{ contact.address }}
+            </template>.
             Contact : {{ contact.email }} · Téléphone : {{ contact.phone }}.
           </p>
-          <p class="mt-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
-            Mentions complémentaires (raison sociale complète, n° SIRET à 14 chiffres et adresse du siège social) : à compléter ou vérifier dans les réglages de l’atelier (<code>/atelier/reglages</code>) avant l’ouverture officielle.
+          <p
+            v-if="!contact.siret || !contact.address"
+            class="mt-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+          >
+            Mentions complémentaires (n° SIRET à 14 chiffres et adresse du siège social) : à compléter dans <code>/atelier/reglages</code> avant l’ouverture officielle.
           </p>
         </section>
 

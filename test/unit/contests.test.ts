@@ -15,6 +15,7 @@ import {
   getPublicGainByCode,
   listAdminContests,
   participateInContest,
+  previewContestConfirmation,
   redeemPrizeCode,
   verifyPrizeCode,
 } from '../../server/services/contests'
@@ -181,7 +182,7 @@ describe('domaine pur — Grand Jeu de Noël', () => {
   })
 
   describe('conformité e-mails & masquage', () => {
-    it('ne mentionne jamais le mot « tombola » et inclut le PS avis Google dissocié', () => {
+    it('ne mentionne jamais le mot « tombola » et ne lie aucun lien avis Google aux e-mails de jeu/lot', () => {
       const confirmMail = buildConfirmationEmail({
         to: 'client@example.com',
         firstName: 'Camille',
@@ -205,9 +206,8 @@ describe('domaine pur — Grand Jeu de Noël', () => {
         const combined = `${mail.subject} ${mail.text} ${mail.html}`.toLowerCase()
         expect(combined).not.toContain('tombola')
         expect(combined).toContain('sans obligation')
-        expect(mail.text).toContain(GOOGLE_REVIEW_URL)
-        expect(mail.html).toContain(GOOGLE_REVIEW_URL)
-        expect(combined).toContain('sans lien avec le jeu')
+        expect(mail.text).not.toContain(GOOGLE_REVIEW_URL)
+        expect(mail.html).not.toContain(GOOGLE_REVIEW_URL)
       }
     })
 
@@ -266,8 +266,17 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
     expect(p2.ok && p2.status === 'created').toBe(true)
     if (!p2.ok || p2.status !== 'created') throw new Error('expected created')
 
+    // Aperçu GET lecture seule : ne confirme PAS et n'abonne PAS
+    const preview = await previewContestConfirmation(db, p2.confirmToken)
+    expect(preview.status).toBe('pending')
+    expect(await listSubscribers(db)).toHaveLength(0)
+
     const c2 = await confirmContestParticipation(db, p2.confirmToken, DURING_CONTEST)
     expect(c2.status).toBe('confirmed')
+
+    // 2e POST sur le même jeton : already_confirmed sans ré-abonner en double
+    const c2Again = await confirmContestParticipation(db, p2.confirmToken, DURING_CONTEST)
+    expect(c2Again.status).toBe('already_confirmed')
 
     const subs = await listSubscribers(db)
     expect(subs).toHaveLength(1)
@@ -316,18 +325,34 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
       await confirmContestParticipation(db, r.confirmToken, DURING_CONTEST)
     }
 
-    // Tirage officiel
+    // Cooldown anti-bombardement (renvoi < 10 min ignoré)
+    const cooldownRes = await participateInContest(db, 'noel-2026', {
+      email: 'non.confirme@example.com',
+      village: 'pignan',
+      newsletterOptIn: false,
+    }, new Date(DURING_CONTEST.getTime() + 60_000))
+    expect(cooldownRes.ok && cooldownRes.status === 'cooldown').toBe(true)
+
+    // Garde de phase : impossible de tirer tant que le jeu est ouvert
+    const earlyDraw = await drawAdminContest(db, 'noel-2026', DURING_CONTEST)
+    expect(earlyDraw).not.toBeNull()
+    expect(earlyDraw!.ok).toBe(false)
+
+    // Tirage officiel après clôture
     const firstDraw = await drawAdminContest(db, 'noel-2026', DRAW_DAY)
     expect(firstDraw).not.toBeNull()
-    expect(firstDraw!.alreadyDrawn).toBe(false)
-    expect(firstDraw!.winners).toHaveLength(3)
-    expect(firstDraw!.winners.map(w => w.prizeKind).sort()).toEqual(['pizza1', 'pizzas3', 'stamp1'])
+    expect(firstDraw!.ok).toBe(true)
+    if (!firstDraw || !firstDraw.ok) throw new Error('expected draw ok')
+    expect(firstDraw.alreadyDrawn).toBe(false)
+    expect(firstDraw.winners).toHaveLength(3)
+    expect(firstDraw.winners.map(w => w.prizeKind).sort()).toEqual(['pizza1', 'pizzas3', 'stamp1'])
 
     // Idempotence : un 2e appel renvoie les mêmes gagnants/codes
     const secondDraw = await drawAdminContest(db, 'noel-2026', DRAW_DAY)
-    expect(secondDraw!.alreadyDrawn).toBe(true)
-    expect(secondDraw!.winners.map(w => w.prizeCode).sort())
-      .toEqual(firstDraw!.winners.map(w => w.prizeCode).sort())
+    expect(secondDraw && secondDraw.ok && secondDraw.alreadyDrawn).toBe(true)
+    if (!secondDraw || !secondDraw.ok) throw new Error('expected second draw ok')
+    expect(secondDraw.winners.map(w => w.prizeCode).sort())
+      .toEqual(firstDraw.winners.map(w => w.prizeCode).sort())
 
     // Page gain publique : masque l'e-mail
     const winner = firstDraw!.winners[0]!

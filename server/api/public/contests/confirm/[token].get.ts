@@ -1,4 +1,4 @@
-import { confirmContestParticipation } from '../../../../services/contests'
+import { previewContestConfirmation } from '../../../../services/contests'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   if (!token) throw createError({ statusCode: 400, statusMessage: 'Lien de confirmation manquant.' })
 
   const db = await readyDb()
-  const result = await confirmContestParticipation(db, token)
+  const result = await previewContestConfirmation(db, token)
   if (result.status === 'invalid') {
     throw createError({ statusCode: 404, statusMessage: 'Lien de confirmation invalide ou expiré.' })
   }

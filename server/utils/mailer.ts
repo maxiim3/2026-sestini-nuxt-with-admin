@@ -16,7 +16,12 @@ export const devOutbox: { to: string, subject: string, text: string, at: string 
 export async function sendMail(mail: Mail): Promise<{ delivered: boolean }> {
   const config = useRuntimeConfig()
   if (!config.resend.apiKey) {
-    console.info(`[mail] (non envoyé, Resend non configuré) → ${mail.to} : ${mail.subject}\n${mail.text}`)
+    if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
+      console.warn(`[mail] (non envoyé, NUXT_RESEND_API_KEY absente) → ${mail.to} : ${mail.subject}`)
+    }
+    else {
+      console.info(`[mail] (non envoyé, Resend non configuré) → ${mail.to} : ${mail.subject}\n${mail.text}`)
+    }
     devOutbox.unshift({ to: mail.to, subject: mail.subject, text: mail.text, at: new Date().toISOString() })
     devOutbox.length = Math.min(devOutbox.length, 10)
     return { delivered: false }
