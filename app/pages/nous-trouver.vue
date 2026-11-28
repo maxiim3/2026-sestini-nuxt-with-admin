@@ -81,14 +81,14 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
       Nous sommes ouverts du mercredi au dimanche. Sélectionnez un jour pour voir l'emplacement et les horaires. L'heure de fin de service varie selon les soirs.
     </p>
 
-    <UIcon
+    <Icon
       name="i-lucide-clock"
       aria-hidden="true"
       class="size-7 text-prod-base-100/75"
     />
 
     <article class="flex w-full max-w-4xl flex-col items-center gap-6">
-      <p class="text-center text-2xs sm:text-xs">
+      <p class="text-center text-xs">
         Sélectionner un jour pour visualiser sur la carte nos emplacements
       </p>
 
@@ -100,7 +100,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           v-for="(item, idx) in regularDays"
           :key="item.daySlug"
           type="button"
-          :aria-selected="selectedDay?.daySlug === item.daySlug"
+          :aria-pressed="selectedDay?.daySlug === item.daySlug"
           :aria-label="selectedDay?.daySlug === item.daySlug ? `Vous avez sélectionné ${item.daySlug}` : `Nous trouver les ${item.daySlug}`"
           class="prod-pop select-none rounded-lg border border-prod-base-100 px-3 py-2 text-sm font-semibold uppercase transition-colors xs:text-base md:text-lg"
           :class="selectedDay?.daySlug === item.daySlug ? 'cursor-default bg-prod-base-100 text-prod-primary' : 'bg-transparent text-prod-base-100 hover:bg-prod-base-200 hover:text-prod-primary'"
@@ -162,7 +162,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           </SiteProdActionButton>
         </div>
 
-        <p class="text-center text-2xs sm:text-xs">
+        <p class="text-center text-xs">
           Cliquez sur l'itinéraire ci-dessus pour ouvrir dans Google Maps
         </p>
 

@@ -72,8 +72,9 @@ const openingLabel = computed(() => formatOpeningHour(nextOpening.value?.day.ope
         :data-track-placement="props.placement"
         :data-track-city="city"
       >
-        <UIcon
+        <Icon
           name="i-lucide-navigation"
+          aria-hidden="true"
           class="size-4 shrink-0"
         />
         <span>Itinéraire</span>
@@ -85,8 +86,9 @@ const openingLabel = computed(() => formatOpeningHour(nextOpening.value?.day.ope
         data-track="call_clicked"
         :data-track-source="props.placement"
       >
-        <UIcon
+        <Icon
           name="i-lucide-phone"
+          aria-hidden="true"
           class="size-4 shrink-0"
         />
         <span>Appeler</span>

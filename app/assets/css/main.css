@@ -1,26 +1,29 @@
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/fraunces/wght-italic.css";
-@import "@fontsource-variable/fraunces";
-@import "@fontsource/cinzel/400.css";
-@import "@fontsource/cinzel/600.css";
-@import "@fontsource/cinzel/700.css";
-@import "@fontsource/cinzel-decorative/400.css";
-@import "@fontsource/cinzel-decorative/700.css";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
-@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource/cinzel/latin-400.css";
+@import "@fontsource/cinzel/latin-600.css";
+@import "@fontsource/cinzel/latin-700.css";
+@import "@fontsource/cinzel-decorative/latin-400.css";
+@import "@fontsource/cinzel-decorative/latin-700.css";
 @import "tailwindcss";
 @import "@nuxt/ui";
 
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-serif: ui-serif, Georgia, serif;
   --font-display: "Cinzel", ui-serif, Georgia, serif;
   --font-deco: "Cinzel Decorative", "Cinzel", ui-serif, serif;
   --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-cinzel: "Cinzel", ui-serif, Georgia, serif;
   --font-cinzel-deco: "Cinzel Decorative", "Cinzel", ui-serif, serif;
-  --font-admin-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-admin-display: "Cinzel", ui-serif, Georgia, serif;
 
   --breakpoint-xs: 30rem;
   --text-2xs: 0.6875rem;
@@ -70,10 +73,10 @@
   --color-prod-base-100: #0e1011;
   --color-prod-base-200: #383f41;
   --color-prod-base-300: #3f474b;
-  --color-prod-warning: #b96f0e;
+  --color-prod-warning: #945407;
   --color-prod-info: #2d7d9a;
 
-  /* Charbon : fonds sombres (admin + legacy jusqu'à L4) */
+  /* Charbon : fonds sombres (admin) */
   --color-charbon-50: #f5f5f4;
   --color-charbon-100: #e7e6e3;
   --color-charbon-200: #cfccc6;
@@ -86,14 +89,14 @@
   --color-charbon-900: #161514;
   --color-charbon-950: #0e1011;
 
-  /* Farine : crèmes */
+  /* Farine : crèmes (admin) */
   --color-farine-50: #fcf7ee;
   --color-farine-100: #f9f4ea;
   --color-farine-200: #f1e8d6;
   --color-farine-300: #e6d7b9;
   --color-farine-400: #d6be92;
 
-  /* Braise : ocre doré de la flamme */
+  /* Braise : ocre doré de la flamme (admin) */
   --color-braise-50: #fdf8eb;
   --color-braise-100: #f9ebc8;
   --color-braise-200: #f3d58e;
@@ -106,27 +109,13 @@
   --color-braise-900: #65351a;
   --color-braise-950: #3a1a0a;
 
-  /* ---------- Site public : design system « Crema & Nero » ---------- */
-  --font-title: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-body: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-
+  /* Statuts TonightPill */
   --color-crema: #f4efe6;
-  --color-lino: #eae3d6;
-  --color-pietra: #d6ccbb;
-  --color-nero: #131110;
-  --color-nero-2: #1d1a17;
-  --color-nero-line: #2e2924;
-  --color-fumo: #665e55;
   --color-fumo-dark: #a39a8e;
-  --color-rosso: #9e2b1e;
-  --color-rosso-hi: #b93a2a;
-  --color-oliva: #5b5e3b;
-  --color-oro: #e0aa3e;
-  --color-oro-ink: #8c5e10;
   --color-abricot: #e9b78a;
   --color-ouvert: #4fb86a;
 
-  /* Tomate : accent */
+  /* Tomate : accent (admin) */
   --color-tomate-400: #e8573f;
   --color-tomate-500: #d13b24;
   --color-tomate-600: #b02c18;
@@ -137,98 +126,15 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-}
 
-/* ---------- Titres : Instrument Serif et Cinzel ----------
-   Les titres sont en Instrument Serif (font-title), sauf deux niveaux, toujours traités en bloc :
-   - .title-display, titre de page (La carte, Nous trouver) : Cinzel en capitales, première et dernière lettre
-     en Cinzel Decorative comme le logo (SiteDecoText) ;
-   - .title-item, un nom dans une liste (pizza, boisson, lieu) : Cinzel en capitales et en gras.
-   Le grand titre de l'accueil, les titres de section, les prix et les accroches restent en Instrument Serif.
-   font-size-adjust ramène Cinzel, bien plus large, à la carrure d'Instrument Serif sans toucher aux tailles
-   déclarées ; il se cale sur la hauteur des capitales, commune à Cinzel et Cinzel Decorative. */
-.title-display,
-.title-item {
-  font-family: var(--font-display);
-  font-size-adjust: cap-height 0.46;
-  font-synthesis: none;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-}
-/* Capitales accentuées : un interligne serré les ferait toucher la ligne du dessus */
-.title-display {
-  line-height: 1.02;
-}
-.title-display .deco-letter {
-  font-family: var(--font-deco);
-}
-.title-item {
-  font-weight: 700;
-}
-/* Le nom du lieu sous une ville (« Parking… ») reste un texte courant */
-.title-item small {
-  font-family: var(--font-body);
-  font-size-adjust: none;
-  font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-coconut-300);
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
-  /* ---------- Site public ---------- */
-  /* Petite étiquette en capitales espacées */
-  .kicker {
-    font-family: var(--font-body);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    height: 3.25rem;
-    padding: 0 1.5rem;
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    font-weight: 600;
-    white-space: nowrap;
-    border: 1px solid transparent;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  }
-  .btn-sm { height: 2.6rem; padding: 0 1.1rem; font-size: 0.875rem; }
-  .btn-rosso { background: var(--color-rosso); color: var(--color-crema); }
-  .btn-rosso:hover { background: var(--color-rosso-hi); }
-  .btn-crema { background: var(--color-crema); color: var(--color-nero); }
-  .btn-crema:hover { background: #fff; }
-  .btn-line { border-color: currentColor; }
-
-  /* Lien souligné avec flèche */
-  .link-arrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding-bottom: 3px;
-    font-weight: 600;
-    white-space: nowrap;
-    border-bottom: 1px solid currentColor;
-  }
-  .link-arrow > :last-child { transition: transform 0.2s ease; }
-  .link-arrow:hover > :last-child { transform: translateX(4px); }
-
-  /* Pointillés entre un nom et son prix */
-  .leader {
-    flex: 1;
-    min-width: 1rem;
-    transform: translateY(-6px);
-    border-bottom: 1px dotted #b5aa98;
-  }
-
-  /* Petites capitales espacées, façon enseigne */
+  /* Petites capitales espacées, façon enseigne (écran de connexion atelier) */
   .eyebrow {
     font-family: var(--font-display);
     font-size: 0.75rem;
@@ -237,22 +143,7 @@
     text-transform: uppercase;
   }
 
-  /* Titre encadré de deux filets dorés : ——— Horaires ——— */
-  .ruled {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
-  .ruled::before,
-  .ruled::after {
-    content: "";
-    height: 1px;
-    flex: 1;
-    background: linear-gradient(90deg, transparent, currentColor 40%, currentColor 60%, transparent);
-    opacity: 0.45;
-  }
-
-  /* Grain de papier, très léger */
+  /* Grain de papier, très léger (écran de connexion atelier) */
   .grain {
     position: relative;
     isolation: isolate;
@@ -285,22 +176,6 @@
     transform: translateY(-1px);
     filter: brightness(1.05);
     box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 16px 40px -12px rgb(224 170 62 / 0.75);
-  }
-
-  .btn-ghost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding: 0.8rem 1.4rem;
-    font-weight: 600;
-    border: 1px solid color-mix(in oklab, currentColor 30%, transparent);
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-  }
-  .btn-ghost:hover {
-    background: color-mix(in oklab, currentColor 8%, transparent);
-    border-color: color-mix(in oklab, currentColor 55%, transparent);
   }
 }
 

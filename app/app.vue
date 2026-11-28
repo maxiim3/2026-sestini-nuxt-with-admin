@@ -1,12 +1,10 @@
 <template>
-  <UApp>
-    <NuxtLoadingIndicator
-      color="#b96f0e"
-      :height="3"
-    />
-    <NuxtPwaManifest />
-    <NuxtLayout>
-      <NuxtPage />
-    </NuxtLayout>
-  </UApp>
+  <NuxtLoadingIndicator
+    color="#945407"
+    :height="3"
+  />
+  <NuxtPwaManifest />
+  <NuxtLayout>
+    <NuxtPage />
+  </NuxtLayout>
 </template>

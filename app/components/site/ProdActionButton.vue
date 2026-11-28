@@ -45,7 +45,7 @@ const buttonClasses = computed(() => [
       class="flex size-9 shrink-0 items-center justify-center rounded-full bg-prod-primary text-prod-primary-content"
       :class="variant === 'primary' ? 'text-prod-warning' : ''"
     >
-      <UIcon
+      <Icon
         :name="icon"
         class="size-6"
       />
@@ -68,7 +68,7 @@ const buttonClasses = computed(() => [
       class="flex size-9 shrink-0 items-center justify-center rounded-full bg-prod-primary text-prod-primary-content"
       :class="variant === 'primary' ? 'text-prod-warning' : ''"
     >
-      <UIcon
+      <Icon
         :name="icon"
         class="size-6"
       />
