@@ -24,17 +24,43 @@ test('modale de bienvenue', async ({ browser }, testInfo) => {
   const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
   await page.goto('/', { waitUntil: 'networkidle' })
   const dialog = page.getByRole('dialog')
-  await expect(dialog).toBeVisible({ timeout: 15_000 })
-  await page.getByRole('button', { name: 'Fermer le message' }).click()
+  const banner = page.getByRole('region', { name: 'Annonce en cours' })
+
+  // Bandeau non intrusif par défaut (pas d'interstitiel bloquant au chargement)
   await expect(dialog).toHaveCount(0)
+  await expect(banner).toBeVisible({ timeout: 15_000 })
+
+  // Ouverture de la modale au clic + piège et restauration du focus
+  const moreBtn = banner.getByRole('button', { name: 'En savoir plus' })
+  await moreBtn.click()
+  await expect(dialog).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Fermer le message' })).toBeFocused()
+
+  // Vérifie le piège de focus (Shift+Tab boucle à l'intérieur de la modale)
+  await page.keyboard.press('Shift+Tab')
+  const focusInsideDialog = await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))
+  expect(focusInsideDialog).toBe(true)
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(moreBtn).toBeFocused()
+
+  // Fermeture persistante du bandeau
+  await banner.getByRole('button', { name: 'Fermer le bandeau' }).click()
+  await expect(banner).toHaveCount(0)
   await page.reload()
   await page.waitForTimeout(800)
+  await expect(banner).toHaveCount(0)
   await expect(dialog).toHaveCount(0)
-  // Bouton discret de réouverture dans le pied de page
+
+  // Bouton discret de réouverture dans le pied de page + restauration du focus
   const reopen = page.getByRole('button', { name: 'Voir l\'annonce' })
   await reopen.scrollIntoViewIfNeeded()
   await reopen.click()
   await expect(dialog).toBeVisible()
+  await page.getByRole('button', { name: 'Fermer le message' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(reopen).toBeFocused()
 })
 
 test('la carte : sections, filtres et allergènes', async ({ page }) => {
