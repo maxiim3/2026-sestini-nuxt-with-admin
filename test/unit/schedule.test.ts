@@ -125,10 +125,23 @@ describe('semaine type', () => {
 })
 
 describe('prochaine ouverture', () => {
-  it('bascule sur le jour suivant une fois le service terminé (22h30 à Paris)', () => {
-    const next = nextOpening(tonight(data, new Date('2026-10-21T20:30:00Z'))) // mercredi 22h30
-    expect(next?.date).toBe('2026-10-22')
-    expect(next?.location.id).toBe('vic')
+  it('bascule sur le jour suivant après la coupure par défaut de 22h à Paris (closesAt null)', () => {
+    // Jeudi à Vic sans heure de fermeture explicite → encore ouvert à 21h30, bascule après 22h00
+    const withoutClose: ScheduleData = {
+      ...data,
+      seasons: data.seasons.map(s => (s.isDefault
+        ? { ...s, slots: s.slots.map(sl => (sl.weekday === 4 ? { ...sl, closesAt: null } : sl)) }
+        : s)),
+    }
+    const before = nextOpening(tonight(withoutClose, new Date('2026-10-22T19:30:00Z'))) // jeudi 21h30 Paris
+    expect(before?.date).toBe('2026-10-22')
+    expect(before?.location.id).toBe('vic')
+    expect(before?.isTonight).toBe(true)
+
+    const after = nextOpening(tonight(withoutClose, new Date('2026-10-22T20:30:00Z'))) // jeudi 22h30 Paris
+    expect(after?.date).toBe('2026-10-24')
+    expect(after?.location.id).toBe('villeneuve')
+    expect(after?.isTonight).toBe(false)
   })
 
   it('annonce « Ce soir », « Demain soir » ou « <Jour> soir »', () => {

@@ -50,7 +50,7 @@ async function loadCommon(db: Database, today: string) {
         instagram: contact.instagram ?? '',
         facebook: contact.facebook ?? '',
       },
-      typicalWeek: typicalWeek(schedule, today).days,
+      typicalWeek: typicalWeek(schedule, today).byLocation,
     },
   }
 }
