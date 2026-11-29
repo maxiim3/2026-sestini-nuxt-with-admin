@@ -371,16 +371,14 @@ const steps = [
 
           <!-- Texte -->
           <div class="text-center lg:order-1 lg:text-left">
-            <p class="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-full border border-[#f4b942]/60 bg-[#f4b942]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f9dc9a] shadow-[0_0_24px_rgba(244,185,66,0.35)] backdrop-blur-sm sm:text-xs">
-              <UIcon
+            <p class="inline-block text-balance rounded-full border border-[#f4b942]/60 bg-[#f4b942]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f9dc9a] shadow-[0_0_24px_rgba(244,185,66,0.35)] backdrop-blur-sm sm:text-xs">
+              <span class="whitespace-nowrap"><UIcon
                 name="i-lucide-sparkles"
-                class="size-3.5 shrink-0"
-              />
-              <span>Gratuit · Sans obligation d’achat</span>
-              <span
+                class="mr-1.5 inline-block size-3.5 shrink-0 align-[-0.15em]"
+              />Gratuit&nbsp;·</span> <span class="whitespace-nowrap">Sans obligation d’achat</span><span
                 v-if="contest.allWin"
                 class="whitespace-nowrap"
-              >· 100&nbsp;% gagnant</span>
+              >&nbsp;· 100&nbsp;% gagnant</span>
             </p>
 
             <h1
@@ -394,14 +392,12 @@ const steps = [
               {{ contest.tagline }}
             </p>
 
-            <p class="mt-3 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-woodsmoke-200 lg:justify-start">
+            <p class="mt-3 inline-flex items-start justify-center gap-2 text-left text-sm text-woodsmoke-200 lg:justify-start">
               <UIcon
                 name="i-lucide-calendar-days"
-                class="size-4 text-[#e5b964]"
+                class="mt-0.5 size-4 shrink-0 text-[#e5b964]"
               />
-              Du <strong class="text-coconut-50">{{ formatParisDate(contest.startsAt) }}</strong>
-              au <strong class="text-coconut-50">{{ formatParisDate(contest.endsAt) }}</strong>
-              <span class="text-woodsmoke-300">(heure de Paris)</span>
+              <span>Du <strong class="text-coconut-50">{{ formatParisDate(contest.startsAt) }}</strong> au <strong class="text-coconut-50">{{ formatParisDate(contest.endsAt) }}</strong> <span class="whitespace-nowrap text-woodsmoke-300">(heure de Paris)</span></span>
             </p>
 
             <!-- Compte à rebours -->
@@ -454,7 +450,7 @@ const steps = [
               >
                 <UIcon
                   name="i-lucide-ticket"
-                  class="size-4"
+                  class="size-4 shrink-0"
                 />
                 {{ contest.phase === 'open' ? 'Je participe' : 'Comment participer' }}
               </a>
@@ -550,7 +546,7 @@ const steps = [
               >
                 <UIcon
                   name="i-lucide-map-pin"
-                  class="size-3.5 text-[#e5b964]"
+                  class="size-3.5 text-[#e5b964] shrink-0"
                 />
                 {{ v.label }}
               </span>
@@ -601,12 +597,12 @@ const steps = [
                   <span class="mx-auto flex size-9 items-center justify-center rounded-full bg-linear-to-b from-[#fbe2a0] to-[#e0aa3e] font-cinzel text-sm font-bold text-[#1a1206]">
                     {{ i + 1 }}
                   </span>
-                  <p class="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-coconut-50">
+                  <p class="mt-3 inline-flex items-start justify-center gap-1.5 text-left text-sm font-semibold text-coconut-50">
                     <UIcon
                       :name="s.icon"
-                      class="size-4 text-[#e5b964]"
+                      class="mt-0.5 size-4 shrink-0 text-[#e5b964]"
                     />
-                    {{ s.title }}
+                    <span>{{ s.title }}</span>
                   </p>
                   <p class="mt-1 text-xs leading-relaxed text-woodsmoke-200">
                     {{ s.text }}
@@ -617,14 +613,14 @@ const steps = [
               <div class="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center">
                 <button
                   type="button"
-                  class="btn-fire min-h-[48px] text-sm"
+                  class="btn-fire min-h-[48px] px-5 py-2.5 text-sm leading-snug"
                   @click="downloadReminder"
                 >
                   <UIcon
                     name="i-lucide-calendar-plus"
-                    class="size-4"
+                    class="size-4 shrink-0"
                   />
-                  Ajouter un rappel ({{ formatParisDate(contest.startsAt) }})
+                  <span class="min-w-0 text-left">Ajouter un rappel ({{ formatParisDate(contest.startsAt) }})</span>
                 </button>
                 <button
                   type="button"
@@ -633,7 +629,7 @@ const steps = [
                 >
                   <UIcon
                     name="i-lucide-share-2"
-                    class="size-4"
+                    class="size-4 shrink-0"
                   />
                   Partager
                 </button>
@@ -879,9 +875,9 @@ const steps = [
                   >
                     <UIcon
                       name="i-lucide-gift"
-                      class="size-4"
+                      class="size-4 shrink-0"
                     />
-                    {{ submitting ? 'Envoi en cours…' : 'Valider ma participation gratuite' }}
+                    <span>{{ submitting ? 'Envoi en cours…' : 'Valider ma participation gratuite' }}</span>
                   </button>
 
                   <p class="text-center text-xs text-woodsmoke-700">

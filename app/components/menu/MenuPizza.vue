@@ -52,15 +52,14 @@ const cookedIngredients = computed(() =>
     </p>
     <p
       v-if="extra.length"
-      class="mt-0.5 flex items-center justify-start gap-1 font-sans text-sm text-prod-primary-content/85"
+      class="mt-0.5 flex items-start justify-start gap-1.5 font-sans text-sm text-prod-primary-content/85"
     >
       <UIcon
         name="i-lucide-info"
         aria-hidden="true"
-        class="size-4 shrink-0 opacity-80"
+        class="mt-0.5 size-4 shrink-0 opacity-80"
       />
-      <strong class="opacity-80">{{ t('menu.allergens') }} {{ t('menu.allergensMore') }}</strong>
-      <span>{{ extra.join(', ') }}</span>
+      <span><strong class="opacity-80">{{ t('menu.allergens') }} {{ t('menu.allergensMore') }}</strong> {{ extra.join(', ') }}</span>
     </p>
   </article>
 </template>
