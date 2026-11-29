@@ -56,7 +56,7 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  if (result.status === 'cooldown') {
+  if (result.status !== 'created' && result.status !== 'resent') {
     return {
       ok: true,
       status: 'pending_confirmation' as const,

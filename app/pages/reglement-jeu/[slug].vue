@@ -22,6 +22,8 @@ interface PublicContestResponse {
   prizePlan: PrizePlan
 }
 
+const villageLabels = CONTEST_VILLAGES.map(village => CONTEST_VILLAGE_LABELS[village]).join(', ')
+
 const route = useRoute()
 const slug = computed(() => String(route.params.slug ?? ''))
 
@@ -91,7 +93,7 @@ useSeoMeta({
             Article 3 — Modalités de participation
           </h2>
           <p class="mt-2">
-            Pour participer, le joueur remplit le formulaire dédié en sélectionnant son emplacement habituel parmi les 3 villages desservis ({{ CONTEST_VILLAGES.map(v => CONTEST_VILLAGE_LABELS[v]).join(', ') }}), renseigne une adresse e-mail valide, puis clique sur le lien de confirmation reçu par e-mail (double opt-in).
+            Pour participer, le joueur remplit le formulaire dédié en sélectionnant son emplacement habituel parmi les 3 villages desservis ({{ villageLabels }}), renseigne une adresse e-mail valide, puis clique sur le lien de confirmation reçu par e-mail (double opt-in).
           </p>
           <p class="mt-2">
             <strong>Limite :</strong> une (1) seule participation par personne (même adresse e-mail normalisée), tous emplacements confondus. Les adresses jetables et alias contenant le signe « + » sont refusés afin de garantir l’équité du tirage.
@@ -106,7 +108,7 @@ useSeoMeta({
             Article 4 — Lots mis en jeu (sans alcool) et valeur estimée
           </h2>
           <p class="mt-2">
-            Un tirage aléatoire cryptographique indépendant est effectué pour chacun des trois emplacements ({{ CONTEST_VILLAGES.map(v => CONTEST_VILLAGE_LABELS[v]).join(', ') }}). Aucune boisson alcoolisée n’est incluse dans les dotations.
+            Un tirage aléatoire cryptographique indépendant est effectué pour chacun des trois emplacements ({{ villageLabels }}). Aucune boisson alcoolisée n’est incluse dans les dotations.
           </p>
           <ul class="mt-2 list-disc space-y-1.5 pl-5">
             <li>

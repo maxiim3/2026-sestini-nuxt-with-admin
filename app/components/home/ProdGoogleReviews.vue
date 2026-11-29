@@ -9,7 +9,8 @@ const { data } = await useFetch<{ reviews: GoogleReview[] }>('/api/public/review
 })
 
 const reviewsEnabled = computed(() => {
-  const features = (siteData.value?.settings?.['site.features'] ?? {}) as { reviews?: boolean }
+  const settings: Record<string, unknown> = siteData.value?.settings ?? {}
+  const features = (settings['site.features'] ?? {}) as { reviews?: boolean }
   return features.reviews !== false
 })
 
