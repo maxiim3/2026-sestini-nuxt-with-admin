@@ -34,3 +34,17 @@ un historique : l'historique est géré par les révisions en base.
 - Nuxt 4 : le code client est dans `app/`, le serveur dans `server/`, le code
   partagé (types, schémas Zod, logique pure) dans `shared/`.
 - Texte de l'interface en français par défaut, traduit via `i18n/locales/`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked in GitHub Issues (`maxiim3/2026-sestini-nuxt-with-admin`) via `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout (`GLOSSARY.md` and `docs/adr/` at repo root). See `docs/agents/domain.md`.
