@@ -371,14 +371,13 @@ const steps = [
 
           <!-- Texte -->
           <div class="text-center lg:order-1 lg:text-left">
-            <p class="inline-block text-balance rounded-full border border-[#f4b942]/60 bg-[#f4b942]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f9dc9a] shadow-[0_0_24px_rgba(244,185,66,0.35)] backdrop-blur-sm sm:text-xs">
+            <p class="inline-block max-w-full text-balance rounded-full border border-[#f4b942]/60 bg-[#f4b942]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f9dc9a] shadow-[0_0_24px_rgba(244,185,66,0.35)] backdrop-blur-sm sm:text-xs">
               <span class="whitespace-nowrap"><UIcon
                 name="i-lucide-sparkles"
                 class="mr-1.5 inline-block size-3.5 shrink-0 align-[-0.15em]"
-              />Gratuit&nbsp;·</span> <span class="whitespace-nowrap">Sans obligation d’achat</span><span
-                v-if="contest.allWin"
-                class="whitespace-nowrap"
-              >&nbsp;· 100&nbsp;% gagnant</span>
+              />Gratuit</span> · Sans obligation d’achat<template v-if="contest.allWin">
+                · <span class="whitespace-nowrap">100&nbsp;% gagnant</span>
+              </template>
             </p>
 
             <h1
@@ -877,7 +876,16 @@ const steps = [
                       name="i-lucide-gift"
                       class="size-4 shrink-0"
                     />
-                    <span>{{ submitting ? 'Envoi en cours…' : 'Valider ma participation gratuite' }}</span>
+                    <span class="grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1">
+                      <span
+                        :class="{ invisible: submitting }"
+                        :aria-hidden="submitting ? 'true' : undefined"
+                      >Valider ma participation gratuite</span>
+                      <span
+                        :class="{ invisible: !submitting }"
+                        :aria-hidden="submitting ? undefined : 'true'"
+                      >Envoi en cours…</span>
+                    </span>
                   </button>
 
                   <p class="text-center text-xs text-woodsmoke-700">
