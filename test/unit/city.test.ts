@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { citySlug, getCityPageBySlug, getCityPages, officialCity } from '../../shared/domain/city'
 import { formatPrice } from '../../shared/domain/money'
 import type { PublicSnapshot } from '../../server/services/catalog'
+import { typicalWeek } from '../../shared/domain/schedule'
 
 const makeLoc = (id: string, slug: string, city: string, name: string, address: string, zip: string) => ({
   id,
@@ -18,11 +19,33 @@ const pignan = makeLoc('l1', 'pignan', 'Pignan', 'Parking Coopérative Oléicole
 const vic = makeLoc('l2', 'vic-la-gardiole', 'Vic La Gardiole', 'Parking La Couleur Des Saisons', '2 Chemin de la Source', '34110')
 const villeneuve = makeLoc('l3', 'villeneuve', 'Villeneuve-lès-Maguelone', 'Parking Intermarché Super', '93 Rue des Troènes', '34750')
 
+/** Semaine type réelle (mer. Pignan, jeu. Vic, ven. Pignan, sam. et dim. Villeneuve) via le domaine planning */
+const regularTypicalWeek = typicalWeek({
+  locations: [pignan, vic, villeneuve],
+  seasons: [{
+    id: 's1',
+    name: 'Hors saison',
+    startsOn: null,
+    endsOn: null,
+    priority: 0,
+    isDefault: true,
+    slots: [
+      { weekday: 3, locationId: 'l1', opensAt: '18:00', closesAt: null },
+      { weekday: 4, locationId: 'l2', opensAt: '18:00', closesAt: null },
+      { weekday: 5, locationId: 'l1', opensAt: '18:00', closesAt: null },
+      { weekday: 6, locationId: 'l3', opensAt: '18:00', closesAt: null },
+      { weekday: 7, locationId: 'l3', opensAt: '18:00', closesAt: null },
+    ],
+  }],
+  exceptions: [],
+}, '2026-11-25')
+
 const mockSnap = {
   settings: {
     'site.contact': { phone: '07 88 52 91 78' },
     'site.brand': { name: 'Sestini Pizza' },
   },
+  typicalWeek: regularTypicalWeek,
   week: [
     { date: '2026-11-25', weekday: 3, open: true, location: pignan, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
     { date: '2026-11-26', weekday: 4, open: true, location: vic, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
@@ -77,7 +100,6 @@ describe('city domain', () => {
   it('préserve les pages villes même si toutes les dates sont marquées en exception de fermeture', () => {
     const holidaySnap = {
       ...mockSnap,
-      typicalWeek: mockSnap.week,
       week: mockSnap.week.map(d => ({ ...d, open: false, location: null, exception: { id: 'vac', kind: 'closed' } })),
       locations: [pignan, vic, villeneuve],
     } as unknown as PublicSnapshot

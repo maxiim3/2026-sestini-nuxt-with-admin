@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { type Allergen, DOUGH_ALLERGENS, type MenuSection } from '../../shared/domain/constants'
 import { isoDateInParis, isWithin } from '../../shared/domain/dates'
 import { pickModalMessage } from '../../shared/domain/modal'
-import { resolveRange, type ScheduleData, tonight } from '../../shared/domain/schedule'
+import { nextOpening, resolveRange, type ScheduleData, tonight, typicalWeek } from '../../shared/domain/schedule'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
 
@@ -161,14 +161,16 @@ export async function loadPublicSnapshot(db: Database, now = new Date()) {
   const publicDay = <T extends { closesAt: string | null } | null>(day: T): T => (day ? { ...day, closesAt: null } : day)
   const tonightState = tonight(schedule, now)
   const featuredInModal = featured.filter(f => f.showInModal)
-  const typicalSchedule = { ...schedule, exceptions: [] }
 
   return {
     generatedAt: now.toISOString(),
     settings,
     tonight: { ...tonightState, today: publicDay(tonightState.today), next: publicDay(tonightState.next) },
+    /** Ce soir s'il reste du service, sinon le prochain jour ouvert (libellé, commune officielle, heure d'ouverture) */
+    nextOpening: nextOpening(tonightState),
     week: resolveRange(schedule, today, 14).map(publicDay),
-    typicalWeek: resolveRange(typicalSchedule, today, 7).map(publicDay),
+    /** Semaine type de la saison active, sans exceptions : ne se vide jamais pendant les vacances */
+    typicalWeek: typicalWeek(schedule, today),
     locations: schedule.locations,
     menu,
     featured,

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { citySlug, formatOpeningHour, officialCity } from '~~/shared/domain/city'
-import { WEEKDAY_SLUGS, type Weekday } from '~~/shared/domain/constants'
-import type { SiteDay } from '~/composables/useSite'
+import { citySlug, officialCity } from '~~/shared/domain/city'
+import type { Weekday } from '~~/shared/domain/constants'
 
 definePageMeta({
   i18n: { paths: { fr: '/nous-trouver', en: '/find-us', es: '/encuentranos', it: '/dove-siamo' } },
@@ -21,24 +20,8 @@ usePageSeo({
   canonicalPath: '/nous-trouver',
 })
 
-/** Jours d'ouverture hebdomadaires (mercredi → dimanche) déduits de la semaine type en BDD */
-const regularDays = computed(() => {
-  const byWeekday = new Map<Weekday, SiteDay>()
-  for (const day of data.value?.week ?? []) {
-    if (!day || !day.open || !day.location || day.exception) continue
-    const wd = day.weekday as Weekday
-    if (!byWeekday.has(wd)) byWeekday.set(wd, day)
-  }
-  return [...byWeekday.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([weekday, day]) => ({
-      weekday,
-      daySlug: WEEKDAY_SLUGS[weekday],
-      day,
-      location: day.location!,
-      openingLabel: formatOpeningHour(day.opensAt ?? '18:00'),
-    }))
-})
+/** Jours d'ouverture de la semaine type (saison active, indépendante des vacances et exceptions) */
+const regularDays = computed(() => (data.value?.typicalWeek.days ?? []).map(day => ({ ...day, daySlug: day.dayName })))
 
 const todayWeekday = computed(() => data.value?.tonight.today.weekday as Weekday | undefined)
 const selectedSlug = ref<string>('')
@@ -128,7 +111,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
             {{ selectedDay.location.name }}
           </li>
           <li>{{ selectedDay.location.address }}</li>
-          <li>{{ selectedDay.location.zip }} {{ officialCity(selectedDay.location.city) }}</li>
+          <li>{{ selectedDay.location.zip }} {{ selectedDay.city }}</li>
           <li class="mt-1 font-semibold text-prod-accent">
             Dès {{ selectedDay.openingLabel }}
           </li>
@@ -153,7 +136,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
             icon="i-lucide-navigation"
             track="maps_clicked"
             placement="nous-trouver"
-            :city="officialCity(selectedDay.location.city)"
+            :city="selectedDay.city"
             external
           >
             Itinéraire
@@ -170,7 +153,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           <iframe
             :key="selectedDay.location.id"
             :src="osmEmbedUrl(selectedDay.location)"
-            :title="t('findUs.mapTitle', { place: officialCity(selectedDay.location.city) })"
+            :title="t('findUs.mapTitle', { place: selectedDay.city })"
             class="size-full border-0"
             loading="lazy"
           />

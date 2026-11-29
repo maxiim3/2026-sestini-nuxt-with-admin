@@ -1,36 +1,16 @@
-import { WEEKDAY_SLUGS, type Weekday } from './constants'
 import { formatPrice } from './money'
-import type { ScheduleLocation } from './schedule'
+import type { ScheduleLocation, TypicalDay, TypicalWeek } from './schedule'
 
 export interface CitySnapshotInput {
   settings?: Record<string, unknown>
-  typicalWeek?: Array<{
-    weekday: number
-    open: boolean
-    location: ScheduleLocation | null
-    opensAt: string | null
-    exception: unknown | null
-  } | null>
-  week: Array<{
-    weekday: number
-    open: boolean
-    location: ScheduleLocation | null
-    opensAt: string | null
-    exception: unknown | null
-  } | null>
-  locations?: ScheduleLocation[]
+  typicalWeek: Pick<TypicalWeek, 'byCity'>
   menu?: {
     sections: Array<{ pizzas: Array<{ priceCents: number }> }>
   } | null
   featured?: Array<{ pizza: { priceCents: number } }>
 }
 
-export interface CityDaySchedule {
-  weekday: Weekday
-  dayName: string
-  opensAt: string
-  openingLabel: string
-}
+export type CityDaySchedule = TypicalDay
 
 export interface CityFaqItem {
   question: string
@@ -116,12 +96,6 @@ export function citySlug(city: string): string {
     .replace(/(^-|-$)/g, '')
 }
 
-/** Formate 18:00 en 18h ou 18:30 en 18h30 */
-export function formatOpeningHour(opensAt: string): string {
-  const [h = '18', m = '00'] = opensAt.split(':')
-  return `${Number(h)}h${m === '00' ? '' : m}`
-}
-
 function getBrandName(snap: CitySnapshotInput): string {
   const brand = (snap.settings?.['site.brand'] ?? {}) as { name?: string }
   return brand.name || 'Sestini Pizza'
@@ -203,40 +177,13 @@ function buildCityFaq(brand: string, city: string, location: ScheduleLocation, d
 
 /** Construit les pages villes françaises depuis la semaine type (uniquement les communes avec créneau régulier) */
 export function getCityPages(snap: CitySnapshotInput): CityPageData[] {
-  const sourceDays = snap.typicalWeek?.length ? snap.typicalWeek : snap.week
-  const byWeekday = new Map<Weekday, { location: ScheduleLocation, opensAt: string }>()
-  for (const day of sourceDays) {
-    if (!day || !day.open || !day.location) continue
-    if (!snap.typicalWeek?.length && day.exception) continue
-    const wd = day.weekday as Weekday
-    if (!byWeekday.has(wd)) {
-      byWeekday.set(wd, { location: day.location, opensAt: day.opensAt ?? '18:00' })
-    }
-  }
-
-  const byCity = new Map<string, { location: ScheduleLocation, days: CityDaySchedule[] }>()
-  const sortedWeekdays = [...byWeekday.keys()].sort((a, b) => a - b)
-  for (const weekday of sortedWeekdays) {
-    const info = byWeekday.get(weekday)!
-    const slug = citySlug(info.location.city)
-    const entry = byCity.get(slug) ?? { location: info.location, days: [] }
-    entry.days.push({
-      weekday,
-      dayName: WEEKDAY_SLUGS[weekday],
-      opensAt: info.opensAt,
-      openingLabel: formatOpeningHour(info.opensAt),
-    })
-    byCity.set(slug, entry)
-  }
-
   const brand = getBrandName(snap)
   const phone = getPhone(snap)
   const priceRange = computePriceRange(snap)
 
-  return [...byCity.entries()]
-    .filter(([, { days }]) => days.length > 0)
-    .map(([slug, { location, days }]) => {
-      const city = officialCity(location.city)
+  return snap.typicalWeek.byCity
+    .filter(({ days }) => days.length > 0)
+    .map(({ citySlug: slug, city, location, days }) => {
       const local = buildLocalProfile(slug, city, location)
       return {
         slug,

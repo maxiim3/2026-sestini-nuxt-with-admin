@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { cityPageJsonLd, llmsTxt, menuJsonLd, restaurantJsonLd, typicalWeek } from '../../server/services/seo'
+import { cityPageJsonLd, llmsTxt, menuJsonLd, restaurantJsonLd } from '../../server/services/seo'
 import type { PublicSnapshot } from '../../server/services/catalog'
 import { getCityPages } from '../../shared/domain/city'
 import { faqPageJsonLd, getAllFaqItems } from '../../shared/domain/faq'
+import { typicalWeek } from '../../shared/domain/schedule'
 
 const SITE_URL = 'https://www.sestini-pizza.fr'
 
@@ -21,6 +22,27 @@ const pignan = makeLoc('l1', 'pignan', 'Pignan', 'Parking Coopérative Oléicole
 const vic = makeLoc('l2', 'vic-la-gardiole', 'Vic La Gardiole', 'Parking La Couleur Des Saisons', '2 Chemin de la Source', '34110', 43.4986, 3.78784)
 const villeneuve = makeLoc('l3', 'villeneuve', 'Villeneuve-lès-Maguelone', 'Parking Intermarché Super', '93 Rue des Troènes', '34750', 43.53764, 3.85798)
 const eventLoc = makeLoc('l4', 'event-laverune', 'Lavérune', 'Place de la Mairie', '1 Place de la Mairie', '34880', 43.585, 3.805)
+
+/** Semaine type réelle (mer. Pignan, jeu. Vic, ven. Pignan, sam. et dim. Villeneuve) via le domaine planning */
+const regularTypicalWeek = typicalWeek({
+  locations: [pignan, vic, villeneuve],
+  seasons: [{
+    id: 's1',
+    name: 'Hors saison',
+    startsOn: null,
+    endsOn: null,
+    priority: 0,
+    isDefault: true,
+    slots: [
+      { weekday: 3, locationId: 'l1', opensAt: '18:00', closesAt: null },
+      { weekday: 4, locationId: 'l2', opensAt: '18:00', closesAt: null },
+      { weekday: 5, locationId: 'l1', opensAt: '18:00', closesAt: null },
+      { weekday: 6, locationId: 'l3', opensAt: '18:00', closesAt: null },
+      { weekday: 7, locationId: 'l3', opensAt: '18:00', closesAt: null },
+    ],
+  }],
+  exceptions: [],
+}, '2026-11-25')
 
 const regularWeek = [
   { date: '2026-11-25', weekday: 3, open: true, location: pignan, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
@@ -43,7 +65,7 @@ const baseSnapshot = {
       facebook: 'https://www.facebook.com/sestini.pizza',
     },
   },
-  typicalWeek: regularWeek,
+  typicalWeek: regularTypicalWeek,
   week: regularWeek,
   locations: [pignan, vic, villeneuve, eventLoc],
   menu: {
@@ -129,7 +151,7 @@ const baseSnapshot = {
 } as unknown as PublicSnapshot
 
 describe('SEO & GEO services', () => {
-  it('conserve les 3 emplacements dans typicalWeek(), JSON-LD et /llms.txt pendant une semaine 100 % fermée', () => {
+  it('conserve les 3 emplacements dans le JSON-LD et /llms.txt pendant une semaine 100 % fermée', () => {
     const closedHolidaySnap = {
       ...baseSnapshot,
       week: regularWeek.map(day => ({
@@ -140,10 +162,6 @@ describe('SEO & GEO services', () => {
         exception: { id: 'vac', kind: 'closed', startsOn: '2026-11-25', endsOn: '2026-12-01', locationId: null, opensAt: null, closesAt: null, note: 'Congés d\'hiver' },
       })),
     } as unknown as PublicSnapshot
-
-    const entries = typicalWeek(closedHolidaySnap)
-    expect(entries).toHaveLength(3)
-    expect(entries.map(e => e.location.city)).toEqual(['Pignan', 'Vic La Gardiole', 'Villeneuve-lès-Maguelone'])
 
     const ld = restaurantJsonLd(closedHolidaySnap, SITE_URL)
     const graph = ld['@graph'] as Array<Record<string, unknown>>
