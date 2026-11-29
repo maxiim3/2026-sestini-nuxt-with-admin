@@ -1,8 +1,8 @@
-import { citySlug, formatOpeningHour, getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
-import { ALLERGEN_LABELS, DOUGH_ALLERGENS, WEEKDAY_SLUGS, type Locale, type Weekday } from '../../shared/domain/constants'
+import { getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
+import { ALLERGEN_LABELS, DOUGH_ALLERGENS, type Locale } from '../../shared/domain/constants'
 import { ALCOHOL_LEGAL_NOTICE_FR, GOOGLE_REVIEW_URL } from '../../shared/domain/faq'
 import { formatPrice } from '../../shared/domain/money'
-import type { ScheduleLocation } from '../../shared/domain/schedule'
+import type { ScheduleLocation, TypicalGroup } from '../../shared/domain/schedule'
 import type { PizzaView, PublicSnapshot } from './catalog'
 
 const SCHEMA_DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -28,11 +28,6 @@ const NEIGHBORING_AREA_SERVED = [
   'Saussan',
   'Frontignan',
 ]
-
-export interface TypicalWeekEntry {
-  location: ScheduleLocation
-  days: { weekday: Weekday, opensAt: string }[]
-}
 
 function brandInfo(snap: PublicSnapshot) {
   const brand = (snap.settings['site.brand'] ?? {}) as { name?: string, shortName?: string, tagline?: string }
@@ -63,52 +58,20 @@ function allPrices(snap: PublicSnapshot) {
   ]
 }
 
-/**
- * Semaine type (indépendante des vacances / exceptions) : lieu → jours d'ouverture.
- * Lit prioritairement `snap.typicalWeek` afin de ne jamais vider le JSON-LD ni `/llms.txt`
- * lorsqu'une semaine de fermeture exceptionnelle est en cours.
- */
-export function typicalWeek(snap: PublicSnapshot): TypicalWeekEntry[] {
-  const sourceDays = snap.typicalWeek?.length ? snap.typicalWeek : snap.week.slice(0, 7)
-  const useTypical = Boolean(snap.typicalWeek?.length)
-  const byWeekday = new Map<Weekday, { location: ScheduleLocation, opensAt: string }>()
-
-  for (const day of sourceDays) {
-    if (!day || !day.open || !day.location) continue
-    if (!useTypical && day.exception) continue
-    const wd = day.weekday as Weekday
-    if (!byWeekday.has(wd)) {
-      byWeekday.set(wd, { location: day.location, opensAt: day.opensAt ?? '18:00' })
-    }
-  }
-
-  const byLocation = new Map<string, TypicalWeekEntry>()
-  const sortedWeekdays = [...byWeekday.keys()].sort((a, b) => a - b)
-  for (const weekday of sortedWeekdays) {
-    const info = byWeekday.get(weekday)!
-    const entry = byLocation.get(info.location.id) ?? { location: info.location, days: [] }
-    entry.days.push({ weekday, opensAt: info.opensAt })
-    byLocation.set(info.location.id, entry)
-  }
-
-  return [...byLocation.values()]
-}
-
-function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, location: ScheduleLocation, days: { weekday: Weekday, opensAt: string }[]) {
+/** Un restaurant par emplacement de la semaine type (jamais vidé par une fermeture exceptionnelle) */
+function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, { location, city, citySlug: slug, days }: TypicalGroup) {
   const brand = brandInfo(snap)
   const id = `${siteUrl}/#restaurant`
   const prices = allPrices(snap)
   const priceRange = prices.length ? `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}` : '€€'
   const telephone = phoneE164(snap)
-  const city = officialCity(location.city)
-  const slug = citySlug(location.city)
-  const opensLabel = formatOpeningHour(days[0]?.opensAt ?? '18:00')
+  const opensLabel = days[0]?.openingLabel ?? '18h'
 
   return {
     '@type': 'Restaurant',
     '@id': `${siteUrl}/${slug}#restaurant`,
     'name': `${brand.name} ${city}`,
-    'description': `Camion pizza au feu de bois ${brand.name} à ${city} (${location.name}), pizzas artisanales 31 cm à emporter le ${days.map(d => WEEKDAY_SLUGS[d.weekday]).join(' et le ')} dès ${opensLabel} (fin de service vers 20h30–21h selon l'affluence). Pâte maison maturée 24 h à 5 jours, pas de livraison.`,
+    'description': `Camion pizza au feu de bois ${brand.name} à ${city} (${location.name}), pizzas artisanales 31 cm à emporter le ${days.map(d => d.dayName).join(' et le ')} dès ${opensLabel} (fin de service vers 20h30–21h selon l'affluence). Pâte maison maturée 24 h à 5 jours, pas de livraison.`,
     'url': `${siteUrl}/${slug}`,
     telephone,
     'image': `${siteUrl}/og/home-fr.jpg`,
@@ -135,7 +98,7 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
   const contact = (snap.settings['site.contact'] ?? {}) as { email?: string, instagram?: string, facebook?: string }
   const telephone = phoneE164(snap)
 
-  const places = typicalWeek(snap).map(({ location, days }) => locationRestaurantNode(snap, siteUrl, location, days))
+  const places = snap.typicalWeek.byLocation.map(group => locationRestaurantNode(snap, siteUrl, group))
   const areaNames = [...new Set([...NEIGHBORING_AREA_SERVED, ...places.map(p => p.address.addressLocality)])]
 
   return {
@@ -302,8 +265,8 @@ export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
   const contact = (snap.settings['site.contact'] ?? {}) as { instagram?: string, facebook?: string }
   const lastUpdated = snap.generatedAt ? snap.generatedAt.slice(0, 10) : new Date().toISOString().slice(0, 10)
 
-  const week = typicalWeek(snap)
-    .map(({ location, days }) => `- ${days.map(d => WEEKDAY_SLUGS[d.weekday]).join(', ')} : ${officialCity(location.city)}, ${location.name}, ${location.address} ${location.zip}, dès ${d0(days)} (${googleMapsUrl(location)})`)
+  const week = snap.typicalWeek.byLocation
+    .map(({ location, city, days }) => `- ${days.map(d => d.dayName).join(', ')} : ${city}, ${location.name}, ${location.address} ${location.zip}, dès ${days[0]?.openingLabel ?? '18h'} (${googleMapsUrl(location)})`)
     .join('\n')
 
   const upcoming = snap.week
@@ -394,8 +357,4 @@ ${cityLinks}
 ## Liens officiels
 ${socials}
 `
-}
-
-function d0(days: { opensAt: string }[]) {
-  return formatOpeningHour(days[0]?.opensAt ?? '18:00')
 }

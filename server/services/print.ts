@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, isNull, or } from 'drizzle-orm'
 import { addDays, isoDateInParis, isoWeekday, isWithin } from '../../shared/domain/dates'
 import type { PrintModel } from '../../shared/domain/print'
-import { activeSeason, nextOpenDay, resolveRange, type ScheduleData } from '../../shared/domain/schedule'
+import { nextOpenDay, resolveRange, type ScheduleData, typicalWeek } from '../../shared/domain/schedule'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
 import { loadFeatured, loadMenu, loadPizzas, loadScheduleData, loadSettings } from './catalog'
@@ -37,14 +37,6 @@ async function findMessage(db: Database, id: string | undefined, kind: MessageRo
   return messageView(rows.find(m => (!m.startsAt || m.startsAt.slice(0, 10) <= to) && (!m.endsAt || m.endsAt.slice(0, 10) >= from)))
 }
 
-/** Semaine type (saison active à la date) : un créneau par jour ouvert */
-function typicalWeek(schedule: ScheduleData, date: string) {
-  const season = activeSeason(schedule.seasons, date)
-  return (season?.slots ?? [])
-    .map(slot => ({ weekday: slot.weekday, opensAt: slot.opensAt, location: schedule.locations.find(l => l.id === slot.locationId) ?? null }))
-    .sort((a, b) => a.weekday - b.weekday)
-}
-
 async function loadCommon(db: Database, today: string) {
   const [settings, schedule] = await Promise.all([loadSettings(db), loadScheduleData(db)])
   const contact = (settings['site.contact'] ?? {}) as { phone?: string, email?: string, instagram?: string, facebook?: string }
@@ -58,7 +50,7 @@ async function loadCommon(db: Database, today: string) {
         instagram: contact.instagram ?? '',
         facebook: contact.facebook ?? '',
       },
-      typicalWeek: typicalWeek(schedule, today),
+      typicalWeek: typicalWeek(schedule, today).byLocation,
     },
   }
 }

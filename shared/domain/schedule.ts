@@ -1,5 +1,6 @@
-import type { ExceptionKind, Weekday } from './constants'
-import { addDays, isoDateInParis, isoWeekday, isWithin, timeInParis } from './dates'
+import { citySlug, officialCity } from './city'
+import { type ExceptionKind, WEEKDAY_SLUGS, WEEKDAYS, type Weekday } from './constants'
+import { addDays, formatHour, isoDateInParis, isoWeekday, isWithin, timeInParis } from './dates'
 
 export interface ScheduleLocation {
   id: string
@@ -151,4 +152,114 @@ export function tonight(data: ScheduleData, now: Date = new Date()): Tonight {
   if (today.opensAt && time < today.opensAt) return { today, status: 'opens-later', next }
   if (time < (today.closesAt ?? '22:00')) return { today, status: 'open-now', next }
   return { today, status: 'closed-now', next }
+}
+
+/** Un jour ouvert de la semaine type, prêt à afficher (jamais d'heure de fermeture publique) */
+export interface TypicalDay {
+  weekday: Weekday
+  dayName: string
+  location: ScheduleLocation
+  /** Nom officiel de la commune (« Vic-la-Gardiole ») */
+  city: string
+  citySlug: string
+  opensAt: string
+  openingLabel: string
+}
+
+/** Jours de la semaine type partageant un emplacement ou une commune (le premier emplacement fait foi) */
+export interface TypicalGroup {
+  location: ScheduleLocation
+  city: string
+  citySlug: string
+  days: TypicalDay[]
+}
+
+export interface TypicalWeek {
+  /** Jours ouverts, du lundi au dimanche */
+  days: TypicalDay[]
+  /** Jours sans créneau régulier, du lundi au dimanche */
+  closedWeekdays: Weekday[]
+  /** Groupes dans l'ordre du premier jour d'ouverture */
+  byLocation: TypicalGroup[]
+  byCity: TypicalGroup[]
+}
+
+function groupDays(days: TypicalDay[], keyOf: (day: TypicalDay) => string): TypicalGroup[] {
+  const groups = new Map<string, TypicalGroup>()
+  for (const day of days) {
+    const key = keyOf(day)
+    const group = groups.get(key) ?? { location: day.location, city: day.city, citySlug: day.citySlug, days: [] }
+    group.days.push(day)
+    groups.set(key, group)
+  }
+  return [...groups.values()]
+}
+
+/**
+ * Semaine type à une date : créneaux de la saison active, sans aucune exception.
+ * Ne se vide jamais pendant une fermeture (vacances, événement…).
+ */
+export function typicalWeek(data: ScheduleData, date: string): TypicalWeek {
+  const season = activeSeason(data.seasons, date)
+  const byWeekday = new Map<Weekday, TypicalDay>()
+  for (const slot of season?.slots ?? []) {
+    const location = data.locations.find(l => l.id === slot.locationId)
+    if (!location || byWeekday.has(slot.weekday)) continue
+    byWeekday.set(slot.weekday, {
+      weekday: slot.weekday,
+      dayName: WEEKDAY_SLUGS[slot.weekday],
+      location,
+      city: officialCity(location.city),
+      citySlug: citySlug(location.city),
+      opensAt: slot.opensAt,
+      openingLabel: formatHour(slot.opensAt),
+    })
+  }
+  const days = WEEKDAYS.flatMap(wd => byWeekday.get(wd) ?? [])
+  return {
+    days,
+    closedWeekdays: WEEKDAYS.filter(wd => !byWeekday.has(wd)),
+    byLocation: groupDays(days, d => d.location.id),
+    byCity: groupDays(days, d => d.citySlug),
+  }
+}
+
+/** Prochaine ouverture à afficher au public (jamais d'heure de fermeture) */
+export interface NextOpening {
+  date: string
+  weekday: Weekday
+  dayName: string
+  /** « Ce soir », « Demain soir » ou « Samedi soir » */
+  label: string
+  isTonight: boolean
+  location: ScheduleLocation
+  /** Nom officiel de la commune (« Vic-la-Gardiole ») */
+  city: string
+  citySlug: string
+  openingLabel: string
+}
+
+function relativeLabel(today: string, date: string, weekday: Weekday): string {
+  if (date === today) return 'Ce soir'
+  if (date === addDays(today, 1)) return 'Demain soir'
+  const name = WEEKDAY_SLUGS[weekday]
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} soir`
+}
+
+/** Ce soir s'il reste du service, sinon le prochain jour ouvert */
+export function nextOpening(state: Tonight): NextOpening | null {
+  const { today, status, next } = state
+  const day = today.open && today.location && status !== 'closed-now' ? today : next
+  if (!day?.location) return null
+  return {
+    date: day.date,
+    weekday: day.weekday,
+    dayName: WEEKDAY_SLUGS[day.weekday],
+    label: relativeLabel(today.date, day.date, day.weekday),
+    isTonight: day.date === today.date,
+    location: day.location,
+    city: officialCity(day.location.city),
+    citySlug: citySlug(day.location.city),
+    openingLabel: formatHour(day.opensAt ?? '18:00'),
+  }
 }

@@ -185,7 +185,7 @@ const drinkGroups = computed(() => {
       <div class="pr-carte__bottom">
         <PrintWeek
           :text="text"
-          :slots="data.common.typicalWeek"
+          :groups="data.common.typicalWeek"
           rows
         />
         <PrintContact
