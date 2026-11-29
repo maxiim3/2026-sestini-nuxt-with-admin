@@ -31,14 +31,43 @@ const specialePizzas = computed(() => data.value?.menu?.sections.find(s => s.sec
 const drinks = computed(() => data.value?.drinks ?? [])
 const supplements = computed(() => data.value?.supplements ?? [])
 
-function scrollToSection(sectionId: string) {
-  nextTick(() => {
-    const target = document.getElementById(sectionId)
-    if (!target) return
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
-  })
+const hiddenFiltersCount = computed(() =>
+  [
+    featuredPizzas.value.length ? showPizzaDuMoment.value : true,
+    showPizzasRouges.value,
+    showPizzasBlanches.value,
+    showSpecialPizzas.value,
+    showSupplements.value,
+  ].filter(v => !v).length,
+)
+const allFiltersHidden = computed(() =>
+  !showPizzasRouges.value && !showPizzasBlanches.value && !showSpecialPizzas.value && !showSupplements.value
+  && (!featuredPizzas.value.length || !showPizzaDuMoment.value),
+)
+
+function showAllFilters() {
+  showPizzaDuMoment.value = true
+  showPizzasRouges.value = true
+  showPizzasBlanches.value = true
+  showSpecialPizzas.value = true
+  showSupplements.value = true
 }
+
+// Calage au pixel sous le header fixe (hauteur variable selon breakpoint,
+// liens sociaux, police). Classes top-* = repli SSR avant mesure.
+const headerOffset = ref<number | null>(null)
+let headerObserver: ResizeObserver | null = null
+onMounted(() => {
+  const header = document.querySelector<HTMLElement>('body header.fixed')
+  if (!header) return
+  const update = () => {
+    headerOffset.value = Math.round(header.getBoundingClientRect().height)
+  }
+  update()
+  headerObserver = new ResizeObserver(update)
+  headerObserver.observe(header)
+})
+onBeforeUnmount(() => headerObserver?.disconnect())
 </script>
 
 <template>
@@ -96,105 +125,134 @@ function scrollToSection(sectionId: string) {
       <p class="mb-6 text-center text-base uppercase md:text-lg">
         {{ selectedCategory === 'pizzas' ? t('menu.discoverPizzas') : t('menu.discoverDrinks') }}
       </p>
-
-      <nav
-        v-if="selectedCategory === 'pizzas'"
-        :aria-label="t('menu.filtersAria')"
-        class="mx-auto mb-8 w-full max-w-4xl space-y-2 px-4"
-      >
-        <h2 class="text-center font-cinzel text-base font-semibold uppercase italic text-coconut-200">
-          {{ t('menu.filtersHeading') }}
-        </h2>
-        <div class="flex flex-col flex-wrap justify-center gap-2 sm:flex-row">
-          <button
-            v-if="featuredPizzas.length"
-            type="button"
-            :aria-pressed="showPizzaDuMoment"
-            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
-            :class="showPizzaDuMoment ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
-            data-track="menu_filter_toggled"
-            data-track-filter="pizza-du-moment"
-            @click="showPizzaDuMoment = !showPizzaDuMoment; if (showPizzaDuMoment) scrollToSection('section-pizza-du-moment')"
-          >
-            <UIcon
-              :name="showPizzaDuMoment ? 'i-lucide-eye' : 'i-lucide-eye-off'"
-              class="size-5 shrink-0"
-            />
-            <span>{{ t('menu.filterButtons.featured') }}</span>
-          </button>
-
-          <button
-            type="button"
-            :aria-pressed="showPizzasRouges"
-            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
-            :class="showPizzasRouges ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
-            data-track="menu_filter_toggled"
-            data-track-filter="base-tomate"
-            @click="showPizzasRouges = !showPizzasRouges; if (showPizzasRouges) scrollToSection('section-base-tomate')"
-          >
-            <UIcon
-              :name="showPizzasRouges ? 'i-lucide-eye' : 'i-lucide-eye-off'"
-              class="size-5 shrink-0"
-            />
-            <span>{{ t('menu.filterButtons.rouges') }}</span>
-          </button>
-
-          <button
-            type="button"
-            :aria-pressed="showPizzasBlanches"
-            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
-            :class="showPizzasBlanches ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
-            data-track="menu_filter_toggled"
-            data-track-filter="creme-fraiche"
-            @click="showPizzasBlanches = !showPizzasBlanches; if (showPizzasBlanches) scrollToSection('section-creme-fraiche')"
-          >
-            <UIcon
-              :name="showPizzasBlanches ? 'i-lucide-eye' : 'i-lucide-eye-off'"
-              class="size-5 shrink-0"
-            />
-            <span>{{ t('menu.filterButtons.blanches') }}</span>
-          </button>
-
-          <button
-            type="button"
-            :aria-pressed="showSpecialPizzas"
-            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
-            :class="showSpecialPizzas ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
-            data-track="menu_filter_toggled"
-            data-track-filter="speciales"
-            @click="showSpecialPizzas = !showSpecialPizzas; if (showSpecialPizzas) scrollToSection('section-speciales')"
-          >
-            <UIcon
-              :name="showSpecialPizzas ? 'i-lucide-eye' : 'i-lucide-eye-off'"
-              class="size-5 shrink-0"
-            />
-            <span>{{ t('menu.filterButtons.speciales') }}</span>
-          </button>
-
-          <button
-            type="button"
-            :aria-pressed="showSupplements"
-            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
-            :class="showSupplements ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
-            data-track="menu_filter_toggled"
-            data-track-filter="supplements"
-            @click="showSupplements = !showSupplements; if (showSupplements) scrollToSection('section-supplements')"
-          >
-            <UIcon
-              :name="showSupplements ? 'i-lucide-eye' : 'i-lucide-eye-off'"
-              class="size-5 shrink-0"
-            />
-            <span>{{ t('menu.filterButtons.supplements') }}</span>
-          </button>
-        </div>
-      </nav>
     </div>
+
+    <nav
+      v-if="selectedCategory === 'pizzas'"
+      :aria-label="t('menu.filtersAria')"
+      class="sticky top-[51px] z-30 w-full border-y border-coconut-300/20 bg-prod-base-100/95 shadow-md backdrop-blur-md xs:top-[56px] md:top-[64px]"
+      :style="headerOffset !== null ? { top: `${headerOffset}px` } : undefined"
+    >
+      <h2 class="sr-only text-center font-cinzel text-sm font-semibold uppercase italic text-coconut-200 sm:not-sr-only sm:block sm:pt-2">
+        {{ t('menu.filtersHeading') }}
+      </h2>
+      <div class="mx-auto flex w-full max-w-6xl flex-nowrap items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:flex-wrap sm:justify-center">
+        <button
+          v-if="featuredPizzas.length"
+          type="button"
+          :aria-pressed="showPizzaDuMoment"
+          class="inline-flex min-h-[40px] shrink-0 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition duration-150 sm:text-sm"
+          :class="showPizzaDuMoment ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+          data-track="menu_filter_toggled"
+          data-track-filter="pizza-du-moment"
+          @click="showPizzaDuMoment = !showPizzaDuMoment"
+        >
+          <UIcon
+            :name="showPizzaDuMoment ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+            class="size-4 shrink-0"
+          />
+          <span>{{ t('menu.filterButtons.featured') }}</span>
+        </button>
+        <button
+          type="button"
+          :aria-pressed="showPizzasRouges"
+          class="inline-flex min-h-[40px] shrink-0 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition duration-150 sm:text-sm"
+          :class="showPizzasRouges ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+          data-track="menu_filter_toggled"
+          data-track-filter="base-tomate"
+          @click="showPizzasRouges = !showPizzasRouges"
+        >
+          <UIcon
+            :name="showPizzasRouges ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+            class="size-4 shrink-0"
+          />
+          <span>{{ t('menu.filterButtons.rouges') }}</span>
+        </button>
+        <button
+          type="button"
+          :aria-pressed="showPizzasBlanches"
+          class="inline-flex min-h-[40px] shrink-0 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition duration-150 sm:text-sm"
+          :class="showPizzasBlanches ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+          data-track="menu_filter_toggled"
+          data-track-filter="creme-fraiche"
+          @click="showPizzasBlanches = !showPizzasBlanches"
+        >
+          <UIcon
+            :name="showPizzasBlanches ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+            class="size-4 shrink-0"
+          />
+          <span>{{ t('menu.filterButtons.blanches') }}</span>
+        </button>
+        <button
+          type="button"
+          :aria-pressed="showSpecialPizzas"
+          class="inline-flex min-h-[40px] shrink-0 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition duration-150 sm:text-sm"
+          :class="showSpecialPizzas ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+          data-track="menu_filter_toggled"
+          data-track-filter="speciales"
+          @click="showSpecialPizzas = !showSpecialPizzas"
+        >
+          <UIcon
+            :name="showSpecialPizzas ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+            class="size-4 shrink-0"
+          />
+          <span>{{ t('menu.filterButtons.speciales') }}</span>
+        </button>
+        <button
+          type="button"
+          :aria-pressed="showSupplements"
+          class="inline-flex min-h-[40px] shrink-0 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition duration-150 sm:text-sm"
+          :class="showSupplements ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+          data-track="menu_filter_toggled"
+          data-track-filter="supplements"
+          @click="showSupplements = !showSupplements"
+        >
+          <UIcon
+            :name="showSupplements ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+            class="size-4 shrink-0"
+          />
+          <span>{{ t('menu.filterButtons.supplements') }}</span>
+        </button>
+        <button
+          v-if="hiddenFiltersCount > 0"
+          type="button"
+          class="inline-flex min-h-[40px] shrink-0 touch-manipulation items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-coconut-200 underline-offset-2 hover:underline sm:text-sm"
+          @click="showAllFilters"
+        >
+          <UIcon
+            name="i-lucide-rotate-ccw"
+            class="size-4 shrink-0"
+          />
+          <span>{{ t('menu.filters.all') }}</span>
+        </button>
+      </div>
+    </nav>
 
     <div class="w-full flex-1 bg-prod-primary px-4 py-10 text-prod-base-100 md:px-8 md:py-12">
       <ul
         v-if="selectedCategory === 'pizzas'"
         class="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8"
       >
+        <li
+          v-if="allFiltersHidden"
+          class="flex flex-col items-center gap-3 py-6 text-center"
+        >
+          <p class="font-semibold">
+            {{ t('menu.filters.empty') }}
+          </p>
+          <button
+            type="button"
+            class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-prod-base-100 px-5 py-2 text-sm font-semibold transition-colors hover:bg-prod-base-100 hover:text-prod-primary"
+            @click="showAllFilters"
+          >
+            <UIcon
+              name="i-lucide-rotate-ccw"
+              class="size-4"
+            />
+            {{ t('menu.filters.reset') }}
+          </button>
+        </li>
+
         <template v-if="showPizzaDuMoment && featuredPizzas.length">
           <li>
             <MenuBaseTitle
