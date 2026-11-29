@@ -371,12 +371,16 @@ const steps = [
 
           <!-- Texte -->
           <div class="text-center lg:order-1 lg:text-left">
-            <p class="inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full border border-[#f4b942]/60 bg-[#f4b942]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#f9dc9a] shadow-[0_0_24px_rgba(244,185,66,0.35)] backdrop-blur-sm">
+            <p class="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 rounded-full border border-[#f4b942]/60 bg-[#f4b942]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f9dc9a] shadow-[0_0_24px_rgba(244,185,66,0.35)] backdrop-blur-sm sm:text-xs">
               <UIcon
                 name="i-lucide-sparkles"
-                class="size-3.5"
+                class="size-3.5 shrink-0"
               />
-              Gratuit · Sans obligation d’achat · 100 % gagnant
+              <span>Gratuit · Sans obligation d’achat</span>
+              <span
+                v-if="contest.allWin"
+                class="whitespace-nowrap"
+              >· 100&nbsp;% gagnant</span>
             </p>
 
             <h1

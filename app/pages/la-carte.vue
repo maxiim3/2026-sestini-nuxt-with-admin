@@ -136,7 +136,7 @@ onBeforeUnmount(() => headerObserver?.disconnect())
       <h2 class="sr-only text-center font-cinzel text-sm font-semibold uppercase italic text-coconut-200 sm:not-sr-only sm:block sm:pt-2">
         {{ t('menu.filtersHeading') }}
       </h2>
-      <div class="mx-auto flex w-full max-w-4xl flex-nowrap items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:flex-wrap sm:justify-center">
+      <div class="mx-auto flex w-full max-w-6xl flex-nowrap items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:flex-wrap sm:justify-center">
         <button
           v-if="featuredPizzas.length"
           type="button"
