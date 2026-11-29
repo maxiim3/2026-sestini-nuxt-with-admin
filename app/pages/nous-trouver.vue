@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { citySlug, formatOpeningHour, officialCity } from '~~/shared/domain/city'
+import { WEEKDAY_SLUGS, type Weekday } from '~~/shared/domain/constants'
 import type { SiteDay } from '~/composables/useSite'
 
 definePageMeta({
@@ -6,244 +8,224 @@ definePageMeta({
 })
 
 const { t } = useI18n()
-const { hour, date, relativeDay, tr } = useLocalized()
-const { data } = await useSite()
+const { hour, date, tr } = useLocalized()
+const { data, status } = await useSite()
+const route = useRoute()
+const router = useRouter()
+const contact = useContact()
 
 usePageSeo({
-  title: () => `${t('findUs.title')} · Sestini Pizza`,
-  description: () => `${t('findUs.subtitle')} : ${t('brand.area')}. ${t('tonight.orderByPhone')}.`,
+  title: () => (t('findUs.title') === 'Nous trouver' ? 'Nous trouver : emplacements et horaires du camion pizza' : `${t('findUs.title')} · Sestini Pizza`),
+  description: () => `Où trouver le camion pizza au feu de bois Sestini Pizza ce soir près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone, du mercredi au dimanche à partir de 18h. Commande par téléphone au ${contact.value.phone}.`,
   og: 'nous-trouver',
+  canonicalPath: '/nous-trouver',
 })
 
-const days = computed(() => data.value?.week ?? [])
-const today = computed(() => data.value?.tonight.today.date ?? '')
-const selectedDate = ref<string | null>(null)
-const selected = computed(() => {
-  const list = days.value
-  return list.find(d => d.date === selectedDate.value)
-    ?? list.find(d => d.date === today.value && d.open)
-    ?? list.find(d => d.open)
-    ?? null
-})
-
-/** Les lignes du planning : un jour ouvert, une fermeture exceptionnelle, ou plusieurs jours de repos regroupés */
-type Row
-  = | { kind: 'open', day: SiteDay }
-    | { kind: 'exception', day: SiteDay }
-    | { kind: 'rest', days: SiteDay[] }
-const rows = computed(() => {
-  const out: Row[] = []
-  for (const d of days.value) {
-    if (d.open) out.push({ kind: 'open', day: d })
-    else if (d.exception) out.push({ kind: 'exception', day: d })
-    else {
-      const last = out.at(-1)
-      if (last?.kind === 'rest') last.days.push(d)
-      else out.push({ kind: 'rest', days: [d] })
-    }
+/** Jours d'ouverture hebdomadaires (mercredi → dimanche) déduits de la semaine type en BDD */
+const regularDays = computed(() => {
+  const byWeekday = new Map<Weekday, SiteDay>()
+  for (const day of data.value?.week ?? []) {
+    if (!day || !day.open || !day.location || day.exception) continue
+    const wd = day.weekday as Weekday
+    if (!byWeekday.has(wd)) byWeekday.set(wd, day)
   }
-  return out
+  return [...byWeekday.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([weekday, day]) => ({
+      weekday,
+      daySlug: WEEKDAY_SLUGS[weekday],
+      day,
+      location: day.location!,
+      openingLabel: formatOpeningHour(day.opensAt ?? '18:00'),
+    }))
 })
 
-/** Par défaut, les 7 prochaines soirées ; le reste à la demande */
-const showAll = ref(false)
-const visibleRows = computed(() => {
-  if (showAll.value) return rows.value
-  let open = 0
-  const end = rows.value.findIndex(r => r.kind === 'open' && ++open > 7)
-  return end === -1 ? rows.value : rows.value.slice(0, end)
-})
+const todayWeekday = computed(() => data.value?.tonight.today.weekday as Weekday | undefined)
+const selectedSlug = ref<string>('')
 
-function restLabel(list: SiteDay[]) {
-  const names = list.map(d => date(d.date, { weekday: 'short', day: 'numeric' }))
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} – ${names.at(-1)}` : names[0]
+watch([regularDays, () => route.query.day, todayWeekday], ([list, queryDay, wd]) => {
+  const fromQuery = typeof queryDay === 'string' ? list.find(d => d.daySlug === queryDay) : undefined
+  if (fromQuery) {
+    selectedSlug.value = fromQuery.daySlug
+    return
+  }
+  const existing = list.find(d => d.daySlug === selectedSlug.value)
+  if (existing) return
+  const fromToday = wd ? list.find(d => d.weekday === wd) : undefined
+  selectedSlug.value = fromToday?.daySlug ?? list[0]?.daySlug ?? ''
+}, { immediate: true })
+
+const selectedDay = computed(() => regularDays.value.find(d => d.daySlug === selectedSlug.value) ?? regularDays.value[0])
+
+function selectDay(daySlug: string) {
+  selectedSlug.value = daySlug
+  router.replace({ query: { ...route.query, day: daySlug } })
 }
 
-/**
- * Choisir un jour : la ligne touchée garde sa place à l'écran (le détail d'un autre jour peut se refermer au-dessus).
- * Sur mobile, la carte s'ouvre sous la ligne : on la fait entrer dans l'écran si elle dépasse en bas.
- */
-function select(day: string, event: Event) {
-  const row = event.currentTarget as HTMLElement
-  const before = row.getBoundingClientRect().top
-  selectedDate.value = day
-  nextTick(() => {
-    window.scrollBy({ top: row.getBoundingClientRect().top - before, behavior: 'instant' })
-    row.querySelector<HTMLElement>('[data-drawer]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  })
-}
+/** Planning détaillé sur les 14 prochains jours (sans jamais afficher d'heure de fermeture) */
+const showExtended = ref(false)
+const upcomingOpenDays = computed(() => (data.value?.week ?? []).filter(d => d && d.open && d.location))
+const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value : upcomingOpenDays.value.slice(0, 5)))
 </script>
 
 <template>
-  <div class="bg-nero text-crema">
-    <section class="mx-auto max-w-[1200px] px-5 pb-7 pt-8 md:pb-11 md:pt-15 lg:px-10">
-      <h1 class="title-display font-title text-[clamp(56px,14vw,104px)] leading-[0.92] tracking-[-0.02em]">
-        <SiteDecoText :text="t('findUs.title')" />
-      </h1>
-      <p class="mt-2.5 font-title text-[21px] italic text-abricot md:text-[26px]">
-        {{ t('brand.area').replaceAll(' · ', ', ') }}
-      </p>
-    </section>
+  <div class="flex min-h-screen flex-col items-center gap-3 bg-prod-primary px-4 pb-16 pt-24 font-inter text-prod-primary-content sm:gap-5 md:pt-32">
+    <SiteProdSectionTitle
+      as="h1"
+      light
+    >
+      {{ t('findUs.title') }}
+    </SiteProdSectionTitle>
 
-    <div class="mx-auto grid max-w-[1200px] gap-7 px-5 pb-18 md:pb-30 lg:grid-cols-2 lg:items-start lg:gap-16 lg:px-10">
-      <aside
-        v-if="selected?.location"
-        class="hidden lg:sticky lg:top-25 lg:order-2 lg:block"
+    <p class="mx-4 max-w-2xl text-center text-base md:text-lg">
+      Nous sommes ouverts du mercredi au dimanche. Sélectionnez un jour pour voir l'emplacement et les horaires. L'heure de fin de service varie selon les soirs.
+    </p>
+
+    <Icon
+      name="i-lucide-clock"
+      aria-hidden="true"
+      class="size-7 text-prod-base-100/75"
+    />
+
+    <article class="flex w-full max-w-4xl flex-col items-center gap-6">
+      <p class="text-center text-xs">
+        Sélectionner un jour pour visualiser sur la carte nos emplacements
+      </p>
+
+      <section
+        aria-label="Jours d'ouverture"
+        class="mx-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
       >
-        <div class="relative aspect-[4/3] border border-nero-line bg-nero-2 lg:aspect-auto lg:h-[min(420px,calc(100vh-24rem))] lg:min-h-55">
+        <button
+          v-for="(item, idx) in regularDays"
+          :key="item.daySlug"
+          type="button"
+          :aria-pressed="selectedDay?.daySlug === item.daySlug"
+          :aria-label="selectedDay?.daySlug === item.daySlug ? `Vous avez sélectionné ${item.daySlug}` : `Nous trouver les ${item.daySlug}`"
+          class="prod-pop select-none rounded-lg border border-prod-base-100 px-3 py-2 text-sm font-semibold uppercase transition-colors xs:text-base md:text-lg"
+          :class="selectedDay?.daySlug === item.daySlug ? 'cursor-default bg-prod-base-100 text-prod-primary' : 'bg-transparent text-prod-base-100 hover:bg-prod-base-200 hover:text-prod-primary'"
+          :style="{ animationDelay: `${idx * 60}ms` }"
+          data-track="location_day_selected"
+          :data-track-day="item.daySlug"
+          @click="selectDay(item.daySlug)"
+        >
+          {{ item.daySlug }}
+        </button>
+      </section>
+
+      <SiteLoadingLogoSpin
+        v-if="status === 'pending' && !selectedDay"
+        dark
+        class="my-8"
+      />
+
+      <template v-if="selectedDay">
+        <ul class="w-full max-w-2xl border-y border-neutral-800 py-4 text-center text-base uppercase md:text-lg">
+          <li
+            v-if="selectedDay.location.name"
+            class="font-semibold"
+          >
+            {{ selectedDay.location.name }}
+          </li>
+          <li>{{ selectedDay.location.address }}</li>
+          <li>{{ selectedDay.location.zip }} {{ officialCity(selectedDay.location.city) }}</li>
+          <li class="mt-1 font-semibold text-prod-accent">
+            Dès {{ selectedDay.openingLabel }}
+          </li>
+        </ul>
+
+        <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+          <SiteProdActionButton
+            :href="contact.phoneHref"
+            variant="primary"
+            icon="i-lucide-phone"
+            track="call_clicked"
+            placement="nous-trouver"
+          >
+            Appeler
+            <br>
+            {{ contact.phone }}
+          </SiteProdActionButton>
+
+          <SiteProdActionButton
+            :href="directionsUrl(selectedDay.location)"
+            variant="secondary"
+            icon="i-lucide-navigation"
+            track="maps_clicked"
+            placement="nous-trouver"
+            :city="officialCity(selectedDay.location.city)"
+            external
+          >
+            Itinéraire
+            <br>
+            Google Maps
+          </SiteProdActionButton>
+        </div>
+
+        <p class="text-center text-xs">
+          Cliquez sur l'itinéraire ci-dessus pour ouvrir dans Google Maps
+        </p>
+
+        <div class="aspect-square w-full max-w-4xl overflow-hidden rounded-lg border border-prod-base-100/20 bg-prod-base-300/20 md:aspect-[16/10]">
           <iframe
-            :key="selected.location.id"
-            :src="osmEmbedUrl(selected.location)"
-            :title="t('findUs.mapTitle', { place: selected.location.city })"
-            class="absolute inset-0 size-full grayscale-[55%] sepia-[12%]"
+            :key="selectedDay.location.id"
+            :src="osmEmbedUrl(selectedDay.location)"
+            :title="t('findUs.mapTitle', { place: officialCity(selectedDay.location.city) })"
+            class="size-full border-0"
             loading="lazy"
           />
         </div>
-        <div class="grid gap-4.5 border border-t-0 border-nero-line bg-nero-2 p-5.5">
-          <div>
-            <p class="kicker text-abricot">
-              {{ relativeDay(selected.date, today) }} · {{ t('tonight.from', { time: hour(selected.opensAt) }) }}
-            </p>
-            <h2 class="title-item mt-2 font-title text-[40px] leading-none">
-              {{ selected.location.city }}
-            </h2>
-            <p class="mt-2 text-[15px] text-fumo-dark">
-              {{ selected.location.name }}<br>
-              {{ selected.location.address }}, {{ selected.location.zip }} {{ selected.location.city }}
-            </p>
-            <p
-              v-if="selected.exception?.note"
-              class="mt-3 text-sm text-abricot"
-            >
-              {{ tr(selected.exception, 'note') }}
-            </p>
-          </div>
-          <a
-            :href="directionsUrl(selected.location)"
-            target="_blank"
-            rel="noopener"
-            class="btn btn-line h-12"
-            data-track="directions_clicked"
-          >
-            <UIcon
-              name="i-lucide-map-pin"
-              class="size-4"
-            />
-            {{ t('tonight.itinerary') }}
-          </a>
-          <p class="text-center text-xs text-fumo-dark">
-            {{ t('tonight.orderByPhone') }}
-          </p>
-        </div>
-      </aside>
+      </template>
+    </article>
 
-      <section>
-        <div class="flex items-baseline justify-between gap-4 border-b border-nero-line pb-3">
-          <h2 class="kicker text-fumo-dark">
-            {{ t('findUs.thisWeek') }}
-          </h2>
-        </div>
-        <ol>
-          <li
-            v-for="(r, i) in visibleRows"
-            :key="r.kind === 'rest' ? `rest-${i}` : r.day.date"
-          >
-            <p
-              v-if="r.kind === 'rest'"
-              class="border-b border-nero-line py-3 font-title text-lg italic text-fumo-dark"
-            >
-              <span class="kicker mr-2.5 not-italic">{{ restLabel(r.days) }}</span>{{ t('findUs.rest') }}
-            </p>
+    <!-- Planning détaillé rendu côté serveur -->
+    <section
+      aria-labelledby="horaires-semaine"
+      class="mt-8 w-full max-w-xl text-center"
+    >
+      <h2
+        id="horaires-semaine"
+        class="mb-3 font-cinzel text-lg font-semibold uppercase md:text-xl"
+      >
+        Horaires de la semaine
+      </h2>
 
-            <div
-              v-else-if="r.kind === 'exception'"
-              class="grid grid-cols-[84px_1fr] items-baseline gap-3.5 border-b border-nero-line py-4.5 lg:grid-cols-[110px_1fr]"
-            >
-              <span class="text-[13px] text-fumo-dark"><b class="block text-sm font-semibold capitalize text-crema">{{ date(r.day.date, { weekday: 'long' }) }}</b>{{ date(r.day.date, { day: 'numeric', month: 'short' }) }}</span>
-              <span class="title-item font-title text-[26px] leading-tight text-[#e2836f] lg:text-3xl">
-                {{ r.day.exception?.note ? tr(r.day.exception, 'note') : t('findUs.closed') }}
-              </span>
-            </div>
-
-            <div
-              v-else-if="r.day.location"
-              role="button"
-              tabindex="0"
-              class="group relative grid w-full cursor-pointer grid-cols-[84px_1fr_auto] items-baseline gap-3.5 border-b border-nero-line py-4.5 text-left lg:grid-cols-[110px_1fr_auto]"
-              :aria-pressed="selected?.date === r.day.date"
-              data-track="location_day_selected"
-              :data-track-day="r.day.date"
-              @click="select(r.day.date, $event)"
-              @keydown.enter.space.prevent="select(r.day.date, $event)"
-            >
-              <span
-                v-if="selected?.date === r.day.date"
-                class="absolute -left-3.5 bottom-5 top-5 w-0.5 bg-abricot"
-                aria-hidden="true"
-              />
-              <span class="text-[13px] text-fumo-dark">
-                <b
-                  class="block text-sm font-semibold capitalize"
-                  :class="selected?.date === r.day.date ? 'text-abricot' : 'text-crema'"
-                >{{ r.day.date === today ? t('days.today') : date(r.day.date, { weekday: 'long' }) }}</b>
-                {{ date(r.day.date, { day: 'numeric', month: 'short' }) }}
-              </span>
-              <span class="title-item font-title text-[26px] leading-tight transition-colors group-hover:text-abricot lg:text-3xl">
-                {{ r.day.location.city }}
-                <small class="mt-0.5 block font-body text-[13px] text-fumo-dark">{{ r.day.location.name }}</small>
-              </span>
-              <span
-                class="whitespace-nowrap text-[13.5px]"
-                :class="selected?.date === r.day.date ? 'text-abricot' : 'text-fumo-dark'"
-              >{{ t('findUs.fromTime', { time: hour(r.day.opensAt) }) }}</span>
-              <!-- Sur mobile, la carte du jour choisi s'ouvre sous sa ligne, comme un tiroir : pas de saut vers le haut de page -->
-              <div
-                v-if="selected?.date === r.day.date"
-                data-drawer
-                class="col-span-full mt-3 grid scroll-mb-[calc(4.25rem+env(safe-area-inset-bottom)+1rem)] gap-3.5 motion-safe:animate-[drawer-in_.35s_ease-out] lg:hidden"
-                @click.stop
-              >
-                <div class="relative aspect-[4/3] border border-nero-line bg-nero-2">
-                  <iframe
-                    :src="osmEmbedUrl(r.day.location)"
-                    :title="t('findUs.mapTitle', { place: r.day.location.city })"
-                    class="absolute inset-0 size-full grayscale-[55%] sepia-[12%]"
-                  />
-                </div>
-                <p class="text-sm text-fumo-dark">
-                  {{ r.day.location.address }}, {{ r.day.location.zip }} {{ r.day.location.city }}
-                </p>
-                <p
-                  v-if="r.day.exception?.note"
-                  class="text-sm text-abricot"
-                >
-                  {{ tr(r.day.exception, 'note') }}
-                </p>
-                <a
-                  :href="directionsUrl(r.day.location)"
-                  target="_blank"
-                  rel="noopener"
-                  class="btn btn-line h-12"
-                  data-track="directions_clicked"
-                >
-                  <UIcon
-                    name="i-lucide-map-pin"
-                    class="size-4"
-                  />
-                  {{ t('tonight.itinerary') }}
-                </a>
-              </div>
-            </div>
-          </li>
-        </ol>
-        <button
-          v-if="visibleRows.length < rows.length || showAll"
-          class="link-arrow mt-6 text-crema"
-          @click="showAll = !showAll"
+      <ol class="flex flex-col gap-2 text-sm md:text-base">
+        <li
+          v-for="d in listedDays"
+          :key="d.date"
+          class="border-b border-prod-base-100/15 py-2"
         >
-          {{ showAll ? t('findUs.less') : t('findUs.more') }} <span>{{ showAll ? '↑' : '↓' }}</span>
-        </button>
-      </section>
-    </div>
+          <span class="font-semibold capitalize">{{ date(d.date, { weekday: 'long', day: 'numeric', month: 'short' }) }}</span>
+          dès {{ hour(d.opensAt) }} :
+          <NuxtLink
+            v-if="d.location"
+            :to="`/${citySlug(d.location.city)}`"
+            class="font-medium underline-offset-4 hover:underline"
+          >
+            {{ officialCity(d.location.city) }}
+          </NuxtLink>
+          <template v-if="d.location?.name">
+            , {{ d.location.name }}
+          </template>
+          <template v-if="d.location">
+            , {{ d.location.address }}
+          </template>
+          <span
+            v-if="d.exception?.note"
+            class="ml-1 font-semibold text-prod-accent"
+          >({{ tr(d.exception, 'note') }})</span>
+        </li>
+      </ol>
+
+      <button
+        v-if="upcomingOpenDays.length > 5"
+        type="button"
+        class="mt-4 inline-flex items-center rounded-full border border-prod-base-100/35 px-4 py-2 text-xs font-semibold uppercase tracking-wide transition hover:bg-prod-base-100 hover:text-prod-primary"
+        @click="showExtended = !showExtended"
+      >
+        {{ showExtended ? t('findUs.less') : t('findUs.more') }}
+      </button>
+    </section>
   </div>
 </template>

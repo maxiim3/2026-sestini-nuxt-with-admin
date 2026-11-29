@@ -1,0 +1,135 @@
+<script setup lang="ts">
+const { locale } = useI18n()
+const contact = useContact()
+
+const email = ref('')
+const honey = ref('')
+const status = ref<'idle' | 'loading' | 'success' | 'error'>('idle')
+const errorMessage = ref('')
+
+async function subscribe() {
+  if (!email.value.trim() || status.value === 'loading') return
+  status.value = 'loading'
+  errorMessage.value = ''
+  try {
+    await $fetch('/api/public/subscribe', {
+      method: 'POST',
+      body: {
+        email: email.value.trim(),
+        website: honey.value,
+        source: 'prod-home',
+        locale: locale.value,
+      },
+    })
+    status.value = 'success'
+    email.value = ''
+  }
+  catch {
+    status.value = 'error'
+    errorMessage.value = 'Impossible d\'enregistrer cette adresse e-mail pour le moment.'
+  }
+}
+</script>
+
+<template>
+  <section
+    aria-labelledby="envie-title"
+    class="bg-prod-primary px-4 py-16 text-prod-primary-content md:py-24"
+  >
+    <div class="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
+      <SiteProdSectionTitle
+        id="envie-title"
+        light
+      >
+        Une envie de pizza ce soir ?
+      </SiteProdSectionTitle>
+
+      <p class="mx-4 text-center text-base md:text-lg">
+        Appelez-nous pour commander à l'avance, ou passez directement sur place.
+      </p>
+
+      <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+        <SiteProdActionButton
+          :href="contact.phoneHref"
+          variant="primary"
+          icon="i-lucide-phone"
+          track="call_clicked"
+          placement="pied-de-page-accueil"
+        >
+          Appeler
+          <br>
+          {{ contact.phone }}
+        </SiteProdActionButton>
+
+        <SiteProdActionButton
+          href="/nous-trouver"
+          variant="secondary"
+          icon="i-lucide-map-pin"
+          track="home_where_clicked"
+          placement="pied-de-page-accueil"
+        >
+          Nous
+          <br>
+          trouver
+        </SiteProdActionButton>
+      </div>
+
+      <!-- Collecte discrète d'e-mails pour informer les clients des nouveautés et de la passation -->
+      <div class="mt-4 w-full max-w-md rounded-xl border border-prod-base-300/35 bg-white/60 p-5 text-left shadow-sm">
+        <p class="font-cinzel text-xs font-semibold uppercase tracking-wide text-prod-accent">
+          Suivre les actualités du camion
+        </p>
+        <p class="mt-1 text-xs text-prod-primary-content/80 sm:text-sm">
+          Recevez nos emplacements exceptionnels, les cartes de saison et les nouvelles de la reprise.
+        </p>
+
+        <form
+          class="mt-3 flex flex-col gap-2 sm:flex-row"
+          @submit.prevent="subscribe"
+        >
+          <input
+            v-model="honey"
+            type="text"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+            class="hidden"
+          >
+          <label
+            for="prod-newsletter-email"
+            class="sr-only"
+          >Votre adresse e-mail</label>
+          <input
+            id="prod-newsletter-email"
+            v-model="email"
+            type="email"
+            required
+            placeholder="votre@email.fr"
+            class="min-h-[42px] flex-1 rounded-full border border-prod-base-300/40 bg-prod-primary px-4 py-2 text-sm text-prod-primary-content placeholder:text-prod-base-300 focus:border-prod-accent focus:outline-none"
+          >
+          <button
+            type="submit"
+            :disabled="status === 'loading'"
+            class="min-h-[42px] rounded-full bg-prod-base-100 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary transition hover:opacity-90 disabled:opacity-50"
+          >
+            {{ status === 'loading' ? 'Envoi…' : 'M’informer' }}
+          </button>
+        </form>
+
+        <p
+          v-if="status === 'success'"
+          class="mt-2 text-xs font-medium text-prod-secondary"
+        >
+          Merci ! Votre adresse est bien enregistrée.
+        </p>
+        <p
+          v-else-if="status === 'error'"
+          class="mt-2 text-xs font-medium text-red-700"
+        >
+          {{ errorMessage }}
+        </p>
+      </div>
+    </div>
+  </section>
+</template>

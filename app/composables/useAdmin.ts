@@ -52,6 +52,8 @@ export const ADMIN_NAV = [
   { label: 'Boissons & suppléments', icon: 'i-lucide-wine', to: '/atelier/boissons' },
   { label: 'Lieux & horaires', icon: 'i-lucide-calendar-clock', to: '/atelier/horaires' },
   { label: 'Messages', icon: 'i-lucide-megaphone', to: '/atelier/messages' },
+  { label: 'Jeux', icon: 'i-lucide-gift', to: '/atelier/jeux' },
+  { label: 'Abonnés', icon: 'i-lucide-mail', to: '/atelier/abonnes' },
   { label: 'Impression', icon: 'i-lucide-printer', to: '/atelier/impression' },
   { label: 'Brouillons', icon: 'i-lucide-file-pen', to: '/atelier/brouillons' },
   { label: 'Historique', icon: 'i-lucide-history', to: '/atelier/historique' },

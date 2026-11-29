@@ -1,5 +1,6 @@
 import { count } from 'drizzle-orm'
 import type { Allergen, BaseKind, DrinkCategory, IngredientKind, MenuSection, Weekday } from '../../shared/domain/constants'
+import { DEFAULT_PRIZE_PLAN } from '../../shared/domain/contest'
 import legacy from './seed/legacy.json'
 import translationsJson from './seed/translations.json'
 import * as s from './schema'
@@ -48,12 +49,19 @@ function i18nOf(fields: Record<string, Tri | undefined>) {
 const ARCHIVED_AT = '2026-10-20T00:00:00.000Z'
 
 export const SITE_SETTINGS = {
+  'site.brand': {
+    name: 'Sestini Pizza',
+    shortName: 'Sestini',
+    tagline: 'La pizza au feu de bois',
+  },
   'site.contact': {
     phone: '07 88 52 91 78',
     email: 'sestini.pizza@gmail.com',
     instagram: 'https://www.instagram.com/sestini.pizza',
     facebook: 'https://www.facebook.com/sestini.pizza',
-    company: 'SARL 10558442XD',
+    company: 'Entrepreneur individuel — Jérémy Sestini',
+    siret: '912 422 250 00015',
+    address: '6 rue des Micocouliers, 34750 Villeneuve-lès-Maguelone',
   },
   'site.features': { desserts: false, reviews: true, featuredOnHome: true },
   'site.pitch': {
@@ -62,10 +70,31 @@ export const SITE_SETTINGS = {
   },
 } as const
 
+export const DEFAULT_NOEL_CONTEST = {
+  slug: 'noel-2026',
+  title: 'Le grand jeu de Noël',
+  tagline: 'Tout le monde gagne un cadeau !',
+  startsAt: '2026-12-02T00:00:00+01:00',
+  endsAt: '2026-12-20T23:59:59+01:00',
+  prizeValidUntil: '2027-01-31T23:59:59+01:00',
+  status: 'active' as const,
+  allWin: true,
+  prizePlan: DEFAULT_PRIZE_PLAN,
+}
+
+async function ensureDefaultContest(db: Database): Promise<void> {
+  const [existing] = await db.select({ n: count() }).from(s.contests)
+  if (existing && existing.n > 0) return
+  await db.insert(s.contests).values(DEFAULT_NOEL_CONTEST).onConflictDoNothing()
+}
+
 /** Remplit une base vide avec les données de l'ancien site. Retourne false si la base contient déjà des données. */
 export async function seedDatabase(db: Database): Promise<boolean> {
   const [row] = await db.select({ n: count() }).from(s.locations)
-  if (row && row.n > 0) return false
+  if (row && row.n > 0) {
+    await ensureDefaultContest(db)
+    return false
+  }
 
   await db.transaction(async (tx) => {
     await tx.insert(s.users).values({ email: 'maxiim3@proton.me', name: 'Maxime', role: 'owner' })
@@ -163,14 +192,22 @@ export async function seedDatabase(db: Database): Promise<boolean> {
       })))
     }
 
-    // Anciennes pizzas du moment (archivées, servent de modèles)
-    await tx.insert(s.featuredPizzas).values(data.featured.map(f => ({
-      pizzaId: pizzaId.get(f.pizza)!,
-      title: f.title,
-      pitch: `Archive : ${f.period}`,
-      showInModal: true,
-      archivedAt: ARCHIVED_AT,
-    })))
+    // Pizzas du moment (La Tartufo active ; les autres archivées servent de modèles)
+    await tx.insert(s.featuredPizzas).values(data.featured.map((f) => {
+      const active = f.pizza === 'la-tartufo'
+      return {
+        pizzaId: pizzaId.get(f.pizza)!,
+        title: active ? 'La Pizza du Moment' : f.title,
+        pitch: active
+          ? 'Crème de champignons, mozzarella Fior di Latte, jambon cuit à la truffe, burrata à la truffe, mâche et huile d\'olive à la truffe.'
+          : `Archive : ${f.period}`,
+        showOnHome: true,
+        showOnMenu: true,
+        showInModal: true,
+        priority: 0,
+        archivedAt: active ? null : ARCHIVED_AT,
+      }
+    }))
 
     await tx.insert(s.drinks).values(data.drinks.map(d => ({ ...d, i18n: i18nOf({ name: tr.drinks[d.name] }) })))
     await tx.insert(s.supplements).values(data.supplements.map(x => ({ ...x, i18n: i18nOf({ label: tr.supplements[x.label] }) })))
@@ -200,6 +237,9 @@ export async function seedDatabase(db: Database): Promise<boolean> {
         i18n: modalI18n('Événement exceptionnel'),
       },
     ])
+
+    // Jeu de Noël par défaut (actif automatiquement dans la fenêtre 2 déc. → 20 déc. 2026)
+    await tx.insert(s.contests).values(DEFAULT_NOEL_CONTEST).onConflictDoNothing()
   })
 
   return true

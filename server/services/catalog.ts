@@ -161,12 +161,14 @@ export async function loadPublicSnapshot(db: Database, now = new Date()) {
   const publicDay = <T extends { closesAt: string | null } | null>(day: T): T => (day ? { ...day, closesAt: null } : day)
   const tonightState = tonight(schedule, now)
   const featuredInModal = featured.filter(f => f.showInModal)
+  const typicalSchedule = { ...schedule, exceptions: [] }
 
   return {
     generatedAt: now.toISOString(),
     settings,
     tonight: { ...tonightState, today: publicDay(tonightState.today), next: publicDay(tonightState.next) },
     week: resolveRange(schedule, today, 14).map(publicDay),
+    typicalWeek: resolveRange(typicalSchedule, today, 7).map(publicDay),
     locations: schedule.locations,
     menu,
     featured,

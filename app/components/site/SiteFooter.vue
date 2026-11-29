@@ -2,146 +2,171 @@
 const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
+const brand = useBrand()
 const contact = useContact()
-const year = new Date().getFullYear()
+const { data } = useSite()
+const reopenSignal = useState<number>('welcome-modal-reopen', () => 0)
+const hasAnnouncement = computed(() => Boolean(data.value?.modal || data.value?.featured?.length))
+const currentYear = new Date().getFullYear()
 
 function changeLocale(event: Event) {
-  navigateTo(switchLocalePath((event.target as HTMLSelectElement).value as typeof locale.value))
+  const value = (event.target as HTMLSelectElement).value as typeof locale.value
+  navigateTo(switchLocalePath(value))
 }
 </script>
 
 <template>
-  <footer class="border-t border-nero-line bg-nero pb-[calc(4.25rem+env(safe-area-inset-bottom))] text-[14.5px] leading-relaxed text-fumo-dark md:pb-0">
-    <div class="mx-auto max-w-[1200px] px-5 lg:px-10">
-      <div class="grid gap-9 py-14 md:grid-cols-[1.3fr_1fr_1fr] md:gap-14 md:py-18">
-        <div>
-          <NuxtLink
-            :to="localePath('index')"
-            class="flex items-center gap-2.5 text-crema"
-            aria-label="Sestini Pizza"
-          >
-            <img
-              src="/brand/emblem.svg"
-              alt=""
-              width="44"
-              height="26"
-              class="h-8 w-auto"
-              loading="lazy"
-            >
-            <img
-              src="/brand/wordmark.svg"
-              alt=""
-              width="184"
-              height="27"
-              class="h-[27px] w-auto"
-              loading="lazy"
-            >
-          </NuxtLink>
-          <p class="mt-3 max-w-[30ch]">
-            {{ t('brand.pitch') }}
-          </p>
-          <div class="mt-5 flex gap-2.5">
-            <a
-              :href="contact.facebook"
-              target="_blank"
-              rel="noopener"
-              aria-label="Facebook"
-              class="grid size-10 place-items-center border border-nero-line text-crema transition hover:border-abricot"
-            >
-              <UIcon
-                name="i-simple-icons-facebook"
-                class="size-4"
-              />
-            </a>
-            <a
-              :href="contact.instagram"
-              target="_blank"
-              rel="noopener"
-              aria-label="Instagram"
-              class="grid size-10 place-items-center border border-nero-line text-crema transition hover:border-abricot"
-            >
-              <UIcon
-                name="i-simple-icons-instagram"
-                class="size-4"
-              />
-            </a>
-          </div>
-        </div>
-
-        <div>
-          <h2 class="kicker mb-2.5 text-crema">
-            {{ t('footer.order') }}
-          </h2>
+  <SiteShareButton />
+  <footer class="relative flex flex-col items-center justify-center gap-4 bg-prod-base-100 px-4 py-10 pb-[calc(5rem+env(safe-area-inset-bottom))] font-inter text-prod-primary lg:flex-row lg:items-start lg:gap-12 lg:pb-12">
+    <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/85 transition duration-150 md:text-sm lg:items-end lg:text-right">
+      <li class="flex flex-col items-center justify-center gap-2 md:my-2 lg:items-end">
+        <NuxtLink
+          :to="localePath('index')"
+          :aria-label="brand.name"
+        >
+          <SiteLogoMinify class="w-20 sm:w-24 md:w-36" />
+        </NuxtLink>
+        <div class="flex items-center justify-center gap-2">
           <a
-            :href="contact.phoneHref"
-            class="mb-1 inline-block font-title text-[26px] leading-tight text-crema tabular-nums"
-            data-track="call_clicked"
-            data-track-source="footer"
-          >{{ contact.phone }}</a>
-          <p>{{ t('footer.orderText') }}</p>
-        </div>
-
-        <div>
-          <h2 class="kicker mb-2.5 text-crema">
-            {{ t('footer.findUs') }}
-          </h2>
-          <p>{{ t('brand.area') }}</p>
-          <p class="mt-2">
-            <NuxtLink
-              :to="localePath('nous-trouver')"
-              class="text-crema"
-            >
-              {{ t('footer.planning') }} →
-            </NuxtLink>
-          </p>
-        </div>
-      </div>
-
-      <div class="grid gap-3 border-t border-nero-line pb-7 pt-5 text-[13px] md:grid-cols-[1fr_auto_auto] md:items-center md:gap-8">
-        <div class="flex flex-wrap gap-x-4.5 gap-y-1.5">
-          <span>© {{ year }} Sestini Pizza</span>
-          <span v-if="contact.company">{{ contact.company }}</span>
-          <NuxtLink
-            :to="localePath('mentions-legales')"
-            class="text-crema"
+            :href="contact.facebook"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+            class="inline-flex size-11 items-center justify-center rounded-full text-prod-primary transition duration-150 hover:scale-105 hover:bg-prod-base-200/70"
           >
-            {{ t('footer.legal') }}
-          </NuxtLink>
+            <UIcon
+              name="i-simple-icons-facebook"
+              class="size-6 sm:size-7"
+            />
+          </a>
+          <a
+            :href="contact.instagram"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            class="inline-flex size-11 items-center justify-center rounded-full text-prod-primary transition duration-150 hover:scale-105 hover:bg-prod-base-200/70"
+          >
+            <UIcon
+              name="i-simple-icons-instagram"
+              class="size-6 sm:size-7"
+            />
+          </a>
         </div>
-        <span class="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <span>{{ t('footer.design') }} : <b class="font-semibold text-crema">Maxime Tamburrini</b>, Digital Solution Studio</span>
-          <span class="inline-flex gap-2">
-            <a
-              href="https://github.com/maxiim3"
-              target="_blank"
-              rel="noopener"
-              aria-label="GitHub de Maxime Tamburrini"
-              class="opacity-70 transition hover:text-crema hover:opacity-100"
-            >
-              <UIcon
-                name="i-simple-icons-github"
-                class="size-4"
-              />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/maximetamburrini/"
-              target="_blank"
-              rel="noopener"
-              aria-label="LinkedIn de Maxime Tamburrini"
-              class="opacity-70 transition hover:text-crema hover:opacity-100"
-            >
-              <UIcon
-                name="i-simple-icons-linkedin"
-                class="size-4"
-              />
-            </a>
-          </span>
-        </span>
-        <label class="inline-flex items-center gap-2">
-          {{ t('nav.language') }}
+      </li>
+      <li>{{ brand.name }} &#64; {{ currentYear }}</li>
+      <li>
+        <a
+          :href="contact.phoneHref"
+          :aria-label="`Appeler ${brand.name} au ${contact.phone}`"
+          class="tabular-nums underline-offset-4 hover:underline"
+          data-track="call_clicked"
+          data-track-source="footer"
+        >
+          {{ contact.phone }}
+        </a>
+      </li>
+      <li v-if="contact.company">
+        {{ contact.company }}
+      </li>
+      <li class="py-1">
+        © {{ currentYear }} Tous droits réservés.
+      </li>
+      <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:justify-end">
+        <NuxtLink
+          :to="localePath('mentions-legales')"
+          class="underline-offset-4 hover:underline"
+        >
+          {{ t('footer.legal') }}
+        </NuxtLink>
+        <template v-if="hasAnnouncement">
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            class="underline-offset-4 hover:text-prod-primary hover:underline"
+            @click="reopenSignal++"
+          >
+            Voir l'annonce
+          </button>
+        </template>
+      </li>
+      <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
+        <NuxtLink
+          to="/savoir-faire"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >Notre savoir-faire</NuxtLink>
+        <span aria-hidden="true">·</span>
+        <NuxtLink
+          to="/faq"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >FAQ</NuxtLink>
+        <span aria-hidden="true">·</span>
+        <NuxtLink
+          to="/montpellier-et-alentours"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >Montpellier &amp; alentours</NuxtLink>
+      </li>
+      <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
+        <NuxtLink
+          to="/pignan"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >Pignan</NuxtLink>
+        <span aria-hidden="true">·</span>
+        <NuxtLink
+          to="/vic-la-gardiole"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >Vic-la-Gardiole</NuxtLink>
+        <span aria-hidden="true">·</span>
+        <NuxtLink
+          to="/villeneuve-les-maguelone"
+          class="underline-offset-4 hover:text-prod-primary hover:underline"
+        >Villeneuve-lès-Maguelone</NuxtLink>
+      </li>
+    </ul>
+
+    <div
+      aria-hidden="true"
+      class="h-px w-24 bg-prod-primary/15 lg:h-48 lg:w-px"
+    />
+
+    <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/85 transition duration-150 md:text-sm lg:items-start lg:text-left">
+      <li class="mb-1 text-sm font-light uppercase tracking-wide md:text-base">
+        Design and Development
+      </li>
+      <li>
+        <strong>Maxime Tamburrini</strong> - Digital Solution Studio &#64;{{ currentYear }}
+      </li>
+      <li class="flex items-center gap-1 py-1">
+        <a
+          href="https://github.com/maxiim3"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub de Maxime Tamburrini"
+          class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
+        >
+          <UIcon
+            name="i-simple-icons-github"
+            class="size-5"
+          />
+        </a>
+        <a
+          href="https://www.linkedin.com/in/maximetamburrini/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="LinkedIn de Maxime Tamburrini"
+          class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
+        >
+          <UIcon
+            name="i-simple-icons-linkedin"
+            class="size-5"
+          />
+        </a>
+      </li>
+      <li class="pt-1">
+        <label class="inline-flex items-center gap-2 text-xs">
+          <span>{{ t('nav.language') }}</span>
           <select
             :value="locale"
-            class="border border-nero-line bg-nero-2 px-2 py-1 text-crema"
+            class="rounded border border-prod-primary/25 bg-prod-base-200 px-2 py-1 text-prod-primary"
             @change="changeLocale"
           >
             <option
@@ -151,7 +176,7 @@ function changeLocale(event: Event) {
             >{{ l.name }}</option>
           </select>
         </label>
-      </div>
-    </div>
+      </li>
+    </ul>
   </footer>
 </template>

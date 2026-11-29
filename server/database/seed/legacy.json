@@ -721,7 +721,7 @@
    "extraAllergens": [
     "fruits-a-coque"
    ],
-   "archived": false
+   "archived": true
   },
   {
    "slug": "le-calzone-de-sestini",
@@ -984,7 +984,7 @@
     "filet-d-huile-d-olive-artisanale-a-la-truffe"
    ],
    "extraAllergens": [],
-   "archived": true
+   "archived": false
   }
  ],
  "menus": [
@@ -1067,11 +1067,6 @@
      "pizza": "la-zucca",
      "section": "speciales",
      "position": 1
-    },
-    {
-     "pizza": "la-pesto-d-inverno",
-     "section": "speciales",
-     "position": 2
     }
    ]
   },
@@ -1280,7 +1275,7 @@
    "position": 2
   },
   {
-   "label": "Légumes, Crème de potimarron, Crème de pesto, Amandes effilées",
+   "label": "Légumes, Crème de potimarron, Amandes effilées",
    "priceCents": 200,
    "position": 3
   },

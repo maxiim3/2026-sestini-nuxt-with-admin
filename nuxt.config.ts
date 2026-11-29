@@ -48,12 +48,60 @@ export default defineNuxtConfig({
       projectId: '',
       host: 'https://eu.posthog.com',
     },
+    googlePlaces: {
+      apiKey: '',
+      placeId: '',
+    },
     public: {
       posthog: {
         key: '',
         host: 'https://eu.i.posthog.com',
       },
     },
+  },
+  ignore: ['public/_maquette/**'],
+
+  routeRules: {
+    '/home': { redirect: { to: '/', statusCode: 301 } },
+    '/accueil': { redirect: { to: '/', statusCode: 301 } },
+    '/atelier/**': { ssr: false, headers: { 'Cache-Control': 'no-store' } },
+    '/print/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/api/admin/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/mcp': { headers: { 'Cache-Control': 'no-store' } },
+    '/jeu/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/confirmer/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/gain/**': { headers: { 'Cache-Control': 'no-store' } },
+    '/images/**': { headers: { 'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400' } },
+    '/icons/**': { headers: { 'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400' } },
+    '/brand/**': { headers: { 'Cache-Control': 'public, max-age=2592000, stale-while-revalidate=86400' } },
+    '/**': {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      },
+    },
+    ...(process.env.VERCEL
+      ? {
+          '/': { isr: 60 },
+          '/la-carte': { isr: 60 },
+          '/nous-trouver': { isr: 60 },
+          '/pignan': { isr: 60 },
+          '/vic-la-gardiole': { isr: 60 },
+          '/villeneuve-les-maguelone': { isr: 60 },
+          '/faq': { isr: 60 },
+          '/savoir-faire': { isr: 60 },
+          '/montpellier-et-alentours': { isr: 60 },
+          '/mentions-legales': { isr: 60 },
+          '/en': { isr: 60 },
+          '/en/**': { isr: 60 },
+          '/es': { isr: 60 },
+          '/es/**': { isr: 60 },
+          '/it': { isr: 60 },
+          '/it/**': { isr: 60 },
+        }
+      : {}),
   },
   compatibilityDate: '2026-10-01',
 
@@ -151,9 +199,9 @@ export default defineNuxtConfig({
     } as Record<string, unknown>,
     workbox: {
       navigateFallback: null,
-      // Précache léger : styles, polices, icônes. Le JS (dont la 3D) est mis en cache à l'usage.
-      globPatterns: ['**/*.{css,woff2,svg}', 'icons/*.png'],
-      globIgnores: ['**/og/**', '**/screenshots/**'],
+      // Précache léger : styles, polices latines publiques, favicon et icône principale.
+      globPatterns: ['**/*.css', '**/*-latin-*.woff2', 'favicon.svg', 'brand/*.svg', 'icons/icon-192.png', 'icons/favicon-48.png'],
+      globIgnores: ['**/og/**', '**/screenshots/**', '**/_maquette/**', '**/fraunces-*.woff2', '**/_modele_*.css', '**/error-*.css'],
       runtimeCaching: [
         {
           urlPattern: ({ url }: { url: URL }) => url.pathname.startsWith('/_nuxt/'),
@@ -166,7 +214,7 @@ export default defineNuxtConfig({
           options: { cacheName: 'site-data', networkTimeoutSeconds: 4, expiration: { maxEntries: 4, maxAgeSeconds: 7 * 86400 } },
         },
         {
-          urlPattern: ({ request, url }: { request: Request, url: URL }) => request.mode === 'navigate' && !/^\/(atelier|api|mcp|print)/.test(url.pathname),
+          urlPattern: ({ request, url }: { request: Request, url: URL }) => request.mode === 'navigate' && !/^\/(atelier|api|mcp|print|jeu|confirmer|gain|reglement-jeu)/.test(url.pathname),
           handler: 'NetworkFirst',
           options: { cacheName: 'pages', networkTimeoutSeconds: 4, expiration: { maxEntries: 30, maxAgeSeconds: 7 * 86400 } },
         },
@@ -177,10 +225,43 @@ export default defineNuxtConfig({
   },
 
   robots: {
-    disallow: ['/atelier', '/api', '/mcp', '/print'],
+    groups: [
+      {
+        userAgent: '*',
+        allow: ['/'],
+        disallow: ['/atelier', '/api', '/mcp', '/print', '/confirmer', '/gain'],
+      },
+      {
+        userAgent: [
+          'OAI-SearchBot',
+          'ChatGPT-User',
+          'GPTBot',
+          'ClaudeBot',
+          'Claude-SearchBot',
+          'PerplexityBot',
+          'Google-Extended',
+          'Applebot-Extended',
+        ],
+        allow: ['/'],
+        disallow: ['/atelier', '/api', '/mcp', '/print', '/confirmer', '/gain'],
+      },
+    ],
   },
 
   sitemap: {
-    exclude: ['/atelier/**', '/print/**', '/mcp/**'],
+    sources: ['/api/__sitemap__/urls'],
+    exclude: [
+      '/atelier/**',
+      '/print/**',
+      '/mcp/**',
+      '/mentions-legales',
+      '/en/legal-notice',
+      '/es/aviso-legal',
+      '/it/note-legali',
+      '/jeu/**',
+      '/confirmer/**',
+      '/gain/**',
+      '/reglement-jeu/**',
+    ],
   },
 })

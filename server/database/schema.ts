@@ -10,6 +10,7 @@ import type {
   ModalKind,
   Weekday,
 } from '../../shared/domain/constants'
+import type { ContestStatus, ContestVillage, PrizeKind, PrizePlan } from '../../shared/domain/contest'
 import type { Translations } from '../../shared/domain/i18n'
 
 const id = () => text('id').primaryKey().$defaultFn(() => crypto.randomUUID())
@@ -314,3 +315,58 @@ export const auditLog = sqliteTable('audit_log', {
   error: text('error'),
   createdAt: createdAt(),
 })
+
+// ─── Collecte d'emails (passation & rétention) ────────────────────────────
+
+export const newsletterSubscribers = sqliteTable('newsletter_subscribers', {
+  id: id(),
+  email: text('email').notNull().unique(),
+  preferredCity: text('preferred_city'),
+  source: text('source').notNull().default('home'),
+  status: text('status', { enum: ['active', 'unsubscribed'] }).notNull().default('active'),
+  unsubscribeToken: text('unsubscribe_token').notNull().unique(),
+  consentAt: text('consent_at').notNull(),
+  createdAt: createdAt(),
+})
+
+// ─── Jeux concours (100 % gagnant, RGPD strict) ───────────────────────────
+
+export const contests = sqliteTable('contests', {
+  id: id(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  tagline: text('tagline').notNull(),
+  startsAt: text('starts_at').notNull(),
+  endsAt: text('ends_at').notNull(),
+  prizeValidUntil: text('prize_valid_until').notNull(),
+  status: text('status', { enum: ['draft', 'active', 'drawn', 'closed'] }).$type<ContestStatus>().notNull().default('draft'),
+  allWin: integer('all_win', { mode: 'boolean' }).notNull().default(true),
+  prizePlan: text('prize_plan', { mode: 'json' }).$type<PrizePlan>().notNull(),
+  drawnAt: text('drawn_at'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
+export const contestEntries = sqliteTable('contest_entries', {
+  id: id(),
+  contestId: text('contest_id').notNull().references(() => contests.id, { onDelete: 'cascade' }),
+  email: text('email').notNull(),
+  normalizedEmail: text('normalized_email').notNull(),
+  firstName: text('first_name'),
+  village: text('village').$type<ContestVillage>().notNull(),
+  source: text('source').notNull().default('site'),
+  newsletterOptIn: integer('newsletter_opt_in', { mode: 'boolean' }).notNull().default(false),
+  consentVersion: text('consent_version').notNull().default('2026-11-v1'),
+  consentAt: text('consent_at').notNull(),
+  confirmTokenHash: text('confirm_token_hash').notNull().unique(),
+  confirmedAt: text('confirmed_at'),
+  prizeKind: text('prize_kind').$type<PrizeKind>(),
+  prizeLabel: text('prize_label'),
+  prizeCode: text('prize_code').unique(),
+  redeemedAt: text('redeemed_at'),
+  redeemedBy: text('redeemed_by'),
+  createdAt: createdAt(),
+}, t => [
+  uniqueIndex('contest_entries_contest_email_uidx').on(t.contestId, t.normalizedEmail),
+  index('contest_entries_contest_village_idx').on(t.contestId, t.village),
+])

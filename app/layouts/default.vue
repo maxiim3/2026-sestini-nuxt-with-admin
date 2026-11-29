@@ -9,13 +9,14 @@ useHead(() => ({
 </script>
 
 <template>
-  <div class="min-h-dvh bg-crema font-body text-nero antialiased">
+  <div class="min-h-dvh bg-prod-base-100 font-inter text-prod-primary antialiased">
     <SiteHeader />
-    <SiteNotice />
+    <SiteWelcomeModal />
     <main id="contenu">
       <slot />
     </main>
     <SiteFooter />
     <SiteCallBar />
+    <SiteContestBanner />
   </div>
 </template>

@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "site",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev"],
+      "port": 3000
+    },
+    {
+      "name": "site-demo",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "rm -rf .data/demo && mkdir -p .data/demo && NUXT_IGNORE_LOCK=1 NUXT_DB_URL=file:.data/demo/sestini.db pnpm exec nuxt dev --port 3001"],
+      "port": 3001
+    }
+  ]
+}

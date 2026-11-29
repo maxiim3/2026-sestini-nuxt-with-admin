@@ -497,17 +497,17 @@ async function endNow(f: Featured) {
             </UFormField>
             <UFormField
               label="Avant cuisson"
-              help="Entrée pour ajouter. Un ingrédient inconnu est créé automatiquement."
+              help="Sélectionnez un ingrédient existant ou tapez un nouveau nom pour le créer automatiquement."
             >
-              <UInputTags
+              <AdminIngredientCombobox
                 v-model="form.fresh.avant"
-                class="w-full"
+                placeholder="Rechercher ou ajouter un ingrédient…"
               />
             </UFormField>
             <UFormField label="Après cuisson">
-              <UInputTags
+              <AdminIngredientCombobox
                 v-model="form.fresh.apres"
-                class="w-full"
+                placeholder="Rechercher ou ajouter un ingrédient…"
               />
             </UFormField>
           </template>

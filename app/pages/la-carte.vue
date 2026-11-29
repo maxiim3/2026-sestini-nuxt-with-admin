@@ -1,297 +1,350 @@
 <script setup lang="ts">
-import { BASE_KINDS, type BaseKind } from '~~/shared/domain/constants'
+import { formatPrice } from '~~/shared/domain/money'
 
 definePageMeta({
   i18n: { paths: { fr: '/la-carte', en: '/menu', es: '/carta', it: '/menu' } },
 })
 
-const { t } = useI18n()
-const { tr, price } = useLocalized()
+const { t, locale } = useI18n()
+const { tr } = useLocalized()
 const { data } = await useSite()
-
-usePageSeo({
-  title: () => `${t('menu.title')} · Sestini Pizza`,
-  description: () => `${t('menu.subtitle')}. ${t('brand.pitch')}`,
-  og: 'carte',
-})
 await useJsonLd('menu')
 
-type Category = 'pizzas' | 'drinks' | 'supplements' | 'desserts'
-const category = ref<Category>('pizzas')
-const categories = computed(() => [
-  { id: 'pizzas' as const, icon: 'i-lucide-pizza' },
-  { id: 'drinks' as const, icon: 'i-lucide-wine' },
-  { id: 'supplements' as const, icon: 'i-lucide-plus' },
-  ...(data.value?.desserts.length ? [{ id: 'desserts' as const, icon: 'i-lucide-cake-slice' }] : []),
-])
+usePageSeo({
+  title: () => t('menu.seoTitle'),
+  description: () => t('menu.seoDescription'),
+  og: 'carte',
+})
 
-const bases = ref<BaseKind[]>([])
-type Diet = 'vegetarian' | 'meat' | 'fish'
-const diet = ref<Diet | null>(null)
+type Category = 'pizzas' | 'boissons'
+const selectedCategory = ref<Category>('pizzas')
+const showPizzaDuMoment = ref(true)
+const showPizzasRouges = ref(true)
+const showPizzasBlanches = ref(true)
+const showSpecialPizzas = ref(true)
+const showSupplements = ref(true)
 
-function toggleBase(b: BaseKind) {
-  bases.value = bases.value.includes(b) ? bases.value.filter(x => x !== b) : [...bases.value, b]
+const featuredPizzas = computed(() => data.value?.featured.map(f => f.pizza) ?? [])
+const rougePizzas = computed(() => data.value?.menu?.sections.find(s => s.section === 'rouges')?.pizzas ?? [])
+const blanchePizzas = computed(() => data.value?.menu?.sections.find(s => s.section === 'blanches')?.pizzas ?? [])
+const specialePizzas = computed(() => data.value?.menu?.sections.find(s => s.section === 'speciales')?.pizzas ?? [])
+const drinks = computed(() => data.value?.drinks ?? [])
+const supplements = computed(() => data.value?.supplements ?? [])
+
+function scrollToSection(sectionId: string) {
+  nextTick(() => {
+    const target = document.getElementById(sectionId)
+    if (!target) return
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  })
 }
-
-const availableBases = computed(() => {
-  const all = data.value?.menu?.sections.flatMap(s => s.pizzas.map(p => p.baseKind)) ?? []
-  return BASE_KINDS.filter(b => all.includes(b))
-})
-
-const sections = computed(() => (data.value?.menu?.sections ?? [])
-  .map(section => ({
-    ...section,
-    pizzas: section.pizzas.filter(p =>
-      (!bases.value.length || bases.value.includes(p.baseKind))
-      && (!diet.value || p.tags[diet.value])),
-  }))
-  .filter(s => s.pizzas.length))
-
-const availableDiets = computed(() => {
-  const all = data.value?.menu?.sections.flatMap(s => s.pizzas) ?? []
-  return (['vegetarian', 'meat', 'fish'] as const).filter(d => all.some(p => p.tags[d]))
-})
-
-const featured = computed(() => data.value?.featured.filter(f => f.showOnMenu) ?? [])
-const drinkGroups = computed(() => {
-  const groups = new Map<string, NonNullable<typeof data.value>['drinks']>()
-  for (const d of data.value?.drinks ?? []) groups.set(d.category, [...(groups.get(d.category) ?? []), d])
-  return [...groups.entries()]
-})
-
-const { hash } = useRoute()
-/** Arrivée depuis une tuile de l'accueil (#slug) : on amène la pizza à l'écran et on la met en évidence */
-onMounted(() => {
-  if (!hash) return
-  const el = document.getElementById(decodeURIComponent(hash.slice(1)))
-  if (!el) return
-  el.scrollIntoView({ block: 'start' })
-  el.classList.add('bg-lino')
-  setTimeout(() => el.classList.remove('bg-lino'), 2500)
-})
 </script>
 
 <template>
-  <div class="overflow-x-clip">
-    <section class="mx-auto grid max-w-[1200px] gap-2.5 px-5 pb-7 pt-9 md:grid-cols-[1fr_auto] md:items-end md:pb-10 md:pt-16 lg:px-10">
-      <div>
-        <p
-          v-if="data?.menu"
-          class="kicker text-rosso"
-        >
-          {{ tr(data.menu, 'name') }}
-        </p>
-        <h1 class="title-display mt-2.5 font-title text-[clamp(56px,14vw,104px)] leading-[0.92] tracking-[-0.02em]">
-          <SiteDecoText :text="t('menu.title')" />
-        </h1>
-      </div>
-      <p
-        v-if="data?.menu?.tagline"
-        class="max-w-[34ch] font-title text-xl italic text-fumo md:text-right md:text-[22px]"
-      >
-        {{ tr(data.menu, 'tagline') }}
-      </p>
-    </section>
+  <div class="flex min-h-screen flex-col items-center gap-5 bg-prod-base-100 pb-0 pt-24 font-inter text-coconut-100 md:pt-32">
+    <SiteProdSectionTitle as="h1">
+      {{ locale === 'fr' ? `La Carte ${data?.menu?.name || 'Automne - Hiver'}` : t('menu.title') }}
+    </SiteProdSectionTitle>
 
-    <div class="border-y border-b-pietra border-t-nero bg-crema md:sticky md:top-19 md:z-30">
-      <div class="mx-auto max-w-[1200px] px-5 lg:px-10">
-        <div
-          class="flex gap-7"
-          role="tablist"
-          :aria-label="t('menu.title')"
-        >
-          <button
-            v-for="c in categories"
-            :key="c.id"
-            role="tab"
-            :aria-selected="category === c.id"
-            class="-mb-px border-b-2 pb-3.5 pt-4 text-[15px] font-semibold transition-colors"
-            :class="category === c.id ? 'border-nero text-nero' : 'border-transparent text-fumo hover:text-nero'"
-            @click="category = c.id"
-          >
-            {{ t(`menu.categories.${c.id}`) }}
-          </button>
-        </div>
-        <div
-          v-show="category === 'pizzas'"
-          class="-mx-5 flex gap-2 overflow-x-auto px-5 pb-3.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 md:pb-4"
-          role="group"
-          :aria-label="t('menu.filters.title')"
-        >
-          <button
-            v-for="b in availableBases"
-            :key="b"
-            class="shrink-0 border px-3.5 py-1.5 text-[13px] font-medium transition-colors"
-            :class="bases.includes(b) ? 'border-nero bg-nero text-crema' : 'border-pietra hover:border-fumo'"
-            :aria-pressed="bases.includes(b)"
-            data-track="menu_filter_toggled"
-            :data-track-filter="b"
-            @click="toggleBase(b)"
-          >
-            {{ t(`menu.filters.${b}`) }}
-          </button>
-          <span
-            class="mx-1 my-1 w-px shrink-0 bg-pietra"
-            aria-hidden="true"
-          />
-          <button
-            v-for="d in availableDiets"
-            :key="d"
-            class="inline-flex shrink-0 items-center gap-1.5 border px-3.5 py-1.5 text-[13px] font-medium transition-colors"
-            :class="diet === d ? 'border-nero bg-nero text-crema' : 'border-pietra hover:border-fumo'"
-            :aria-pressed="diet === d"
-            data-track="menu_filter_toggled"
-            :data-track-filter="d"
-            @click="diet = diet === d ? null : d"
-          >
-            <UIcon
-              v-if="d === 'vegetarian'"
-              name="i-lucide-leaf"
-              class="size-3.5"
-            />
-            {{ t(`menu.filters.${d}`) }}
-          </button>
-          <!-- Toujours présent, pour que les filtres ne bougent pas quand il apparaît -->
-          <button
-            class="shrink-0 px-2 text-[13px] text-rosso underline underline-offset-3"
-            :class="{ invisible: !bases.length && !diet }"
-            :tabindex="bases.length || diet ? 0 : -1"
-            @click="bases = []; diet = null"
-          >
-            {{ t('menu.filters.reset') }}
-          </button>
-        </div>
-      </div>
+    <div class="w-full max-w-2xl px-4">
+      <SiteTonightBanner placement="la-carte" />
     </div>
 
-    <div class="mx-auto max-w-[1200px] px-5 pb-18 lg:px-10">
-      <!-- Pizzas -->
-      <div v-show="category === 'pizzas'">
-        <p class="max-w-[70ch] pt-4 text-sm text-fumo">
-          {{ t('menu.allergensNote') }}
-        </p>
+    <div class="flex flex-col items-center justify-center">
+      <p class="text-center text-2xs sm:text-xs">
+        {{ t('menu.selectCategory') }}
+      </p>
 
-        <template v-if="!bases.length && !diet">
-          <section
-            v-for="f in featured"
-            :key="f.id"
-            class="mt-7 grid gap-5 bg-lino p-4.5 md:mt-10 md:gap-9 md:p-5.5"
-            :class="f.pizza.imageUrl ? 'md:grid-cols-[300px_1fr] md:items-center' : ''"
-            :aria-label="tr(f, 'title')"
+      <section
+        :aria-label="t('menu.categoriesAria')"
+        class="mx-2 mb-10 mt-4 flex flex-wrap items-center justify-center gap-2 xs:gap-4"
+      >
+        <button
+          type="button"
+          class="group flex size-20 flex-col items-center justify-center gap-2 rounded-lg border border-prod-primary p-2 text-xs font-semibold uppercase transition-colors xs:h-24 xs:w-32 xs:text-base"
+          :class="selectedCategory === 'pizzas' ? 'bg-prod-primary text-prod-primary-content' : 'bg-transparent text-prod-primary hover:bg-prod-base-200'"
+          :aria-pressed="selectedCategory === 'pizzas'"
+          data-track="menu_category_selected"
+          data-track-category="pizzas"
+          @click="selectedCategory = 'pizzas'"
+        >
+          <UIcon
+            name="i-lucide-pizza"
+            class="size-6 transition-transform duration-200 group-hover:scale-110"
+          />
+          <span>{{ t('menu.categories.pizzas') }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="group flex size-20 flex-col items-center justify-center gap-2 rounded-lg border border-prod-primary p-2 text-xs font-semibold uppercase transition-colors xs:h-24 xs:w-32 xs:text-base"
+          :class="selectedCategory === 'boissons' ? 'bg-prod-primary text-prod-primary-content' : 'bg-transparent text-prod-primary hover:bg-prod-base-200'"
+          :aria-pressed="selectedCategory === 'boissons'"
+          data-track="menu_category_selected"
+          data-track-category="boissons"
+          @click="selectedCategory = 'boissons'"
+        >
+          <UIcon
+            name="i-lucide-cup-soda"
+            class="size-6 transition-transform duration-200 group-hover:scale-110"
+          />
+          <span>{{ t('menu.categories.drinks') }}</span>
+        </button>
+      </section>
+
+      <p class="mb-6 text-center text-base uppercase md:text-lg">
+        {{ selectedCategory === 'pizzas' ? t('menu.discoverPizzas') : t('menu.discoverDrinks') }}
+      </p>
+
+      <nav
+        v-if="selectedCategory === 'pizzas'"
+        :aria-label="t('menu.filtersAria')"
+        class="mx-auto mb-8 w-full max-w-4xl space-y-2 px-4"
+      >
+        <h2 class="text-center font-cinzel text-base font-semibold uppercase italic text-coconut-200">
+          {{ t('menu.filtersHeading') }}
+        </h2>
+        <div class="flex flex-col flex-wrap justify-center gap-2 sm:flex-row">
+          <button
+            v-if="featuredPizzas.length"
+            type="button"
+            :aria-pressed="showPizzaDuMoment"
+            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
+            :class="showPizzaDuMoment ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+            data-track="menu_filter_toggled"
+            data-track-filter="pizza-du-moment"
+            @click="showPizzaDuMoment = !showPizzaDuMoment; if (showPizzaDuMoment) scrollToSection('section-pizza-du-moment')"
           >
-            <img
-              v-if="f.pizza.imageUrl"
-              :src="f.pizza.imageUrl"
-              :alt="f.pizza.imageAlt ?? tr(f.pizza, 'name')"
-              class="aspect-[16/10] w-full rounded-[10px] object-cover md:aspect-square"
-              loading="lazy"
-            >
-            <div>
-              <p class="kicker text-rosso">
-                {{ tr(f, 'title') }}
-              </p>
-              <MenuPizza :pizza="f.pizza" />
-            </div>
-          </section>
+            <UIcon
+              :name="showPizzaDuMoment ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+              class="size-5 shrink-0"
+            />
+            <span>{{ t('menu.filterButtons.featured') }}</span>
+          </button>
+
+          <button
+            type="button"
+            :aria-pressed="showPizzasRouges"
+            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
+            :class="showPizzasRouges ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+            data-track="menu_filter_toggled"
+            data-track-filter="base-tomate"
+            @click="showPizzasRouges = !showPizzasRouges; if (showPizzasRouges) scrollToSection('section-base-tomate')"
+          >
+            <UIcon
+              :name="showPizzasRouges ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+              class="size-5 shrink-0"
+            />
+            <span>{{ t('menu.filterButtons.rouges') }}</span>
+          </button>
+
+          <button
+            type="button"
+            :aria-pressed="showPizzasBlanches"
+            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
+            :class="showPizzasBlanches ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+            data-track="menu_filter_toggled"
+            data-track-filter="creme-fraiche"
+            @click="showPizzasBlanches = !showPizzasBlanches; if (showPizzasBlanches) scrollToSection('section-creme-fraiche')"
+          >
+            <UIcon
+              :name="showPizzasBlanches ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+              class="size-5 shrink-0"
+            />
+            <span>{{ t('menu.filterButtons.blanches') }}</span>
+          </button>
+
+          <button
+            type="button"
+            :aria-pressed="showSpecialPizzas"
+            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
+            :class="showSpecialPizzas ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+            data-track="menu_filter_toggled"
+            data-track-filter="speciales"
+            @click="showSpecialPizzas = !showSpecialPizzas; if (showSpecialPizzas) scrollToSection('section-speciales')"
+          >
+            <UIcon
+              :name="showSpecialPizzas ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+              class="size-5 shrink-0"
+            />
+            <span>{{ t('menu.filterButtons.speciales') }}</span>
+          </button>
+
+          <button
+            type="button"
+            :aria-pressed="showSupplements"
+            class="inline-flex min-h-[44px] w-full touch-manipulation select-none items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold transition duration-150 sm:w-auto"
+            :class="showSupplements ? 'border-coconut-300 bg-coconut-200 text-prod-base-100 shadow-sm hover:bg-coconut-300' : 'border-prod-primary/35 bg-prod-base-200 text-prod-primary/75 line-through opacity-80 hover:text-prod-primary'"
+            data-track="menu_filter_toggled"
+            data-track-filter="supplements"
+            @click="showSupplements = !showSupplements; if (showSupplements) scrollToSection('section-supplements')"
+          >
+            <UIcon
+              :name="showSupplements ? 'i-lucide-eye' : 'i-lucide-eye-off'"
+              class="size-5 shrink-0"
+            />
+            <span>{{ t('menu.filterButtons.supplements') }}</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <div class="w-full flex-1 bg-prod-primary px-4 py-10 text-prod-base-100 md:px-8 md:py-12">
+      <ul
+        v-if="selectedCategory === 'pizzas'"
+        class="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8"
+      >
+        <template v-if="showPizzaDuMoment && featuredPizzas.length">
+          <li>
+            <MenuBaseTitle
+              id="section-pizza-du-moment"
+              :title="featuredPizzas.length > 1 ? t('menu.featuredSection.plural') : t('menu.featuredSection.single')"
+              icon="i-lucide-star"
+            />
+          </li>
+          <li
+            v-for="pdm in featuredPizzas"
+            :key="`pdm-${pdm.id}`"
+            class="w-full"
+          >
+            <MenuPizza :pizza="pdm" />
+          </li>
         </template>
 
-        <section
-          v-for="section in sections"
-          :key="section.section"
-        >
-          <!-- Le nombre de pizzas suit la dernière ligne du titre quand celui-ci passe à la ligne -->
-          <header class="flex items-baseline-last gap-x-4 border-b border-nero pb-3.5 pt-11 md:pt-18">
-            <h2 class="min-w-0 font-title text-[clamp(38px,8vw,56px)] leading-none">
-              {{ t(`menu.sections.${section.section}`) }}
-            </h2>
-            <span class="ml-auto shrink-0 text-[13px] text-fumo">{{ t('menu.count', { n: section.pizzas.length }, section.pizzas.length) }}</span>
-          </header>
-          <div class="grid md:grid-cols-2 md:gap-x-18">
-            <MenuPizza
-              v-for="pizza in section.pizzas"
-              :key="pizza.id"
-              :pizza="pizza"
+        <li class="flex flex-col items-center justify-center gap-0.5 text-center">
+          <p class="flex items-center justify-center gap-1 font-semibold opacity-75">
+            <UIcon
+              name="i-lucide-info"
+              class="size-4"
             />
-          </div>
-        </section>
+            {{ t('menu.allergens') }}
+          </p>
+          <p class="text-sm opacity-80">
+            {{ t('menu.allergensBase') }}
+          </p>
+          <p class="text-sm opacity-80">
+            {{ t('menu.allergensMoreInfo') }}
+          </p>
+        </li>
 
-        <p
-          v-if="!sections.length"
-          class="py-12 font-title text-[26px] text-fumo"
-        >
-          {{ t('menu.filters.empty') }}
-        </p>
+        <template v-if="showPizzasRouges && rougePizzas.length">
+          <li>
+            <MenuBaseTitle
+              id="section-base-tomate"
+              :title="t('menu.sections.rouges')"
+              icon="i-lucide-flame"
+            />
+          </li>
+          <li
+            v-for="pizza in rougePizzas"
+            :key="pizza.id"
+            class="w-full"
+          >
+            <MenuPizza :pizza="pizza" />
+          </li>
+        </template>
 
-        <p class="pt-9 text-[13px] text-fumo">
-          {{ t('menu.pricesNote') }}
-        </p>
-      </div>
+        <template v-if="showPizzasBlanches && blanchePizzas.length">
+          <li>
+            <MenuBaseTitle
+              id="section-creme-fraiche"
+              :title="t('menu.sections.blanches')"
+              icon="i-lucide-milk"
+            />
+          </li>
+          <li
+            v-for="pizza in blanchePizzas"
+            :key="pizza.id"
+            class="w-full"
+          >
+            <MenuPizza :pizza="pizza" />
+          </li>
+        </template>
 
-      <!-- Boissons -->
-      <div v-show="category === 'drinks'">
-        <section
-          v-for="[cat, items] in drinkGroups"
-          :key="cat"
-        >
-          <h2 class="border-b border-nero pb-3.5 pt-11 font-title text-[clamp(34px,6vw,48px)] leading-none">
-            {{ t(`drinks.${cat}`) }}
-          </h2>
-          <ul>
-            <li
-              v-for="d in items"
-              :key="d.id"
-              class="flex items-baseline gap-2.5 border-b border-pietra py-4"
+        <template v-if="showSpecialPizzas && specialePizzas.length">
+          <li>
+            <MenuBaseTitle
+              id="section-speciales"
+              :title="t('menu.sections.speciales')"
+              icon="i-lucide-sparkles"
+            />
+          </li>
+          <li
+            v-for="pizza in specialePizzas"
+            :key="pizza.id"
+            class="w-full"
+          >
+            <MenuPizza :pizza="pizza" />
+          </li>
+        </template>
+
+        <template v-if="showSupplements && supplements.length">
+          <li>
+            <MenuBaseTitle
+              id="section-supplements"
+              :title="t('menu.supplementsTitle')"
+              icon="i-lucide-plus-circle"
+            />
+          </li>
+          <li class="w-full space-y-2">
+            <header
+              v-for="supp in supplements"
+              :key="supp.id"
+              class="my-2 flex flex-col items-center justify-between gap-1 md:flex-row"
             >
-              <span class="title-item font-title text-2xl">{{ tr(d, 'name') }}</span>
-              <span class="text-[13px] text-fumo">{{ d.volume }}</span>
+              <h3 class="max-w-[70vw] text-center font-sans text-sm font-normal md:text-left md:text-base">
+                {{ tr(supp, 'label') }}
+              </h3>
               <span
-                class="leader"
                 aria-hidden="true"
+                class="invisible mx-2 flex-grow border border-dashed border-prod-base-100/60 md:visible"
               />
-              <span class="whitespace-nowrap font-semibold tabular-nums">{{ price(d.priceCents) }}</span>
-            </li>
-          </ul>
-        </section>
-      </div>
+              <span class="whitespace-nowrap font-sans font-semibold tabular-nums">
+                {{ formatPrice(supp.priceCents) }}
+              </span>
+            </header>
+          </li>
+        </template>
+      </ul>
 
-      <!-- Suppléments -->
-      <div v-show="category === 'supplements'">
-        <p class="pt-6 text-fumo">
-          {{ t('menu.supplementsNote') }}
+      <!-- Boissons toujours présentes dans le DOM SSR (`v-show`) pour l'indexation SEO/GEO -->
+      <section
+        v-show="selectedCategory === 'boissons'"
+        aria-labelledby="section-boissons"
+        class="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8"
+      >
+        <MenuBaseTitle
+          id="section-boissons"
+          :title="t('menu.drinksTitle')"
+          icon="i-lucide-cup-soda"
+        />
+
+        <ul class="flex w-full flex-col items-center justify-center gap-6">
+          <li
+            v-for="drink in drinks"
+            :key="drink.id"
+            class="w-full py-1"
+          >
+            <header class="flex items-center justify-between gap-2">
+              <h3 class="max-w-[70vw] font-cinzel text-sm font-bold uppercase xs:text-base md:text-lg lg:text-xl">
+                {{ tr(drink, 'name') }}{{ drink.volume ? ` (${drink.volume})` : '' }}
+              </h3>
+              <span
+                aria-hidden="true"
+                class="mx-2 flex-grow border border-dashed border-prod-base-100/60"
+              />
+              <span class="whitespace-nowrap font-inter font-semibold tabular-nums">
+                {{ formatPrice(drink.priceCents) }}
+              </span>
+            </header>
+          </li>
+        </ul>
+
+        <p class="mt-2 max-w-2xl rounded-lg border border-prod-base-100/20 bg-prod-base-100/5 px-4 py-3 text-center text-xs leading-relaxed text-prod-primary-content/85 sm:text-sm">
+          {{ t('menu.alcoholNotice') }}
         </p>
-        <ul class="mt-4 border-t border-nero">
-          <li
-            v-for="s in data?.supplements"
-            :key="s.id"
-            class="flex items-baseline gap-2.5 border-b border-pietra py-4"
-          >
-            <span class="max-w-[52ch] text-[15px]">{{ tr(s, 'label') }}</span>
-            <span
-              class="leader"
-              aria-hidden="true"
-            />
-            <span class="whitespace-nowrap font-semibold tabular-nums">+{{ price(s.priceCents) }}</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Desserts -->
-      <div v-show="category === 'desserts'">
-        <ul class="mt-6 border-t border-nero">
-          <li
-            v-for="d in data?.desserts"
-            :key="d.id"
-            class="flex items-baseline gap-2.5 border-b border-pietra py-4"
-          >
-            <span class="title-item font-title text-2xl">{{ tr(d, 'name') }}</span>
-            <span
-              class="leader"
-              aria-hidden="true"
-            />
-            <span class="whitespace-nowrap font-semibold tabular-nums">{{ price(d.priceCents) }}</span>
-          </li>
-        </ul>
-      </div>
+      </section>
     </div>
   </div>
 </template>
