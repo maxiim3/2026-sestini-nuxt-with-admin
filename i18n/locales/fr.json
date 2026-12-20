@@ -160,5 +160,16 @@
   },
   "notice": {
     "close": "Fermer le message"
+  },
+  "intro": {
+    "eyebrow": "NOUVEAU NOM · MÊME FEU DE BOIS",
+    "title": "Sestini Pizza devient Mich Pizza",
+    "block1": "Retrouvez vos pizzas préférées habituelles, à vos emplacements habituels.",
+    "block2": "Seul changement à Villeneuve-lès-Maguelone : désormais le mardi et le samedi (fermé le dimanche et le lundi).",
+    "block3": "Réouverture début janvier — on a hâte de vous retrouver !",
+    "cta": "Découvrir Mich Pizza",
+    "skip": "Passer l'animation",
+    "close": "Fermer l'annonce",
+    "srSummary": "Nouveau nom, même feu de bois. Sestini Pizza devient Mich Pizza. Retrouvez vos pizzas préférées habituelles, à vos emplacements habituels. Seul changement à Villeneuve-lès-Maguelone : désormais le mardi et le samedi (fermé le dimanche et le lundi). Réouverture début janvier — on a hâte de vous retrouver !"
   }
 }

@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  // La modale de bienvenue est testée à part : on la considère déjà fermée dans les autres tests
+  // L'animation d'intro et la modale de bienvenue sont testées à part : on les considère déjà vues
   await page.addInitScript(() => {
     const getItem = Storage.prototype.getItem
     Storage.prototype.getItem = function (key: string) {
+      if (key === 'mich:intro-rebrand:v1') return JSON.stringify({ views: 99 })
       return key.startsWith('sestini:notice:') ? '1' : getItem.call(this, key)
     }
   })
@@ -22,6 +23,9 @@ test('accueil', async ({ page }) => {
 
 test('modale de bienvenue', async ({ browser }, testInfo) => {
   const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
+  await page.addInitScript(() => {
+    localStorage.setItem('mich:intro-rebrand:v1', JSON.stringify({ views: 99 }))
+  })
   await page.goto('/', { waitUntil: 'networkidle' })
   const dialog = page.getByRole('dialog')
   const banner = page.getByRole('region', { name: 'Annonce en cours' })

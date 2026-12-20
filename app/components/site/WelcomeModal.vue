@@ -3,6 +3,7 @@ import { formatPrice } from '~~/shared/domain/money'
 
 const { data } = useSite()
 const { tr } = useLocalized()
+const { introPlayedThisVisit, hasPlayedIntroThisVisit } = useIntroGate()
 const localePath = useLocalePath()
 const route = useRoute()
 
@@ -112,7 +113,17 @@ watch(reopenSignal, () => {
   openModal()
 })
 
+watch(introPlayedThisVisit, (played) => {
+  if (played) {
+    bannerVisible.value = false
+  }
+})
+
 function syncBannerVisibility() {
+  if (hasPlayedIntroThisVisit()) {
+    bannerVisible.value = false
+    return
+  }
   if (!shouldShowBanner.value || !storageKey.value) {
     bannerVisible.value = false
     return

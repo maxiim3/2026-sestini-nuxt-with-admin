@@ -160,5 +160,16 @@
   },
   "notice": {
     "close": "Close the message"
+  },
+  "intro": {
+    "eyebrow": "NEW NAME · SAME WOOD FIRE",
+    "title": "Sestini Pizza becomes Mich Pizza",
+    "block1": "Find your usual favourite pizzas at your usual locations.",
+    "block2": "Only change in Villeneuve-lès-Maguelone: now on Tuesdays and Saturdays (closed Sundays and Mondays).",
+    "block3": "Reopening early January — we can't wait to see you again!",
+    "cta": "Discover Mich Pizza",
+    "skip": "Skip animation",
+    "close": "Close announcement",
+    "srSummary": "New name, same wood fire. Sestini Pizza becomes Mich Pizza. Find your usual favourite pizzas at your usual locations. Only change in Villeneuve-lès-Maguelone: now on Tuesdays and Saturdays (closed Sundays and Mondays). Reopening early January — we can't wait to see you again!"
   }
 }

@@ -160,5 +160,16 @@
   },
   "notice": {
     "close": "Chiudi il messaggio"
+  },
+  "intro": {
+    "eyebrow": "NUOVO NOME · STESSO FORNO A LEGNA",
+    "title": "Sestini Pizza diventa Mich Pizza",
+    "block1": "Ritrova le tue pizze preferite di sempre, nei tuoi posti abituali.",
+    "block2": "Unico cambiamento a Villeneuve-lès-Maguelone: ora il martedì e il sabato (chiuso la domenica e il lunedì).",
+    "block3": "Riapertura a inizio gennaio — non vediamo l'ora di rivedervi!",
+    "cta": "Scopri Mich Pizza",
+    "skip": "Salta l'animazione",
+    "close": "Chiudi l'annuncio",
+    "srSummary": "Nuovo nome, stesso forno a legna. Sestini Pizza diventa Mich Pizza. Ritrova le tue pizze preferite di sempre, nei tuoi posti abituali. Unico cambiamento a Villeneuve-lès-Maguelone: ora il martedì e il sabato (chiuso la domenica e il lunedì). Riapertura a inizio gennaio — non vediamo l'ora di rivedervi!"
   }
 }

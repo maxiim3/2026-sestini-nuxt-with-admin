@@ -1,5 +1,6 @@
 import { DEFAULT_BRAND, resolveMailFrom, resolveSiteUrl } from './shared/domain/brand'
 import { resolveSiteIndexation } from './shared/domain/indexation'
+import { INTRO_DEFAULT_ENDS_AT } from './shared/domain/intro'
 
 const siteUrl = resolveSiteUrl(process.env)
 const mailFrom = resolveMailFrom(process.env)
@@ -63,6 +64,7 @@ export default defineNuxtConfig({
     public: {
       features: {
         contest: false,
+        introRebrandEndsAt: INTRO_DEFAULT_ENDS_AT,
       },
       posthog: {
         key: '',
