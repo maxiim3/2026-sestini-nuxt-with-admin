@@ -16,6 +16,7 @@ function checkRateLimit(ip: string) {
 }
 
 export default defineEventHandler(async (event) => {
+  assertContestEnabled()
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'unknown'
   checkRateLimit(ip)
 

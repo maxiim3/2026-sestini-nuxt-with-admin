@@ -88,11 +88,17 @@ async function ensureDefaultContest(db: Database): Promise<void> {
   await db.insert(s.contests).values(DEFAULT_NOEL_CONTEST).onConflictDoNothing()
 }
 
+export interface SeedDatabaseOptions {
+  /** Active le seed automatique du jeu de Noël par défaut (désactivé par défaut) */
+  seedDefaultContest?: boolean
+}
+
 /** Remplit une base vide avec les données de l'ancien site. Retourne false si la base contient déjà des données. */
-export async function seedDatabase(db: Database): Promise<boolean> {
+export async function seedDatabase(db: Database, options: SeedDatabaseOptions = {}): Promise<boolean> {
+  const seedDefaultContest = options.seedDefaultContest === true
   const [row] = await db.select({ n: count() }).from(s.locations)
   if (row && row.n > 0) {
-    await ensureDefaultContest(db)
+    if (seedDefaultContest) await ensureDefaultContest(db)
     return false
   }
 
@@ -238,8 +244,10 @@ export async function seedDatabase(db: Database): Promise<boolean> {
       },
     ])
 
-    // Jeu de Noël par défaut (actif automatiquement dans la fenêtre 2 déc. → 20 déc. 2026)
-    await tx.insert(s.contests).values(DEFAULT_NOEL_CONTEST).onConflictDoNothing()
+    // Jeu de Noël par défaut uniquement si la feature contest est activée
+    if (seedDefaultContest) {
+      await tx.insert(s.contests).values(DEFAULT_NOEL_CONTEST).onConflictDoNothing()
+    }
   })
 
   return true

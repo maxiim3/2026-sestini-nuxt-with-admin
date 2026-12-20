@@ -27,6 +27,8 @@ import {
   generatePrizeCode,
   getContestPhase,
   GOOGLE_REVIEW_URL,
+  isContestFeatureEnabled,
+  isContestRoutePath,
   isValidPrizeCode,
   maskEmail,
   normalizeContestEmail,
@@ -35,11 +37,11 @@ import {
   PRIZE_LABELS,
 } from '../../shared/domain/contest'
 
-async function freshDb() {
+async function freshDb(seedDefaultContest = false) {
   const client = createClient({ url: ':memory:' })
   await runMigrations(client, name => readFile(new URL(`../../server/database/migrations/${name}`, import.meta.url), 'utf8'))
   const db = drizzle(client, { schema })
-  await seedDatabase(db)
+  await seedDatabase(db, { seedDefaultContest })
   return db
 }
 
@@ -218,6 +220,77 @@ describe('domaine pur — Grand Jeu de Noël', () => {
   })
 })
 
+describe('désactivation par feature flag (contest = false)', () => {
+  const DURING_CONTEST = new Date('2026-12-10T18:30:00+01:00')
+
+  it('évalue le flag contest à false par défaut et true uniquement sur les valeurs activées', () => {
+    for (const disabled of [undefined, null, false, 'false', '0', 0, '', 'no', 'off']) {
+      expect(isContestFeatureEnabled(disabled)).toBe(false)
+    }
+    for (const enabled of [true, 'true', 'TRUE', ' true ', '1', 1]) {
+      expect(isContestFeatureEnabled(enabled)).toBe(true)
+    }
+  })
+
+  it('identifie uniquement les routes publiques et admin du jeu concours (casse et préfixes locale inclus)', () => {
+    for (const blocked of [
+      '/jeu/noel-2026',
+      '/jeu/noel-2026?source=site',
+      '/jeu/',
+      '/JEU/noel-2026',
+      '/reglement-jeu/noel-2026',
+      '/Reglement-Jeu/noel-2026',
+      '/confirmer/token-test',
+      '/Confirmer/Token-Test',
+      '/gain/ABCD-2345',
+      '/GAIN/ABCD-2345',
+      '/atelier/jeux',
+      '/atelier/jeux/',
+      '/Atelier/Jeux',
+      '/en/jeu/noel-2026',
+      '/es/reglement-jeu/noel-2026',
+      '/it/confirmer/token-test',
+      '/EN/GAIN/ABCD-2345',
+      '/it/atelier/jeux',
+    ]) {
+      expect(isContestRoutePath(blocked)).toBe(true)
+    }
+
+    for (const allowed of [
+      '/',
+      '/en',
+      '/la-carte',
+      '/en/la-carte',
+      '/es/nous-trouver',
+      '/nous-trouver',
+      '/atelier',
+      '/atelier/carte',
+      '/jeux-concours-autre',
+      '/confirmation',
+    ]) {
+      expect(isContestRoutePath(allowed)).toBe(false)
+    }
+  })
+
+  it('ne crée ni ne recrée noel-2026 lors du seed quand la feature est désactivée', async () => {
+    const db = await freshDb(false)
+
+    expect(await getActiveContest(db, DURING_CONTEST)).toBeNull()
+    expect(await listAdminContests(db, DURING_CONTEST)).toHaveLength(0)
+
+    // Un 2e appel sur base déjà initialisée ne doit pas non plus réinjecter DEFAULT_NOEL_CONTEST
+    const seededAgain = await seedDatabase(db)
+    expect(seededAgain).toBe(false)
+    expect(await getActiveContest(db, DURING_CONTEST)).toBeNull()
+    expect(await listAdminContests(db, DURING_CONTEST)).toHaveLength(0)
+
+    // La réactivation explicite via seedDefaultContest: true fonctionne toujours
+    await seedDatabase(db, { seedDefaultContest: true })
+    const active = await getActiveContest(db, DURING_CONTEST)
+    expect(active?.slug).toBe('noel-2026')
+  })
+})
+
 describe('parcours complet en base — RGPD, tirage et remise au camion', () => {
   let db: Awaited<ReturnType<typeof freshDb>>
   const DURING_CONTEST = new Date('2026-12-10T18:30:00+01:00')
@@ -227,7 +300,7 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
   const AFTER_EXPIRY = new Date('2027-02-02T19:00:00+01:00')
 
   beforeEach(async () => {
-    db = await freshDb()
+    db = await freshDb(true)
   })
 
   it('initialise noel-2026 via le seed et ne l’active publiquement que dans sa fenêtre de dates', async () => {

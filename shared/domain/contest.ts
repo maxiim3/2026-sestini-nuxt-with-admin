@@ -390,3 +390,32 @@ export function formatParisDateTime(iso: string): string {
     timeZone: TIMEZONE,
   }).format(new Date(parseParisTimestamp(iso)))
 }
+
+/** Préfixes de routes réservés au module jeu concours (public + onglet admin) */
+export const CONTEST_ROUTE_PREFIXES = [
+  '/jeu',
+  '/reglement-jeu',
+  '/confirmer',
+  '/gain',
+  '/atelier/jeux',
+] as const
+
+/** Normalise la valeur du flag runtimeConfig.public.features.contest (env ou booléen) */
+export function isContestFeatureEnabled(value: unknown): boolean {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') return value === 1
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase()
+    return normalized === 'true' || normalized === '1'
+  }
+  return false
+}
+
+/** Indique si un chemin appartient aux routes du jeu concours (insensible à la casse et aux préfixes locale) */
+export function isContestRoutePath(path: string): boolean {
+  const normalized = (path.split(/[?#]/, 1)[0] ?? '')
+    .toLowerCase()
+    .replace(/\/+$/, '') || '/'
+  const withoutLocale = normalized.replace(/^\/(?:en|es|it)(?=\/|$)/, '') || '/'
+  return CONTEST_ROUTE_PREFIXES.some(prefix => withoutLocale === prefix || withoutLocale.startsWith(`${prefix}/`))
+}

@@ -14,7 +14,9 @@ export function readyDb(): Promise<Database> {
     }
     const applied = await runMigrations(useDbClient(), read)
     if (applied.length) console.info(`[db] migrations appliquées : ${applied.join(', ')}`)
-    if (await seedDatabase(useDb())) console.info('[db] base initialisée avec les données Sestini')
+    if (await seedDatabase(useDb(), { seedDefaultContest: isContestEnabled() })) {
+      console.info('[db] base initialisée avec les données Sestini')
+    }
     return useDb()
   })().catch((error) => {
     ready = undefined
