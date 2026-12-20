@@ -107,17 +107,40 @@ test('nous trouver : planning et jamais d’heure de fermeture', async ({ page }
 })
 
 test('pages locales, redirections 301 et SEO', async ({ page, request }) => {
-  await page.goto('/pignan')
+  const siteLive = process.env.MICH_SITE_LIVE === 'true'
+
+  const pignanRes = await page.goto('/pignan')
   await expect(page.getByRole('heading', { level: 1 })).toContainText(/Pignan/)
   const cityJsonLd = await page.locator('script[type="application/ld+json"]').allTextContents()
   expect(cityJsonLd.join('')).toContain('"FAQPage"')
 
+  const robotsRes = await request.get('/robots.txt')
+  expect(robotsRes.ok()).toBe(true)
+  const robotsText = await robotsRes.text()
+
   const sitemapRes = await request.get('/sitemap.xml')
-  expect(sitemapRes.ok()).toBe(true)
-  expect(await sitemapRes.text()).toContain('fr-FR.xml')
-  const frSitemapRes = await request.get('/__sitemap__/fr-FR.xml')
-  expect(frSitemapRes.ok()).toBe(true)
-  expect(await frSitemapRes.text()).toContain('/pignan')
+  const llmsRes = await request.get('/llms.txt')
+  expect(llmsRes.ok()).toBe(true)
+  const llmsText = await llmsRes.text()
+
+  if (siteLive) {
+    expect(pignanRes?.headers()['x-robots-tag'] ?? '').not.toContain('noindex')
+    expect(robotsText).toContain('Allow: /')
+    expect(robotsText).not.toMatch(/^Disallow:\s*\/\s*$/m)
+    expect(sitemapRes.ok()).toBe(true)
+    expect(await sitemapRes.text()).toContain('fr-FR.xml')
+    const frSitemapRes = await request.get('/__sitemap__/fr-FR.xml')
+    expect(frSitemapRes.ok()).toBe(true)
+    expect(await frSitemapRes.text()).toContain('/pignan')
+    expect(llmsText).not.toContain('temporairement désactivée')
+  }
+  else {
+    expect(pignanRes?.headers()['x-robots-tag']).toContain('noindex')
+    expect(robotsText).toMatch(/^Disallow:\s*\/\s*$/m)
+    expect(sitemapRes.status()).toBe(404)
+    expect(llmsRes.headers()['x-robots-tag']).toContain('noindex')
+    expect(llmsText).toContain('temporairement désactivée')
+  }
 
   const homeRedirect = await request.get('/home', { maxRedirects: 0 })
   expect(homeRedirect.status()).toBe(301)
@@ -127,7 +150,6 @@ test('pages locales, redirections 301 et SEO', async ({ page, request }) => {
   await page.goto('/la-carte')
   const cardJsonLd = await page.locator('script[type="application/ld+json"]').allTextContents()
   expect(cardJsonLd.join('')).toContain('"Menu"')
-  expect((await request.get('/llms.txt')).ok()).toBe(true)
   const manifest = await (await request.get('/manifest.webmanifest')).json()
   expect(manifest.shortcuts).toHaveLength(3)
 })
