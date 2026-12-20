@@ -43,26 +43,24 @@ const icon = (size, scale) => `
     <div style="width:${Math.round(size * scale)}px;height:${Math.round(size * scale)}px">${emblemRond.replace('<svg', '<svg width="100%" height="100%"')}</div>
   </div>`
 
-if (!process.argv.includes('--og-only')) {
-  for (const size of [192, 512]) await render(icon(size, 0.8), size, size, `public/icons/icon-${size}.png`)
-  await render(icon(512, 0.66), 512, 512, 'public/icons/maskable-512.png')
-  await render(icon(180, 0.78), 180, 180, 'public/apple-touch-icon.png')
-  await render(icon(48, 0.92), 48, 48, 'public/icons/favicon-48.png')
-}
-if (process.argv.includes('--icons-only')) {
-  await browser.close()
-  process.exit(0)
-}
+try {
+  if (!process.argv.includes('--og-only')) {
+    for (const size of [192, 512]) await render(icon(size, 0.8), size, size, `public/icons/icon-${size}.png`)
+    await render(icon(512, 0.66), 512, 512, 'public/icons/maskable-512.png')
+    await render(icon(180, 0.78), 180, 180, 'public/apple-touch-icon.png')
+    await render(icon(48, 0.92), 48, 48, 'public/icons/favicon-48.png')
+  }
 
-// Images de partage 1200×630, par page et par langue
-const COPY = {
-  fr: { 'home': ['Pizzas à emporter', 'Pâte maison, produits de saison, cuisson au feu de bois.'], 'carte': ['La carte', 'Pizzas au feu de bois, à emporter.'], 'nous-trouver': ['Nous trouver', 'Un camion, trois villages, toute la semaine.'], 'call': 'Commande par téléphone' },
-  en: { 'home': ['Pizza to take away', 'House-made dough, seasonal produce, baked over wood fire.'], 'carte': ['The menu', 'Wood-fired pizzas to take away.'], 'nous-trouver': ['Find us', 'One truck, three villages, all week long.'], 'call': 'Order by phone' },
-  es: { 'home': ['Pizzas para llevar', 'Masa casera, productos de temporada, horno de leña.'], 'carte': ['La carta', 'Pizzas al horno de leña, para llevar.'], 'nous-trouver': ['Dónde estamos', 'Un camión, tres pueblos, toda la semana.'], 'call': 'Pedidos por teléfono' },
-  it: { 'home': ['Pizze da asporto', 'Impasto della casa, prodotti di stagione, forno a legna.'], 'carte': ['Il menù', 'Pizze cotte a legna, da asporto.'], 'nous-trouver': ['Dove siamo', 'Un furgone, tre paesi, tutta la settimana.'], 'call': 'Ordina al telefono' },
-}
+  if (!process.argv.includes('--icons-only')) {
+    // Images de partage 1200×630, par page et par langue
+    const COPY = {
+      fr: { 'home': ['Pizzas à emporter', 'Pâte maison, produits de saison, cuisson au feu de bois.'], 'carte': ['La carte', 'Pizzas au feu de bois, à emporter.'], 'nous-trouver': ['Nous trouver', 'Un camion, trois villages, toute la semaine.'], 'call': 'Commande par téléphone' },
+      en: { 'home': ['Pizza to take away', 'House-made dough, seasonal produce, baked over wood fire.'], 'carte': ['The menu', 'Wood-fired pizzas to take away.'], 'nous-trouver': ['Find us', 'One truck, three villages, all week long.'], 'call': 'Order by phone' },
+      es: { 'home': ['Pizzas para llevar', 'Masa casera, productos de temporada, horno de leña.'], 'carte': ['La carta', 'Pizzas al horno de leña, para llevar.'], 'nous-trouver': ['Dónde estamos', 'Un camión, tres pueblos, toda la semana.'], 'call': 'Pedidos por teléfono' },
+      it: { 'home': ['Pizze da asporto', 'Impasto della casa, prodotti di stagione, forno a legna.'], 'carte': ['Il menù', 'Pizze cotte a legna, da asporto.'], 'nous-trouver': ['Dove siamo', 'Un furgone, tre paesi, tutta la settimana.'], 'call': 'Ordina al telefono' },
+    }
 
-const og = (title, lead, call) => `
+    const og = (title, lead, call) => `
   <div style="position:relative;width:1200px;height:630px;overflow:hidden;color:#fcf7ee;font-family:Inter;
               background:radial-gradient(ellipse 70% 60% at 50% 115%, rgba(224,170,62,.45), transparent 70%), radial-gradient(circle at 15% 10%, rgba(224,170,62,.10), transparent 40%), #0e1011">
     <div style="position:absolute;inset:28px;border:1px solid rgba(224,170,62,.35);border-radius:6px"></div>
@@ -78,11 +76,14 @@ const og = (title, lead, call) => `
     </div>
   </div>`
 
-for (const [lang, copy] of Object.entries(COPY)) {
-  for (const key of ['home', 'carte', 'nous-trouver']) {
-    const [title, lead] = copy[key]
-    await render(og(title, lead, copy.call), 1200, 630, `public/og/${key}-${lang}.jpg`)
+    for (const [lang, copy] of Object.entries(COPY)) {
+      for (const key of ['home', 'carte', 'nous-trouver']) {
+        const [title, lead] = copy[key]
+        await render(og(title, lead, copy.call), 1200, 630, `public/og/${key}-${lang}.jpg`)
+      }
+    }
   }
 }
-
-await browser.close()
+finally {
+  await browser.close()
+}
