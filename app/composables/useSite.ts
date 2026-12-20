@@ -1,4 +1,5 @@
 import { DEFAULT_BRAND } from '~~/shared/domain/brand'
+import { normalizeLegalContact } from '~~/shared/domain/legal'
 
 /** Instantané public du site (carte, horaires, modale…), partagé par toutes les pages */
 export function useSite() {
@@ -19,15 +20,16 @@ export function useContact() {
     const settings = (data.value?.settings ?? {}) as Record<string, unknown>
     const contact = (settings['site.contact'] ?? {}) as { phone?: string, email?: string, instagram?: string, facebook?: string, company?: string, siret?: string, address?: string }
     const phone = contact.phone ?? '07 88 52 91 78'
+    const legal = normalizeLegalContact(contact)
     return {
       phone,
       phoneHref: `tel:${internationalPhone(phone)}`,
       email: contact.email ?? DEFAULT_BRAND.mailFromAddress,
       instagram: contact.instagram ?? '',
       facebook: contact.facebook ?? '',
-      company: contact.company ?? 'Entrepreneur individuel — Jérémy Sestini',
-      siret: contact.siret ?? '912 422 250 00015',
-      address: contact.address ?? '6 rue des Micocouliers, 34750 Villeneuve-lès-Maguelone',
+      company: legal.company,
+      siret: legal.siret,
+      address: legal.address,
     }
   })
 }
