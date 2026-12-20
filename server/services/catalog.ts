@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
 import { type Allergen, DOUGH_ALLERGENS, type MenuSection } from '../../shared/domain/constants'
 import { isoDateInParis, isWithin } from '../../shared/domain/dates'
 import { pickModalMessage } from '../../shared/domain/modal'
-import { nextOpening, resolveRange, type ScheduleData, tonight, typicalWeek } from '../../shared/domain/schedule'
+import { activeClosure, nextOpening, resolveRange, type ScheduleData, tonight, typicalWeek } from '../../shared/domain/schedule'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
 
@@ -166,6 +166,8 @@ export async function loadPublicSnapshot(db: Database, now = new Date()) {
     generatedAt: now.toISOString(),
     settings,
     tonight: { ...tonightState, today: publicDay(tonightState.today), next: publicDay(tonightState.next) },
+    /** Fermeture exceptionnelle active aujourd'hui (congés, événement…), sinon null */
+    closure: activeClosure(tonightState),
     /** Ce soir s'il reste du service, sinon le prochain jour ouvert (libellé, commune officielle, heure d'ouverture) */
     nextOpening: nextOpening(tonightState),
     week: resolveRange(schedule, today, 14).map(publicDay),

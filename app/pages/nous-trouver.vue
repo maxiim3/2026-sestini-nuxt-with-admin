@@ -23,11 +23,13 @@ usePageSeo({
 
 /** Jours d'ouverture de la semaine type (saison active, indépendante des vacances et exceptions) */
 const regularDays = computed(() => (data.value?.typicalWeek.days ?? []).map(day => ({ ...day, daySlug: day.dayName })))
+const closure = computed(() => data.value?.closure ?? null)
+const nextOpening = computed(() => data.value?.nextOpening ?? null)
 
 const todayWeekday = computed(() => data.value?.tonight.today.weekday as Weekday | undefined)
 const selectedSlug = ref<string>('')
 
-watch([regularDays, () => route.query.day, todayWeekday], ([list, queryDay, wd]) => {
+watch([regularDays, () => route.query.day, todayWeekday, closure, nextOpening], ([list, queryDay, wd, activeCl, next]) => {
   const fromQuery = typeof queryDay === 'string' ? list.find(d => d.daySlug === queryDay) : undefined
   if (fromQuery) {
     selectedSlug.value = fromQuery.daySlug
@@ -35,8 +37,9 @@ watch([regularDays, () => route.query.day, todayWeekday], ([list, queryDay, wd])
   }
   const existing = list.find(d => d.daySlug === selectedSlug.value)
   if (existing) return
-  const fromToday = wd ? list.find(d => d.weekday === wd) : undefined
-  selectedSlug.value = fromToday?.daySlug ?? list[0]?.daySlug ?? ''
+  const preferredWeekday = activeCl ? next?.weekday : wd
+  const preferred = preferredWeekday ? list.find(d => d.weekday === preferredWeekday) : undefined
+  selectedSlug.value = preferred?.daySlug ?? list[0]?.daySlug ?? ''
 }, { immediate: true })
 
 const selectedDay = computed(() => regularDays.value.find(d => d.daySlug === selectedSlug.value) ?? regularDays.value[0])
@@ -64,6 +67,37 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
     <p class="mx-4 max-w-2xl text-center text-base md:text-lg">
       Nous sommes ouverts du mardi au samedi. Sélectionnez un jour pour voir l'emplacement et les horaires. L'heure de fin de service varie selon les soirs.
     </p>
+
+    <aside
+      v-if="closure"
+      aria-label="Fermeture exceptionnelle"
+      class="w-full max-w-2xl border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-4 text-left text-prod-primary"
+    >
+      <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#e0aa3e]">
+        Fermeture exceptionnelle
+      </p>
+      <p class="mt-1 font-cinzel text-base font-bold uppercase text-coconut-200 sm:text-lg">
+        {{ closure.title }}
+      </p>
+      <p
+        v-if="closure.note"
+        class="mt-1 text-sm text-prod-primary/85"
+      >
+        {{ closure.note }}
+      </p>
+      <p
+        v-if="nextOpening"
+        class="mt-2 text-sm text-prod-primary/90"
+      >
+        Réouverture {{ nextOpening.label.toLowerCase() }} dès {{ nextOpening.openingLabel }} à
+        <NuxtLink
+          :to="`/${nextOpening.citySlug}`"
+          class="font-semibold text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 hover:text-coconut-100"
+        >
+          {{ nextOpening.city }}
+        </NuxtLink>
+      </p>
+    </aside>
 
     <Icon
       name="i-lucide-clock"
