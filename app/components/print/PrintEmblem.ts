@@ -13,10 +13,10 @@ export default defineComponent({
   setup(props) {
     const svg = computed(() => {
       if (props.theme === 'sombre') return emblemSvg
-      const flameCore = emblemSvg.lastIndexOf('#FCF7EE')
-      return (emblemSvg.slice(0, flameCore).replaceAll('#FCF7EE', '#23211F') + emblemSvg.slice(flameCore))
+      const flameStart = emblemSvg.indexOf('#E0AA3E')
+      return (emblemSvg.slice(0, flameStart).replaceAll('#F9F0DC', '#23211F') + emblemSvg.slice(flameStart))
         .replaceAll('#444444', '#A9A49B')
-        .replaceAll('#0E1011', '#FCF7EE')
+        .replaceAll('#303636', '#FCF7EE')
     })
     return () => h('span', { 'class': 'pr-svg', 'aria-hidden': 'true', 'innerHTML': svg.value })
   },

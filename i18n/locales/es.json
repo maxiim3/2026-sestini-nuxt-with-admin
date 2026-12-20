@@ -29,8 +29,8 @@
   },
   "menu": {
     "title": "La carta",
-    "seoTitle": "La carta de pizzas al horno de leña · Sestini Pizza",
-    "seoDescription": "Descubra la carta de Sestini Pizza cerca de Montpellier: pizzas de 31 cm al horno de leña, bases de tomate, crema y especiales, bebidas y alérgenos.",
+    "seoTitle": "La carta de pizzas al horno de leña · Mich Pizza",
+    "seoDescription": "Descubra la carta de Mich Pizza cerca de Montpellier: pizzas de 31 cm al horno de leña, bases de tomate, crema y especiales, bebidas y alérgenos.",
     "subtitle": "Pizzas al horno de leña, para llevar",
     "selectCategory": "Seleccione una categoría",
     "categoriesAria": "Categorías de la carta",
@@ -89,7 +89,7 @@
   },
   "findUs": {
     "title": "Dónde estamos",
-    "subtitle": "Dónde encontrar el camión Sestini esta noche y los próximos días",
+    "subtitle": "Dónde encontrar el camión Mich Pizza esta noche y los próximos días",
     "thisWeek": "Próximas noches",
     "closed": "Cerrado",
     "mapTitle": "Mapa de la ubicación: {place}",

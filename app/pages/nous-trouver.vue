@@ -11,11 +11,12 @@ const { hour, date, tr } = useLocalized()
 const { data, status } = await useSite()
 const route = useRoute()
 const router = useRouter()
+const brand = useBrand()
 const contact = useContact()
 
 usePageSeo({
-  title: () => (t('findUs.title') === 'Nous trouver' ? 'Nous trouver : emplacements et horaires du camion pizza' : `${t('findUs.title')} · Sestini Pizza`),
-  description: () => `Où trouver le camion pizza au feu de bois Sestini Pizza ce soir près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone, du mercredi au dimanche à partir de 18h. Commande par téléphone au ${contact.value.phone}.`,
+  title: () => (t('findUs.title') === 'Nous trouver' ? 'Nous trouver : emplacements et horaires du camion pizza' : `${t('findUs.title')} · ${brand.value.name}`),
+  description: () => `Où trouver le camion pizza au feu de bois ${brand.value.name} ce soir près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone, du mercredi au dimanche à partir de 18h. Commande par téléphone au ${contact.value.phone}.`,
   og: 'nous-trouver',
   canonicalPath: '/nous-trouver',
 })

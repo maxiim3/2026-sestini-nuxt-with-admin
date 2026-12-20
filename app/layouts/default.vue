@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { isContestFeatureEnabled } from '~~/shared/domain/contest'
+
 const head = useLocaleHead()
+const contestEnabled = isContestFeatureEnabled(useRuntimeConfig().public.features?.contest)
 await useJsonLd('restaurant')
 useHead(() => ({
   htmlAttrs: { lang: head.value.htmlAttrs.lang },
@@ -17,6 +20,6 @@ useHead(() => ({
     </main>
     <SiteFooter />
     <SiteCallBar />
-    <SiteContestBanner />
+    <SiteContestBanner v-if="contestEnabled" />
   </div>
 </template>

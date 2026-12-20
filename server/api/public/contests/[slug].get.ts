@@ -1,6 +1,7 @@
 import { getPublicContestBySlug } from '../../../services/contests'
 
 export default defineEventHandler(async (event) => {
+  assertContestEnabled()
   const slug = getRouterParam(event, 'slug')
   if (!slug) throw createError({ statusCode: 400, statusMessage: 'Jeu introuvable' })
   const db = await readyDb()

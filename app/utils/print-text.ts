@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND } from '~~/shared/domain/brand'
 import { ALLERGENS, type Allergen, type Locale } from '~~/shared/domain/constants'
 import { formatHour } from '~~/shared/domain/dates'
 import { translated, type Translations } from '~~/shared/domain/i18n'
@@ -410,4 +411,4 @@ export function capitalize(value: string): string {
 }
 
 /** Adresse du site imprimée sur les documents */
-export const PRINT_SITE_HOST = 'sestini-pizza.fr'
+export const PRINT_SITE_HOST = DEFAULT_BRAND.domain.replace(/^www\./, '')

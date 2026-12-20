@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND } from '../../../shared/domain/brand'
 import { subscribeEmail, subscribeSchema } from '../../services/subscribers'
 
 const WINDOW_MS = 10 * 60 * 1000
@@ -41,7 +42,7 @@ export default defineEventHandler(async (event) => {
     try {
       await sendMail({
         to: result.email,
-        subject: 'Bienvenue dans le Club du Camion · Sestini Pizza',
+        subject: `Bienvenue dans le Club du Camion · ${DEFAULT_BRAND.name}`,
         text: [
           'Merci pour votre inscription !',
           '',

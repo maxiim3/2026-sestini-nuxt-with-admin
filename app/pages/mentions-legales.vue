@@ -1,10 +1,24 @@
 <script setup lang="ts">
+import { formatLegalPublisher } from '~~/shared/domain/legal'
+
 definePageMeta({
   i18n: { paths: { fr: '/mentions-legales', en: '/legal-notice', es: '/aviso-legal', it: '/note-legali' } },
 })
 const { t } = useI18n()
+const brand = useBrand()
 const contact = useContact()
-useSeoMeta({ title: () => `${t('legal.title')} · Sestini Pizza`, robots: 'noindex' })
+
+const publisher = computed(() => formatLegalPublisher({
+  brandName: brand.value.name,
+  company: contact.value.company,
+  siret: contact.value.siret,
+  address: contact.value.address,
+}))
+
+const phone = computed(() => contact.value.phone.trim())
+const email = computed(() => contact.value.email.trim())
+
+useSeoMeta({ title: () => `${t('legal.title')} · ${brand.value.name}`, robots: 'noindex' })
 </script>
 
 <template>
@@ -19,27 +33,34 @@ useSeoMeta({ title: () => `${t('legal.title')} · Sestini Pizza`, robots: 'noind
           <h2 class="mb-2 font-cinzel text-sm font-semibold uppercase tracking-widest text-coconut-200">
             Éditeur
           </h2>
-          <p>
-            Sestini Pizza, camion pizza au feu de bois<template v-if="contact.company">
-              — {{ contact.company }}
-            </template><template v-if="contact.siret">
-              (SIRET : {{ contact.siret }})
-            </template>. Téléphone :
-            <a
-              :href="contact.phoneHref"
-              class="font-medium text-coconut-200 underline underline-offset-4 hover:text-coconut-100"
-            >{{ contact.phone }}</a>.
-            E-mail :
-            <a
-              :href="`mailto:${contact.email}`"
-              class="font-medium text-coconut-200 underline underline-offset-4 hover:text-coconut-100"
-            >{{ contact.email }}</a>.
+          <p>{{ publisher.summary }}</p>
+          <p
+            v-if="phone || email"
+            class="mt-1"
+          >
+            <template v-if="phone">
+              Téléphone :
+              <a
+                :href="contact.phoneHref"
+                class="font-medium text-coconut-200 underline underline-offset-4 hover:text-coconut-100"
+              >{{ phone }}</a>.
+            </template>
+            <template v-if="phone && email">
+              {{ ' ' }}
+            </template>
+            <template v-if="email">
+              E-mail :
+              <a
+                :href="`mailto:${email}`"
+                class="font-medium text-coconut-200 underline underline-offset-4 hover:text-coconut-100"
+              >{{ email }}</a>.
+            </template>
           </p>
           <p
-            v-if="contact.address"
+            v-if="publisher.address"
             class="mt-1 text-sm text-prod-primary/80"
           >
-            Siège social : {{ contact.address }}.
+            Siège social : {{ publisher.address }}.
           </p>
         </section>
 

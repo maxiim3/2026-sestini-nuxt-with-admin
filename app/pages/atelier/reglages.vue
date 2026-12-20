@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DEFAULT_BRAND } from '~~/shared/domain/brand'
 import type { Operation } from '~~/shared/schemas'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
@@ -26,7 +27,7 @@ function fromSettings(): Form {
   const features = read<Form['features']>('site.features')
   const pitch = read<Form['pitch']>('site.pitch')
   return {
-    brand: { name: brand.name ?? 'Sestini Pizza', shortName: brand.shortName ?? 'Sestini', tagline: brand.tagline ?? 'La pizza au feu de bois' },
+    brand: { name: brand.name ?? DEFAULT_BRAND.name, shortName: brand.shortName ?? DEFAULT_BRAND.shortName, tagline: brand.tagline ?? DEFAULT_BRAND.tagline },
     contact: {
       phone: contact.phone ?? '',
       email: contact.email ?? '',
@@ -140,21 +141,21 @@ async function addUser() {
             <UFormField label="Nom complet">
               <UInput
                 v-model="form.brand.name"
-                placeholder="Sestini Pizza"
+                :placeholder="DEFAULT_BRAND.name"
                 class="w-full"
               />
             </UFormField>
             <UFormField label="Nom court">
               <UInput
                 v-model="form.brand.shortName"
-                placeholder="Sestini"
+                :placeholder="DEFAULT_BRAND.shortName"
                 class="w-full"
               />
             </UFormField>
             <UFormField label="Accroche">
               <UInput
                 v-model="form.brand.tagline"
-                placeholder="La pizza au feu de bois"
+                :placeholder="DEFAULT_BRAND.tagline"
                 class="w-full"
               />
             </UFormField>
@@ -211,7 +212,7 @@ async function addUser() {
               <UInput
                 v-model="form.contact.company"
                 icon="i-lucide-building-2"
-                placeholder="Entrepreneur individuel — Jérémy Sestini"
+                placeholder="Raison sociale ou entrepreneur individuel"
                 class="w-full"
               />
             </UFormField>
@@ -246,7 +247,7 @@ async function addUser() {
               Présentation
             </h2>
             <p class="text-xs text-stone-500">
-              Le titre et le texte qui présentent Sestini Pizza.
+              Le titre et le texte qui présentent {{ form.brand.name || DEFAULT_BRAND.name }}.
             </p>
           </template>
           <div class="space-y-4">
