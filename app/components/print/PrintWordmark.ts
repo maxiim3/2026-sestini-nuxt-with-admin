@@ -4,16 +4,13 @@ import { DEFAULT_BRAND } from '~~/shared/domain/brand'
 import type { PrintTheme } from '~~/shared/domain/print'
 
 /**
- * Logotype de la marque (SVG), couleur de l'encre du thème.
- * Les gabarits sont calés sur le cadre serré d'origine : on le garde, en laissant dépasser le S et le A ornés.
+ * Logotype « Mich Pizza » (SVG issu de Figma), couleur de l'encre du thème.
  */
-const printSvg = wordmarkSvg.replace(/viewBox="[^"]*"/, 'viewBox="160 820 3200 360" overflow="visible"')
-
 export default defineComponent({
   name: 'PrintWordmark',
   props: { theme: { type: String as PropType<PrintTheme>, required: true } },
   setup(props) {
-    const svg = computed(() => props.theme === 'sombre' ? printSvg : printSvg.replaceAll('#FCF7EE', '#161514'))
+    const svg = computed(() => props.theme === 'sombre' ? wordmarkSvg : wordmarkSvg.replaceAll('#F9EFD9', '#0E1011'))
     return () => h('span', { 'class': 'pr-svg', 'role': 'img', 'aria-label': DEFAULT_BRAND.name, 'innerHTML': svg.value })
   },
 })
