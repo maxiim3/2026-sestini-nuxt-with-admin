@@ -18,14 +18,14 @@ const nextOpening = computed(() => data.value?.nextOpening ?? null)
   <aside
     v-if="nextOpening"
     aria-label="Emplacement du camion ce soir"
-    class="flex w-full max-w-2xl flex-col gap-3 rounded-xl border border-prod-primary/25 bg-prod-base-200/90 px-4 py-3 text-left text-prod-primary shadow-md backdrop-blur-sm md:flex-row md:items-center md:justify-between md:gap-4"
+    class="flex w-full max-w-2xl flex-col gap-3.5 border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718]/85 px-4 py-3.5 text-left text-prod-primary backdrop-blur-sm sm:px-5 md:flex-row md:items-center md:justify-between md:gap-5"
   >
     <div class="min-w-0 flex-1">
-      <p class="font-cinzel text-sm font-semibold uppercase tracking-wide text-coconut-200 sm:text-base">
+      <p class="font-cinzel text-sm font-semibold uppercase tracking-[0.06em] text-coconut-200 sm:text-base">
         {{ nextOpening.label }}, le camion est à {{ nextOpening.city }}
       </p>
-      <p class="mt-0.5 text-xs text-prod-primary/90 sm:text-sm">
-        <span class="font-semibold capitalize">{{ nextOpening.dayName }}</span> dès {{ nextOpening.openingLabel }}
+      <p class="mt-1 text-xs leading-relaxed text-prod-primary/85 sm:text-sm">
+        <span class="font-semibold capitalize text-prod-primary">{{ nextOpening.dayName }}</span> dès {{ nextOpening.openingLabel }}
         <template v-if="nextOpening.location.name">
           · {{ nextOpening.location.name }}
         </template>,
@@ -34,7 +34,7 @@ const nextOpening = computed(() => data.value?.nextOpening ?? null)
       <NuxtLink
         v-if="showCityLink"
         :to="`/${nextOpening.citySlug}`"
-        class="mt-1 inline-block text-xs font-medium text-coconut-300 underline underline-offset-4 hover:text-coconut-100"
+        class="mt-1.5 inline-block text-xs font-medium text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 transition hover:text-coconut-100 hover:decoration-coconut-100"
       >
         Infos et horaires à {{ nextOpening.city }}
       </NuxtLink>
