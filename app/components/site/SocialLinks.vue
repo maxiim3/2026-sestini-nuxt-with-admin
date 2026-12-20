@@ -23,8 +23,12 @@ const phoneSizeClass = computed(() => {
 
 <template>
   <section class="hidden flex-col items-center justify-center gap-0.5 sm:flex">
-    <div class="flex w-full items-center justify-center gap-2.5">
+    <div
+      v-if="contact.facebook || contact.instagram"
+      class="flex w-full items-center justify-center gap-2.5"
+    >
       <a
+        v-if="contact.facebook"
         :href="contact.facebook"
         target="_blank"
         rel="noopener noreferrer"
@@ -41,6 +45,7 @@ const phoneSizeClass = computed(() => {
         />
       </a>
       <a
+        v-if="contact.instagram"
         :href="contact.instagram"
         target="_blank"
         rel="noopener noreferrer"

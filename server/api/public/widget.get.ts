@@ -7,11 +7,12 @@ export default defineEventHandler(async (event) => {
   const next = snap.nextOpening
   const contact = (snap.settings['site.contact'] ?? {}) as { phone?: string }
   const phone = (contact.phone ?? '07 88 52 91 78').replace(/\D/g, '').replace(/^0/, '+33')
+  const siteUrl = getSiteConfig(event).url ?? getRequestURL(event).origin
   return {
     label: next?.isTonight ? 'CE SOIR' : 'PROCHAINE OUVERTURE',
     title: next?.city ?? 'Fermé',
     detail: next ? `${next.location.name} · dès ${next.openingLabel}` : 'À très vite !',
     phoneHref: `tel:${phone}`,
-    directions: next ? `https://www.google.com/maps/dir/?api=1&destination=${next.location.lat},${next.location.lng}` : 'https://www.sestini-pizza.fr/nous-trouver',
+    directions: next ? `https://www.google.com/maps/dir/?api=1&destination=${next.location.lat},${next.location.lng}` : `${siteUrl}/nous-trouver`,
   }
 })

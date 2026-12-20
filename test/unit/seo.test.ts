@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { cityPageJsonLd, llmsTxt, menuJsonLd, restaurantJsonLd } from '../../server/services/seo'
+import { cityPageJsonLd, llmsTxt, menuJsonLd, renderLlmsTxt, restaurantJsonLd } from '../../server/services/seo'
 import type { PublicSnapshot } from '../../server/services/catalog'
+import { DEFAULT_BRAND } from '../../shared/domain/brand'
 import { getCityPages } from '../../shared/domain/city'
 import { faqPageJsonLd, getAllFaqItems } from '../../shared/domain/faq'
+import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
 import { typicalWeek } from '../../shared/domain/schedule'
 
-const SITE_URL = 'https://www.sestini-pizza.fr'
+const SITE_URL = DEFAULT_BRAND.siteUrl
 
 const makeLoc = (id: string, slug: string, city: string, name: string, address: string, zip: string, lat: number, lng: number) => ({
   id,
@@ -57,12 +59,12 @@ const regularWeek = [
 const baseSnapshot = {
   generatedAt: '2026-11-28T18:00:00.000Z',
   settings: {
-    'site.brand': { name: 'Sestini Pizza', shortName: 'Sestini', tagline: 'La pizza au feu de bois' },
+    'site.brand': { name: DEFAULT_BRAND.name, shortName: DEFAULT_BRAND.shortName, tagline: DEFAULT_BRAND.tagline },
     'site.contact': {
       phone: '07 88 52 91 78',
-      email: 'sestini.pizza@gmail.com',
-      instagram: 'https://www.instagram.com/sestini.pizza',
-      facebook: 'https://www.facebook.com/sestini.pizza',
+      email: DEFAULT_BRAND.mailFromAddress,
+      instagram: 'https://www.instagram.com/mich.pizza',
+      facebook: 'https://www.facebook.com/mich.pizza',
     },
   },
   typicalWeek: regularTypicalWeek,
@@ -250,10 +252,10 @@ describe('SEO & GEO services', () => {
   })
 
   it('génère un JSON-LD FAQPage valide contenant les informations vérifiées', () => {
-    const items = getAllFaqItems({ brandName: 'Sestini Pizza', phone: '07 88 52 91 78' })
+    const items = getAllFaqItems({ brandName: DEFAULT_BRAND.name, phone: '07 88 52 91 78' })
     expect(items.length).toBeGreaterThanOrEqual(10)
 
-    const ld = faqPageJsonLd(SITE_URL, { brandName: 'Sestini Pizza', phone: '07 88 52 91 78' })
+    const ld = faqPageJsonLd(SITE_URL, { brandName: DEFAULT_BRAND.name, phone: '07 88 52 91 78' })
     expect(ld['@type']).toBe('FAQPage')
     expect(ld.inLanguage).toBe('fr-FR')
     expect(ld.mainEntity).toHaveLength(items.length)
@@ -266,5 +268,36 @@ describe('SEO & GEO services', () => {
     expect(serialized).toContain('contiennent bien du gluten')
     expect(serialized).toContain('L3331-3')
     expect(serialized).toContain('L3342-1')
+  })
+
+  it('utilise les fallbacks Mich Pizza quand site.brand est absent', () => {
+    const emptySettingsSnap = {
+      ...baseSnapshot,
+      settings: {},
+      menu: null,
+    } as unknown as PublicSnapshot
+
+    const ld = restaurantJsonLd(emptySettingsSnap, SITE_URL)
+    const root = (ld['@graph'] as Array<Record<string, unknown>>)[0]!
+    expect(root.name).toBe('Mich Pizza')
+    expect(root.alternateName).toEqual(['Mich', 'Mich Pizza Montpellier'])
+    expect(root.url).toBe('https://www.mich-pizza.fr')
+
+    const menu = menuJsonLd(emptySettingsSnap, SITE_URL)
+    expect(menu.name).toBe('La carte Mich Pizza')
+
+    const defaultFaq = getAllFaqItems()
+    expect(defaultFaq.some(item => item.question.includes('Mich Pizza'))).toBe(true)
+  })
+
+  it('rend /llms.txt neutre quand le site n\'est pas indexable et complet quand il est live', () => {
+    const disabled = renderLlmsTxt(baseSnapshot, SITE_URL, { indexable: false })
+    expect(disabled).toBe(LLMS_TXT_DISABLED)
+    expect(disabled).not.toContain(SITE_URL)
+    expect(disabled).not.toContain('La Potimarron')
+
+    const live = renderLlmsTxt(baseSnapshot, SITE_URL, { indexable: true })
+    expect(live).toContain(`# ${DEFAULT_BRAND.name}`)
+    expect(live).toContain(`${SITE_URL}/la-carte`)
   })
 })

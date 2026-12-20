@@ -1,3 +1,10 @@
+import { DEFAULT_BRAND, resolveMailFrom, resolveSiteUrl } from './shared/domain/brand'
+import { resolveSiteIndexation } from './shared/domain/indexation'
+
+const siteUrl = resolveSiteUrl(process.env)
+const mailFrom = resolveMailFrom(process.env)
+const siteIndexation = resolveSiteIndexation(process.env)
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
 
@@ -15,7 +22,7 @@ export default defineNuxtConfig({
         { name: 'theme-color', content: '#0e1011' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
-        { name: 'apple-mobile-web-app-title', content: 'Sestini' },
+        { name: 'apple-mobile-web-app-title', content: DEFAULT_BRAND.shortName },
         { name: 'format-detection', content: 'telephone=no' },
       ],
     },
@@ -24,8 +31,9 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   site: {
-    url: 'https://www.sestini-pizza.fr',
-    name: 'Sestini Pizza',
+    url: siteUrl,
+    name: DEFAULT_BRAND.name,
+    indexable: siteIndexation.indexable,
   },
 
   ui: {
@@ -38,7 +46,7 @@ export default defineNuxtConfig({
     },
     resend: {
       apiKey: '',
-      from: 'Sestini Pizza <atelier@sestini-pizza.fr>',
+      from: mailFrom,
     },
     blob: {
       token: '',
@@ -80,6 +88,7 @@ export default defineNuxtConfig({
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'X-Frame-Options': 'SAMEORIGIN',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        ...(siteIndexation.robotsHeader ? { 'X-Robots-Tag': siteIndexation.robotsHeader } : {}),
       },
     },
     ...(process.env.VERCEL
@@ -127,16 +136,16 @@ export default defineNuxtConfig({
     defaultLocale: 'fr',
     strategy: 'prefix_except_default',
     customRoutes: 'meta',
-    baseUrl: 'https://www.sestini-pizza.fr',
+    baseUrl: siteUrl,
     detectBrowserLanguage: false,
   },
 
   mcp: {
-    name: 'Sestini Pizza',
+    name: DEFAULT_BRAND.name,
     version: '1.0.0',
-    description: 'Pilotage du site de Sestini Pizza (camion pizza au feu de bois) : carte, pizza du moment, horaires, lieux, messages, réglages, audience.',
+    description: `Pilotage du site de ${DEFAULT_BRAND.name} (camion pizza au feu de bois) : carte, pizza du moment, horaires, lieux, messages, réglages, audience.`,
     instructions: [
-      'Tu pilotes le site de Sestini Pizza pour ses propriétaires. Langue : français.',
+      `Tu pilotes le site de ${DEFAULT_BRAND.name} pour ses propriétaires. Langue : français.`,
       'Commence par site_overview. Lis avant d\'écrire (get_menu, get_schedule, search_catalog, list_modal_messages).',
       'Les écritures créent un BROUILLON par défaut, validé par un humain dans l\'atelier ; ne passe publish: true que si l\'utilisateur le demande explicitement.',
       'N\'efface rien : archive. Les anciennes pizzas du moment et anciennes cartes sont des modèles réutilisables (search_catalog avec includeArchived).',
@@ -151,8 +160,8 @@ export default defineNuxtConfig({
     registerType: 'autoUpdate',
     manifest: {
       id: '/',
-      name: 'Sestini Pizza · La pizza au feu de bois',
-      short_name: 'Sestini',
+      name: `${DEFAULT_BRAND.name} · ${DEFAULT_BRAND.tagline}`,
+      short_name: DEFAULT_BRAND.shortName,
       description: 'Camion pizza au feu de bois près de Montpellier : la carte, où nous trouver ce soir, commande par téléphone ou au camion.',
       lang: 'fr',
       dir: 'ltr',
@@ -182,7 +191,7 @@ export default defineNuxtConfig({
       // Widget « Ce soir » (Windows / Edge, Adaptive Cards)
       widgets: [
         {
-          name: 'Sestini · Ce soir',
+          name: `${DEFAULT_BRAND.shortName} · Ce soir`,
           short_name: 'Ce soir',
           description: 'Où trouver le camion ce soir',
           tag: 'ce-soir',
@@ -225,30 +234,11 @@ export default defineNuxtConfig({
   },
 
   robots: {
-    groups: [
-      {
-        userAgent: '*',
-        allow: ['/'],
-        disallow: ['/atelier', '/api', '/mcp', '/print', '/confirmer', '/gain'],
-      },
-      {
-        userAgent: [
-          'OAI-SearchBot',
-          'ChatGPT-User',
-          'GPTBot',
-          'ClaudeBot',
-          'Claude-SearchBot',
-          'PerplexityBot',
-          'Google-Extended',
-          'Applebot-Extended',
-        ],
-        allow: ['/'],
-        disallow: ['/atelier', '/api', '/mcp', '/print', '/confirmer', '/gain'],
-      },
-    ],
+    groups: siteIndexation.robotsGroups,
   },
 
   sitemap: {
+    enabled: siteIndexation.sitemapEnabled,
     sources: ['/api/__sitemap__/urls'],
     exclude: [
       '/atelier/**',

@@ -105,4 +105,10 @@ describe('city domain', () => {
     } as unknown as PublicSnapshot
     expect(getCityPages(holidaySnap).map(p => p.slug)).toEqual(['pignan', 'vic-la-gardiole', 'villeneuve-les-maguelone'])
   })
+
+  it('utilise Mich Pizza par défaut quand site.brand est absent', () => {
+    const pages = getCityPages({ ...mockSnap, settings: {} })
+    expect(pages[0]?.title).toBe('Pizza au feu de bois à Pignan — Mich Pizza')
+    expect(pages[0]?.local.intro).toContain('Mich Pizza')
+  })
 })

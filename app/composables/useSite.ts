@@ -1,3 +1,5 @@
+import { DEFAULT_BRAND } from '~~/shared/domain/brand'
+
 /** Instantané public du site (carte, horaires, modale…), partagé par toutes les pages */
 export function useSite() {
   return useFetch('/api/public/site', {
@@ -20,9 +22,9 @@ export function useContact() {
     return {
       phone,
       phoneHref: `tel:${internationalPhone(phone)}`,
-      email: contact.email ?? 'sestini.pizza@gmail.com',
-      instagram: contact.instagram ?? 'https://www.instagram.com/sestini.pizza',
-      facebook: contact.facebook ?? 'https://www.facebook.com/sestini.pizza',
+      email: contact.email ?? DEFAULT_BRAND.mailFromAddress,
+      instagram: contact.instagram ?? '',
+      facebook: contact.facebook ?? '',
       company: contact.company ?? 'Entrepreneur individuel — Jérémy Sestini',
       siret: contact.siret ?? '912 422 250 00015',
       address: contact.address ?? '6 rue des Micocouliers, 34750 Villeneuve-lès-Maguelone',
