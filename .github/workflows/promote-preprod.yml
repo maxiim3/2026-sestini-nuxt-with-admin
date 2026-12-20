@@ -1,0 +1,92 @@
+name: Promote preprod to main
+
+on:
+  push:
+    branches: [preprod]
+
+concurrency:
+  group: promote-preprod
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ouvrir ou mettre à jour la PR preprod vers main
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          script: |
+            const { owner, repo } = context.repo;
+
+            const { data: comparison } = await github.rest.repos.compareCommitsWithBasehead({
+              owner,
+              repo,
+              basehead: 'main...preprod',
+            });
+
+            if (comparison.ahead_by === 0) {
+              core.info('Aucun commit en avance sur main : rien à promouvoir.');
+              return;
+            }
+
+            const commitLines = comparison.commits.map((commit) => {
+              const shortSha = commit.sha.slice(0, 7);
+              const subject = commit.commit.message.split('\n')[0];
+              return `- \`${shortSha}\` ${subject}`;
+            });
+
+            if (comparison.ahead_by > comparison.commits.length) {
+              commitLines.push(`- … et ${comparison.ahead_by - comparison.commits.length} autre(s) commit(s)`);
+            }
+
+            const body = [
+              'Promotion automatique de `preprod` vers `main`.',
+              '',
+              `### Commits en avance sur \`main\` (${comparison.ahead_by})`,
+              '',
+              ...commitLines,
+              '',
+              '### Vérifications avant fusion',
+              '',
+              '- [ ] Checks CI (`commitlint`, `quality`, `e2e`) au vert',
+              '- [ ] Preview Vercel vérifiée',
+            ].join('\n');
+
+            const { data: openPrs } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: 'open',
+              base: 'main',
+              head: `${owner}:preprod`,
+            });
+
+            if (openPrs.length > 0) {
+              const existing = openPrs[0];
+              if (existing.body !== body) {
+                await github.rest.pulls.update({
+                  owner,
+                  repo,
+                  pull_number: existing.number,
+                  body,
+                });
+                core.info(`PR #${existing.number} mise à jour : ${existing.html_url}`);
+              } else {
+                core.info(`PR #${existing.number} déjà à jour : ${existing.html_url}`);
+              }
+              return;
+            }
+
+            const { data: created } = await github.rest.pulls.create({
+              owner,
+              repo,
+              title: 'chore(release): promouvoir preprod vers main',
+              head: 'preprod',
+              base: 'main',
+              body,
+            });
+            core.info(`PR #${created.number} créée : ${created.html_url}`);
