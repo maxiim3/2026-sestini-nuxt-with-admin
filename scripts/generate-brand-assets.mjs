@@ -14,7 +14,6 @@ const fraunces = await fontData('node_modules/@fontsource-variable/fraunces/file
 const inter = await fontData('node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
-const page = await browser.newPage()
 
 const base = `
   @font-face { font-family: Cinzel; src: url(${cinzel}); font-weight: 600; }
@@ -25,12 +24,17 @@ const base = `
 `
 
 async function render(html, width, height, out) {
-  await page.setViewportSize({ width, height })
-  await page.setContent(`<!doctype html><html><head><style>${base}</style></head><body>${html}</body></html>`)
-  await page.evaluate(() => document.fonts.ready)
-  const jpeg = out.endsWith('.jpg')
-  await page.screenshot({ path: new URL(out, root).pathname, type: jpeg ? 'jpeg' : 'png', ...(jpeg ? { quality: 86 } : {}) })
-  console.log('✓', out)
+  const page = await browser.newPage({ viewport: { width, height } })
+  try {
+    await page.setContent(`<!doctype html><html><head><style>${base}</style></head><body>${html}</body></html>`)
+    await page.evaluate(() => document.fonts.ready)
+    const jpeg = out.endsWith('.jpg')
+    await page.screenshot({ path: new URL(out, root).pathname, type: jpeg ? 'jpeg' : 'png', ...(jpeg ? { quality: 86 } : {}) })
+    console.log('✓', out)
+  }
+  finally {
+    await page.close()
+  }
 }
 
 // Icônes : le logo rond du site d'origine (four dans sa couronne de briques), centré sur fond charbon
