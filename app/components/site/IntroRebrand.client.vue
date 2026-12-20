@@ -603,7 +603,7 @@ onBeforeUnmount(() => {
 
             <!-- Bloc 3 : Seul changement à Villeneuve-lès-Maguelone -->
             <p
-              class="intro-reveal-block intro-reveal-3 max-w-md rounded-2xl border border-[#ecbc55]/25 bg-[#383f41]/35 px-4 py-3 text-pretty text-sm leading-relaxed text-[#f9efd9] sm:text-base"
+              class="intro-reveal-block intro-reveal-3 max-w-md border-y border-[#e0aa3e]/35 bg-[#141718]/65 px-5 py-3.5 text-pretty text-sm leading-relaxed text-[#f9efd9] sm:text-base"
               :class="isRevealed && 'intro-reveal-block--visible'"
             >
               {{ t('intro.block2') }}
@@ -623,7 +623,7 @@ onBeforeUnmount(() => {
                 data-testid="intro-cta"
                 :tabindex="isRevealed ? undefined : -1"
                 :aria-hidden="isRevealed ? undefined : 'true'"
-                class="btn-fire cursor-pointer text-sm sm:text-base"
+                class="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[#ecbc55]/30 bg-prod-accent px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-prod-primary transition-colors duration-150 hover:border-[#ecbc55]/55 hover:bg-prod-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coconut-300 active:scale-95 sm:text-sm"
                 @click="close"
               >
                 {{ t('intro.cta') }}
