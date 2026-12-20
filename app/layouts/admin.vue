@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DEFAULT_BRAND } from '~~/shared/domain/brand'
 import { isContestFeatureEnabled } from '~~/shared/domain/contest'
 
 const { user, clear } = useUserSession()
@@ -44,7 +45,7 @@ useHead({ htmlAttrs: { lang: 'fr' }, meta: [{ name: 'robots', content: 'noindex,
               v-if="!collapsed"
               class="leading-tight"
             >
-              <span class="block font-display text-sm font-semibold tracking-wider">Sestini</span>
+              <span class="block font-display text-sm font-semibold tracking-wider">{{ DEFAULT_BRAND.shortName }}</span>
               <span class="block text-xs text-stone-500">Atelier</span>
             </span>
           </NuxtLink>

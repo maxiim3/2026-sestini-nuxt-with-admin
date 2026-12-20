@@ -212,7 +212,7 @@ async function addUser() {
               <UInput
                 v-model="form.contact.company"
                 icon="i-lucide-building-2"
-                placeholder="Entrepreneur individuel — Jérémy Sestini"
+                placeholder="Raison sociale ou entrepreneur individuel"
                 class="w-full"
               />
             </UFormField>

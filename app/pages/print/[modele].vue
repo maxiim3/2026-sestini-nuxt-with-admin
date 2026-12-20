@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DEFAULT_BRAND } from '~~/shared/domain/brand'
 import { LOCALES, type Locale } from '~~/shared/domain/constants'
 import {
   FORMAT_SCALE,
@@ -37,7 +38,7 @@ const { data } = await useFetch(`/api/print/${model}`, { query: params, key: `pr
 
 // ─── Page, thème et métadonnées ─────────────────────────────────────────
 useHead(() => ({
-  title: `${spec.label} · ${options.value.format} · Sestini Pizza`,
+  title: `${spec.label} · ${options.value.format} · ${DEFAULT_BRAND.name}`,
   htmlAttrs: { lang: options.value.lang, class: `pr-html pr-theme-${options.value.theme}` },
   bodyAttrs: { class: 'pr-body' },
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],

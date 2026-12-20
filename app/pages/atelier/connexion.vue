@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { DEFAULT_BRAND } from '~~/shared/domain/brand'
+
 definePageMeta({ layout: false, i18n: false })
-useHead({ title: 'Connexion · Atelier Sestini', htmlAttrs: { lang: 'fr' }, meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
+useHead({ title: `Connexion · Atelier ${DEFAULT_BRAND.shortName}`, htmlAttrs: { lang: 'fr' }, meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 
 const route = useRoute()
 const email = ref('')
@@ -47,7 +49,7 @@ async function submit() {
             class="mx-auto h-12 w-auto"
           >
           <p class="eyebrow mt-6 text-braise-300">
-            Sestini Pizza
+            {{ DEFAULT_BRAND.name }}
           </p>
           <h1 class="mt-2 font-display text-3xl font-semibold tracking-wider">
             Atelier
