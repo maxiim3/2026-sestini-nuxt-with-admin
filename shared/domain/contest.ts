@@ -12,7 +12,7 @@ export const CONTEST_VILLAGE_LABELS: Record<ContestVillage, string> = {
 export const CONTEST_VILLAGE_LOCATIONS: Record<ContestVillage, string> = {
   'pignan': 'Parking Coopérative Oléicole (mercredi & vendredi)',
   'vic-la-gardiole': 'Parking La Couleur des Saisons (jeudi)',
-  'villeneuve-les-maguelone': 'Parking Intermarché Super (samedi & dimanche)',
+  'villeneuve-les-maguelone': 'Parking Intermarché Super (mardi & samedi)',
 }
 
 export const CONTEST_STATUSES = ['draft', 'active', 'drawn', 'closed'] as const

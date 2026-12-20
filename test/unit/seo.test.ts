@@ -25,7 +25,7 @@ const vic = makeLoc('l2', 'vic-la-gardiole', 'Vic La Gardiole', 'Parking La Coul
 const villeneuve = makeLoc('l3', 'villeneuve', 'Villeneuve-lès-Maguelone', 'Parking Intermarché Super', '93 Rue des Troènes', '34750', 43.53764, 3.85798)
 const eventLoc = makeLoc('l4', 'event-laverune', 'Lavérune', 'Place de la Mairie', '1 Place de la Mairie', '34880', 43.585, 3.805)
 
-/** Semaine type réelle (mer. Pignan, jeu. Vic, ven. Pignan, sam. et dim. Villeneuve) via le domaine planning */
+/** Semaine type réelle (mar. Villeneuve, mer. Pignan, jeu. Vic, ven. Pignan, sam. Villeneuve) via le domaine planning */
 const regularTypicalWeek = typicalWeek({
   locations: [pignan, vic, villeneuve],
   seasons: [{
@@ -36,24 +36,24 @@ const regularTypicalWeek = typicalWeek({
     priority: 0,
     isDefault: true,
     slots: [
+      { weekday: 2, locationId: 'l3', opensAt: '18:00', closesAt: null },
       { weekday: 3, locationId: 'l1', opensAt: '18:00', closesAt: null },
       { weekday: 4, locationId: 'l2', opensAt: '18:00', closesAt: null },
       { weekday: 5, locationId: 'l1', opensAt: '18:00', closesAt: null },
       { weekday: 6, locationId: 'l3', opensAt: '18:00', closesAt: null },
-      { weekday: 7, locationId: 'l3', opensAt: '18:00', closesAt: null },
     ],
   }],
   exceptions: [],
 }, '2026-11-25')
 
 const regularWeek = [
+  { date: '2026-11-24', weekday: 2, open: true, location: villeneuve, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
   { date: '2026-11-25', weekday: 3, open: true, location: pignan, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
   { date: '2026-11-26', weekday: 4, open: true, location: vic, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
   { date: '2026-11-27', weekday: 5, open: true, location: pignan, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
   { date: '2026-11-28', weekday: 6, open: true, location: villeneuve, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
-  { date: '2026-11-29', weekday: 7, open: true, location: villeneuve, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
+  { date: '2026-11-29', weekday: 7, open: false, location: null, opensAt: null, closesAt: null, seasonId: 's1', exception: null },
   { date: '2026-11-30', weekday: 1, open: false, location: null, opensAt: null, closesAt: null, seasonId: 's1', exception: null },
-  { date: '2026-12-01', weekday: 2, open: false, location: null, opensAt: null, closesAt: null, seasonId: 's1', exception: null },
 ]
 
 const baseSnapshot = {
@@ -242,7 +242,7 @@ describe('SEO & GEO services', () => {
 
   it('filtre les communes sans créneau régulier dans getCityPages et différencie les contenus locaux', () => {
     const pages = getCityPages(baseSnapshot)
-    expect(pages.map(p => p.slug)).toEqual(['pignan', 'vic-la-gardiole', 'villeneuve-les-maguelone'])
+    expect(pages.map(p => p.slug)).toEqual(['villeneuve-les-maguelone', 'pignan', 'vic-la-gardiole'])
     expect(pages.some(p => p.slug === 'laverune')).toBe(false)
     expect(pages.every(p => p.days.length > 0)).toBe(true)
 

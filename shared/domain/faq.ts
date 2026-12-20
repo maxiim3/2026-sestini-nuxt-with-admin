@@ -44,7 +44,7 @@ export function getFaqCategories(ctx: FaqContext = {}): FaqCategory[] {
         {
           id: 'comment-commander',
           question: `Comment commander une pizza chez ${brand} ?`,
-          answer: `Appelez le ${phone} dès 18h (et en général jusqu'à 20h30–21h selon l'affluence et notre stock de pâtons du soir). Indiquez-nous votre nom et pensez à vérifier l'emplacement du jour sur la page Nous trouver avant de vous déplacer. Vous pouvez aussi commander directement au camion, mais l'appel reste vivement conseillé, en particulier du vendredi au dimanche.`,
+          answer: `Appelez le ${phone} dès 18h (et en général jusqu'à 20h30–21h selon l'affluence et notre stock de pâtons du soir). Indiquez-nous votre nom et pensez à vérifier l'emplacement du jour sur la page Nous trouver avant de vous déplacer. Vous pouvez aussi commander directement au camion, mais l'appel reste vivement conseillé, en particulier le vendredi et le samedi.`,
         },
         {
           id: 'livraison-sur-place',

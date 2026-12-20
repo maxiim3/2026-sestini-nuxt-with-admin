@@ -44,7 +44,7 @@ const { t, locale } = useI18n()
       </h1>
 
       <p class="max-w-xl text-base text-prod-primary/90 sm:text-lg">
-        {{ locale === 'fr' ? 'Du mercredi au dimanche dès 18h près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.' : t('home.heroLead') }}
+        {{ locale === 'fr' ? 'Du mardi au samedi dès 18h près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.' : t('home.heroLead') }}
       </p>
 
       <SiteTonightBanner
