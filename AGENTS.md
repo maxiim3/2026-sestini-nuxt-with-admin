@@ -28,9 +28,14 @@ un historique : l'historique est géré par les révisions en base.
 - **Commits** : [Conventional Commits](https://www.conventionalcommits.org/fr/),
   vérifiés par commitlint. Types : `feat`, `fix`, `perf`, `refactor`, `content`,
   `docs`, `test`, `build`, `ci`, `chore`, `style`, `revert`. Description en français.
-- **Branches** : `main` (production) ← `preprod` ← `feat/*`, `fix/*`, `chore/*`.
-- **Versions** : release-please ouvre une PR de release sur `main` et génère le
-  `CHANGELOG.md`. SemVer, `0.x` jusqu'à la mise en ligne.
+- **Branches** : flux `feat/*`, `fix/*`, `chore/*` → PR vers `preprod` (CI +
+  Vercel Preview) → PR automatique `preprod` → `main` (`.github/workflows/promote-preprod.yml`)
+  → `release-please` sur `main`. Aucun push direct n'est autorisé sur `main` ni
+  sur `preprod`.
+- **Versions** : `release-please` ouvre une PR de release sur `main` et génère
+  le `CHANGELOG.md`. SemVer, `0.x` jusqu'à la mise en ligne. Le secret
+  `RELEASE_PLEASE_TOKEN` (Fine-Grained PAT) permet aux PRs automatiques
+  (promotion `preprod` → `main` et release-please) de déclencher `ci.yml`.
 - Nuxt 4 : le code client est dans `app/`, le serveur dans `server/`, le code
   partagé (types, schémas Zod, logique pure) dans `shared/`.
 - Texte de l'interface en français par défaut, traduit via `i18n/locales/`.
