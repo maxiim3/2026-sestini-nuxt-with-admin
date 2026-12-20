@@ -1,3 +1,4 @@
+import { resolveBrand } from './brand'
 import { formatPrice } from './money'
 import type { ScheduleLocation, TypicalDay, TypicalWeek } from './schedule'
 
@@ -37,9 +38,13 @@ export interface CityPageData {
   faq: CityFaqItem[]
 }
 
-const CITY_LOCAL_PROFILES: Record<string, CityLocalProfile> = {
+type CityLocalProfileTemplate = Omit<CityLocalProfile, 'intro'> & {
+  intro: (brand: string) => string
+}
+
+const CITY_LOCAL_PROFILES: Record<string, CityLocalProfileTemplate> = {
   'pignan': {
-    intro: 'Retrouvez le camion Sestini Pizza à Pignan, sur le parking de la Coopérative Oléicole, pour déguster nos pizzas artisanales de 31 cm cuites au feu de bois sur une pâte maison maturée de 24 h à 5 jours.',
+    intro: brand => `Retrouvez le camion ${brand} à Pignan, sur le parking de la Coopérative Oléicole, pour déguster nos pizzas artisanales de 31 cm cuites au feu de bois sur une pâte maison maturée de 24 h à 5 jours.`,
     accessNote: 'Installé sur le parking de la Coopérative Oléicole (1 Ancienne Route de Cournonterral), le camion est facile d\'accès en voiture avec un stationnement immédiat à deux pas du centre de Pignan.',
     montpellierDriveTime: '10–15 min depuis Montpellier Ovalie / Croix d\'Argent · 20–25 min depuis Montpellier Centre',
     nearbyCommunes: [
@@ -53,7 +58,7 @@ const CITY_LOCAL_PROFILES: Record<string, CityLocalProfile> = {
     localHighlight: 'Un rendez-vous pratique en milieu et fin de semaine pour les habitants de Pignan et des villages de l\'ouest montpelliérain. Vous avez 15 minutes de route ? Demandez une cuisson à 80 % à la commande pour terminer la pizza 2 à 3 minutes au four très chaud chez vous.',
   },
   'villeneuve-les-maguelone': {
-    intro: 'Le week-end, le camion Sestini Pizza vous accueille à Villeneuve-lès-Maguelone, sur le parking d\'Intermarché Super, avec ses pizzas au feu de bois façonnées à la main et garnies de produits frais, locaux et de saison.',
+    intro: brand => `Le week-end, le camion ${brand} vous accueille à Villeneuve-lès-Maguelone, sur le parking d'Intermarché Super, avec ses pizzas au feu de bois façonnées à la main et garnies de produits frais, locaux et de saison.`,
     accessNote: 'Stationné sur le parking d\'Intermarché Super (93 Rue des Troènes), l\'emplacement offre un grand parking gratuit et un accès direct depuis la D185, pratique au retour de la plage de Maguelone comme depuis le sud de Montpellier.',
     montpellierDriveTime: '10–15 min depuis Montpellier Près d\'Arènes / Sud · 15–20 min depuis Montpellier Centre',
     nearbyCommunes: [
@@ -67,7 +72,7 @@ const CITY_LOCAL_PROFILES: Record<string, CityLocalProfile> = {
     localHighlight: 'Idéal pour un samedi ou un dimanche soir convivial en famille ou entre amis à Villeneuve-lès-Maguelone, Lattes ou Mireval. L\'appel dès 18h est vivement conseillé le week-end afin de réserver votre créneau de retrait.',
   },
   'vic-la-gardiole': {
-    intro: 'Chaque jeudi soir, le camion Sestini Pizza fait étape à Vic-la-Gardiole, sur le parking de La Couleur des Saisons, pour des pizzas au feu de bois à emporter entre massif de la Gardiole, étangs et plages des Aresquiers.',
+    intro: brand => `Chaque jeudi soir, le camion ${brand} fait étape à Vic-la-Gardiole, sur le parking de La Couleur des Saisons, pour des pizzas au feu de bois à emporter entre massif de la Gardiole, étangs et plages des Aresquiers.`,
     accessNote: 'Situé sur le parking de La Couleur des Saisons (2 Chemin de la Source), le camion est accessible en quelques minutes depuis la D612 avec un stationnement simple juste devant le four à bois.',
     montpellierDriveTime: '15–20 min depuis Montpellier Sud / Près d\'Arènes · 20–25 min depuis Montpellier Centre',
     nearbyCommunes: [
@@ -97,8 +102,7 @@ export function citySlug(city: string): string {
 }
 
 function getBrandName(snap: CitySnapshotInput): string {
-  const brand = (snap.settings?.['site.brand'] ?? {}) as { name?: string }
-  return brand.name || 'Sestini Pizza'
+  return resolveBrand(snap.settings).name
 }
 
 function getPhone(snap: CitySnapshotInput): string {
@@ -138,9 +142,9 @@ function buildCityDescription(city: string, location: ScheduleLocation, days: Ci
   return `Camion pizza au feu de bois à ${city} : à emporter ${daysList} dès ${openingHour}. Commande au ${phone}.`
 }
 
-function buildLocalProfile(slug: string, city: string, location: ScheduleLocation): CityLocalProfile {
+function buildLocalProfile(slug: string, city: string, location: ScheduleLocation, brand: string): CityLocalProfile {
   const known = CITY_LOCAL_PROFILES[slug]
-  if (known) return known
+  if (known) return { ...known, intro: known.intro(brand) }
   return {
     intro: `Camion pizza au feu de bois à emporter à ${city}. Pâte maison maturée de 24 h à 5 jours, taille unique 31 cm, produits frais, locaux et de saison.`,
     accessNote: `Le camion s'installe à ${city}${location.name ? `, ${location.name}` : ''} (${location.address}, ${location.zip} ${city}).`,
@@ -184,7 +188,7 @@ export function getCityPages(snap: CitySnapshotInput): CityPageData[] {
   return snap.typicalWeek.byCity
     .filter(({ days }) => days.length > 0)
     .map(({ citySlug: slug, city, location, days }) => {
-      const local = buildLocalProfile(slug, city, location)
+      const local = buildLocalProfile(slug, city, location, brand)
       return {
         slug,
         city,

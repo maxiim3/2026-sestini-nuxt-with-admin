@@ -1,3 +1,5 @@
+import { DEFAULT_BRAND } from './brand'
+
 export type FaqCategoryId = 'commande' | 'pate-cuisson' | 'conservation' | 'boissons-paiement'
 
 export interface FaqItem {
@@ -26,7 +28,7 @@ export const GOOGLE_REVIEW_URL = 'https://g.page/r/CStzPiF6WEp3EAE/review'
 
 /** Catégories et questions/réponses fact-checkées (pâte, FODMAPs/gluten, cuisson 80 %, réchauffage, CSP) */
 export function getFaqCategories(ctx: FaqContext = {}): FaqCategory[] {
-  const brand = ctx.brandName || 'Sestini Pizza'
+  const brand = ctx.brandName || DEFAULT_BRAND.name
   const phone = ctx.phone || '07 88 52 91 78'
   const priceNote = ctx.priceRange
     ? ` Les pizzas de la carte actuelle sont proposées de ${ctx.priceRange}.`

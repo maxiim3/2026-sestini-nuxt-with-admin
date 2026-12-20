@@ -26,8 +26,12 @@ function changeLocale(event: Event) {
         >
           <SiteLogoMinify class="w-20 sm:w-24 md:w-36" />
         </NuxtLink>
-        <div class="flex items-center justify-center gap-2">
+        <div
+          v-if="contact.facebook || contact.instagram"
+          class="flex items-center justify-center gap-2"
+        >
           <a
+            v-if="contact.facebook"
             :href="contact.facebook"
             target="_blank"
             rel="noopener noreferrer"
@@ -40,6 +44,7 @@ function changeLocale(event: Event) {
             />
           </a>
           <a
+            v-if="contact.instagram"
             :href="contact.instagram"
             target="_blank"
             rel="noopener noreferrer"

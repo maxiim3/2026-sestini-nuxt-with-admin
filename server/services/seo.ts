@@ -1,6 +1,8 @@
+import { resolveBrand } from '../../shared/domain/brand'
 import { getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
 import { ALLERGEN_LABELS, DOUGH_ALLERGENS, type Locale } from '../../shared/domain/constants'
 import { ALCOHOL_LEGAL_NOTICE_FR, GOOGLE_REVIEW_URL } from '../../shared/domain/faq'
+import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
 import { formatPrice } from '../../shared/domain/money'
 import type { ScheduleLocation, TypicalGroup } from '../../shared/domain/schedule'
 import type { PizzaView, PublicSnapshot } from './catalog'
@@ -30,12 +32,7 @@ const NEIGHBORING_AREA_SERVED = [
 ]
 
 function brandInfo(snap: PublicSnapshot) {
-  const brand = (snap.settings['site.brand'] ?? {}) as { name?: string, shortName?: string, tagline?: string }
-  return {
-    name: brand.name || 'Sestini Pizza',
-    shortName: brand.shortName || 'Sestini',
-    tagline: brand.tagline || 'La pizza au feu de bois',
-  }
+  return resolveBrand(snap.settings)
 }
 
 function phoneRaw(snap: PublicSnapshot) {
@@ -233,11 +230,12 @@ export function menuJsonLd(snap: PublicSnapshot, siteUrl: string, locale: Locale
     },
   ].filter(s => s.items.length)
 
+  const brand = brandInfo(snap)
   return {
     '@context': 'https://schema.org',
     '@type': 'Menu',
     '@id': `${siteUrl}/la-carte#menu`,
-    'name': snap.menu ? `La carte ${snap.menu.name}` : 'La carte Sestini Pizza',
+    'name': snap.menu ? `La carte ${snap.menu.name}` : `La carte ${brand.name}`,
     'url': `${siteUrl}/la-carte`,
     'inLanguage': LOCALE_LANGUAGE_TAGS[locale] ?? 'fr-FR',
     'offeredBy': { '@id': `${siteUrl}/#restaurant` },
@@ -260,6 +258,11 @@ function formatPizzaLine(p: PizzaView) {
 }
 
 /** Fiche complète et citable du site pour les assistants IA (https://llmstxt.org) */
+export function renderLlmsTxt(snap: PublicSnapshot, siteUrl: string, options: { indexable: boolean }): string {
+  if (!options.indexable) return LLMS_TXT_DISABLED
+  return llmsTxt(snap, siteUrl)
+}
+
 export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
   const brand = brandInfo(snap)
   const contact = (snap.settings['site.contact'] ?? {}) as { instagram?: string, facebook?: string }

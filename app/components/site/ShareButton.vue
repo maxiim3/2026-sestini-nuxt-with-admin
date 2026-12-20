@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const brand = useBrand()
+const site = useSiteConfig()
 const supported = ref(false)
 
 onMounted(() => {
@@ -12,8 +13,9 @@ onMounted(() => {
 async function share() {
   if (!supported.value) return
   try {
+    const shareUrl = `${site.url.replace(/\/+$/, '')}/`
     await navigator.share({
-      url: 'https://www.sestini-pizza.fr/',
+      url: shareUrl,
       title: `${brand.value.name}, ${brand.value.tagline}.`,
       text: 'Des produits frais, locaux et de saison',
     })

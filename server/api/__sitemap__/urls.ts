@@ -1,7 +1,9 @@
 import { getCityPages } from '../../../shared/domain/city'
+import { isSiteLive } from '../../../shared/domain/indexation'
 import { loadPublicSnapshot } from '../../services/catalog'
 
-export default defineSitemapEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  if (!isSiteLive(process.env) || !getSiteConfig(event).indexable) return []
   const snap = await loadPublicSnapshot(await readyDb())
   const lastmod = snap.generatedAt
   return getCityPages(snap)
