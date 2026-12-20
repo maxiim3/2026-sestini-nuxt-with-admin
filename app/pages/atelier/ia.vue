@@ -36,8 +36,8 @@ async function copy(text: string) {
   toast.add({ title: 'Copié', color: 'success', icon: 'i-lucide-clipboard-check' })
 }
 
-const claudeCommand = computed(() => `claude mcp add --transport http sestini ${endpoint} --header "Authorization: Bearer ${created.value ?? '<VOTRE_JETON>'}"`)
-const jsonConfig = computed(() => JSON.stringify({ mcpServers: { sestini: { type: 'http', url: endpoint, headers: { Authorization: `Bearer ${created.value ?? '<VOTRE_JETON>'}` } } } }, null, 2))
+const claudeCommand = computed(() => `claude mcp add --transport http mich-pizza ${endpoint} --header "Authorization: Bearer ${created.value ?? '<VOTRE_JETON>'}"`)
+const jsonConfig = computed(() => JSON.stringify({ mcpServers: { 'mich-pizza': { type: 'http', url: endpoint, headers: { Authorization: `Bearer ${created.value ?? '<VOTRE_JETON>'}` } } } }, null, 2))
 
 const SCOPES = [
   { value: 'read', label: 'Lecture', description: 'Consulter la carte, les horaires, l\'audience.' },

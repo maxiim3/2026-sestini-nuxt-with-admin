@@ -29,8 +29,8 @@
   },
   "menu": {
     "title": "La carte",
-    "seoTitle": "La carte des pizzas au feu de bois · Sestini Pizza",
-    "seoDescription": "Découvrez la carte Sestini Pizza près de Montpellier : pizzas au feu de bois 31 cm, bases tomate, crème et spéciales, boissons et allergènes.",
+    "seoTitle": "La carte des pizzas au feu de bois · Mich Pizza",
+    "seoDescription": "Découvrez la carte Mich Pizza près de Montpellier : pizzas au feu de bois 31 cm, bases tomate, crème et spéciales, boissons et allergènes.",
     "subtitle": "Pizzas au feu de bois, à emporter",
     "selectCategory": "Sélectionnez une catégorie",
     "categoriesAria": "Catégories de la carte",
@@ -89,7 +89,7 @@
   },
   "findUs": {
     "title": "Nous trouver",
-    "subtitle": "Où trouver le camion Sestini ce soir et les jours suivants",
+    "subtitle": "Où trouver le camion Mich Pizza ce soir et les jours suivants",
     "thisWeek": "Les prochaines soirées",
     "closed": "Fermé",
     "mapTitle": "Carte de l'emplacement : {place}",

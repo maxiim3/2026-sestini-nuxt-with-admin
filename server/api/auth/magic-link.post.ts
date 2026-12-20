@@ -1,5 +1,6 @@
 import { and, eq, gt, sql } from 'drizzle-orm'
 import { z } from 'zod'
+import { DEFAULT_BRAND } from '../../../shared/domain/brand'
 import * as s from '../../database/schema'
 
 const body = z.object({
@@ -41,10 +42,10 @@ export default defineEventHandler(async (event) => {
   const name = user.name ?? ''
   await sendMail({
     to: email,
-    subject: 'Connexion à l\'atelier Sestini Pizza',
+    subject: `Connexion à l'atelier ${DEFAULT_BRAND.name}`,
     text: `Bonjour ${name},\n\nVoici votre lien de connexion (valable ${TTL_MINUTES} minutes, utilisable une seule fois) :\n${url}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.`,
     html: `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:auto;padding:32px;background:#0e1011;color:#fcf7ee;border-radius:16px">
-<p style="letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:#e0aa3e;margin:0 0 16px">Sestini Pizza · Atelier</p>
+<p style="letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:#e0aa3e;margin:0 0 16px">${DEFAULT_BRAND.name} · Atelier</p>
 <p>Bonjour ${name},</p>
 <p>Voici votre lien de connexion, valable ${TTL_MINUTES} minutes et utilisable une seule fois.</p>
 <p style="margin:28px 0"><a href="${url}" style="background:#e0aa3e;color:#0e1011;padding:14px 22px;border-radius:999px;text-decoration:none;font-weight:600">Se connecter</a></p>

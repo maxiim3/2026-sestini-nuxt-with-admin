@@ -29,8 +29,8 @@
   },
   "menu": {
     "title": "Il menù",
-    "seoTitle": "Il menù delle pizze al forno a legna · Sestini Pizza",
-    "seoDescription": "Scoprite il menù di Sestini Pizza vicino a Montpellier: pizze da 31 cm al forno a legna, basi pomodoro, panna e speciali, bevande e allergeni.",
+    "seoTitle": "Il menù delle pizze al forno a legna · Mich Pizza",
+    "seoDescription": "Scoprite il menù di Mich Pizza vicino a Montpellier: pizze da 31 cm al forno a legna, basi pomodoro, panna e speciali, bevande e allergeni.",
     "subtitle": "Pizze al forno a legna, da asporto",
     "selectCategory": "Selezionate una categoria",
     "categoriesAria": "Categorie del menù",
@@ -89,7 +89,7 @@
   },
   "findUs": {
     "title": "Dove siamo",
-    "subtitle": "Dove trovare il furgone Sestini stasera e nei prossimi giorni",
+    "subtitle": "Dove trovare il furgone Mich Pizza stasera e nei prossimi giorni",
     "thisWeek": "Prossime serate",
     "closed": "Chiuso",
     "mapTitle": "Mappa della posizione: {place}",

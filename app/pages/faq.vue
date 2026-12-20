@@ -30,7 +30,7 @@ const cityPages = computed(() => (data.value ? getCityPages(data.value) : []))
 
 usePageSeo({
   title: () => `FAQ — Questions fréquentes · ${brand.value.name}`,
-  description: 'Toutes les réponses sur Sestini Pizza près de Montpellier : commande dès 18h, pâte maturée et gluten, taille 31 cm, cuisson 80 %, réchauffage et boissons.',
+  description: () => `Toutes les réponses sur ${brand.value.name} près de Montpellier : commande dès 18h, pâte maturée et gluten, taille 31 cm, cuisson 80 %, réchauffage et boissons.`,
   og: 'editorial',
 })
 

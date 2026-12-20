@@ -1,3 +1,4 @@
+import { DEFAULT_BRAND } from '../../../shared/domain/brand'
 import { unsubscribeByToken } from '../../services/subscribers'
 
 function htmlPage(title: string, message: string) {
@@ -6,7 +7,7 @@ function htmlPage(title: string, message: string) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${title} — Sestini Pizza</title>
+  <title>${title} — ${DEFAULT_BRAND.name}</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #faf5ec; color: #14110f; margin: 0; padding: 2rem 1rem; display: grid; place-items: center; min-height: 100dvh; }
     main { max-width: 30rem; background: #fff; border: 1px solid #e6dccb; border-radius: 1rem; padding: 2rem; text-align: center; }
