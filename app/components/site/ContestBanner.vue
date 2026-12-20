@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { isContestFeatureEnabled } from '~~/shared/domain/contest'
+
 interface ActiveContest {
   slug: string
   title: string
@@ -7,9 +9,12 @@ interface ActiveContest {
   endsAt: string
 }
 
+const contestEnabled = isContestFeatureEnabled(useRuntimeConfig().public.features?.contest)
+
 const { data } = await useFetch<{ contest: ActiveContest | null }>('/api/public/contests/active', {
   key: 'public-active-contest',
   server: false,
+  immediate: contestEnabled,
 })
 
 const dismissed = ref(true)
@@ -44,7 +49,7 @@ function dismiss() {
   }
 }
 
-const visible = computed(() => Boolean(contest.value) && !dismissed.value)
+const visible = computed(() => contestEnabled && Boolean(contest.value) && !dismissed.value)
 </script>
 
 <template>

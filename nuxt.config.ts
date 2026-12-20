@@ -53,6 +53,9 @@ export default defineNuxtConfig({
       placeId: '',
     },
     public: {
+      features: {
+        contest: false,
+      },
       posthog: {
         key: '',
         host: 'https://eu.i.posthog.com',

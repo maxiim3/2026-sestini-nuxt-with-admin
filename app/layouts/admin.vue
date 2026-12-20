@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { isContestFeatureEnabled } from '~~/shared/domain/contest'
+
 const { user, clear } = useUserSession()
+const contestEnabled = isContestFeatureEnabled(useRuntimeConfig().public.features?.contest)
 const { data: drafts } = await useFetch('/api/admin/changesets', { query: { status: 'draft' }, key: 'admin-drafts' })
 
-const items = computed(() => ADMIN_NAV.map(item => ({
-  ...item,
-  badge: item.to === '/atelier/brouillons' && drafts.value?.length ? String(drafts.value.length) : undefined,
-})))
+const items = computed(() => ADMIN_NAV
+  .filter(item => contestEnabled || item.to !== '/atelier/jeux')
+  .map(item => ({
+    ...item,
+    badge: item.to === '/atelier/brouillons' && drafts.value?.length ? String(drafts.value.length) : undefined,
+  })))
 
 async function logout() {
   await clear()
