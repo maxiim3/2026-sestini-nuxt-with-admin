@@ -348,7 +348,7 @@ onBeforeUnmount(() => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="intro-rebrand-title"
-        class="grain fixed inset-0 z-[60] flex min-h-dvh w-full items-center justify-center overflow-x-hidden overflow-y-auto bg-[#0e1011]/[0.94] px-5 py-14 text-[#f9efd9]"
+        class="grain fixed inset-0 z-[60] flex min-h-dvh w-full items-center justify-center overflow-x-hidden overflow-y-auto bg-[#0e1011] px-5 py-14 text-[#f9efd9]"
         :class="{ 'intro-instant': instantPose || reducedMotion }"
       >
         <!-- Résumé complet accessible aux lecteurs d'écran avant la révélation des blocs visibles -->
