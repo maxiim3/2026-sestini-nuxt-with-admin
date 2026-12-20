@@ -1,7 +1,9 @@
 <script setup lang="ts">
+const { data } = useSite()
 const brand = useBrand()
 const contact = useContact()
 const { t, locale } = useI18n()
+const closure = computed(() => data.value?.closure ?? null)
 </script>
 
 <template>
@@ -54,6 +56,7 @@ const { t, locale } = useI18n()
 
       <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
         <SiteProdActionButton
+          v-if="!closure"
           :href="contact.phoneHref"
           variant="primary"
           icon="i-lucide-phone"
@@ -72,9 +75,16 @@ const { t, locale } = useI18n()
           track="home_where_clicked"
           placement="hero"
         >
-          Nous trouver
-          <br>
-          ce soir
+          <template v-if="closure">
+            Nos
+            <br>
+            emplacements
+          </template>
+          <template v-else>
+            Nous trouver
+            <br>
+            ce soir
+          </template>
         </SiteProdActionButton>
 
         <SiteProdActionButton

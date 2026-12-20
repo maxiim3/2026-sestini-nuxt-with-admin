@@ -6,6 +6,7 @@ const contact = useContact()
 
 /** Ce soir s'il reste du service, sinon le prochain jour ouvert */
 const nextOpening = computed(() => data.value?.nextOpening ?? null)
+const closure = computed(() => data.value?.closure ?? null)
 
 /** Semaine type (saison active, indépendante des vacances et exceptions) */
 const regularOpenDays = computed(() => data.value?.typicalWeek.days ?? [])
@@ -37,7 +38,48 @@ const closedDaysText = computed(() => {
       </p>
 
       <div
-        v-if="nextOpening"
+        v-if="closure"
+        class="w-full max-w-2xl border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-6 text-center text-prod-primary"
+      >
+        <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#e0aa3e]">
+          Fermeture exceptionnelle
+        </p>
+        <p class="mt-2 font-cinzel text-xl font-bold uppercase text-coconut-200 md:text-2xl">
+          {{ closure.title }}
+        </p>
+        <p
+          v-if="closure.note"
+          class="mt-2 text-sm text-prod-primary/85 md:text-base"
+        >
+          {{ closure.note }}
+        </p>
+        <div
+          v-if="nextOpening"
+          class="mt-5 border-t border-[#f9efd9]/15 pt-4"
+        >
+          <p class="text-xs font-semibold uppercase tracking-wide text-[#e0aa3e]">
+            Réouverture
+          </p>
+          <p class="mt-1 font-cinzel text-lg font-bold uppercase text-prod-primary md:text-xl">
+            {{ nextOpening.label }} ·
+            <NuxtLink
+              :to="`/${nextOpening.citySlug}`"
+              class="underline-offset-4 hover:underline"
+            >
+              {{ nextOpening.city }}
+            </NuxtLink>
+          </p>
+          <p class="mt-1 text-sm text-prod-primary/85 md:text-base">
+            <template v-if="nextOpening.location.name">
+              {{ nextOpening.location.name }} ·
+            </template>
+            {{ nextOpening.location.address }} · Dès {{ nextOpening.openingLabel }}
+          </p>
+        </div>
+      </div>
+
+      <div
+        v-else-if="nextOpening"
         class="w-full"
       >
         <p class="text-sm font-semibold uppercase text-prod-accent">
@@ -63,7 +105,10 @@ const closedDaysText = computed(() => {
         </ul>
       </div>
 
-      <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+      <div
+        v-if="!closure"
+        class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row"
+      >
         <SiteProdActionButton
           :href="contact.phoneHref"
           variant="primary"
@@ -104,7 +149,7 @@ const closedDaysText = computed(() => {
             <NuxtLink
               :to="`/${item.citySlug}`"
               class="flex h-full w-36 select-none flex-col items-center justify-center rounded-lg border border-prod-base-100 px-3 py-2 transition-colors hover:bg-prod-base-200 hover:text-prod-primary"
-              :class="nextOpening?.weekday === item.weekday ? 'bg-prod-base-100 text-prod-primary' : ''"
+              :class="!closure && nextOpening?.weekday === item.weekday ? 'bg-prod-base-100 text-prod-primary' : ''"
               data-track="home_planning_day_clicked"
               data-track-placement="ce-soir"
             >

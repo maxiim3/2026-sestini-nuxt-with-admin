@@ -45,3 +45,33 @@ export function formatHour(hhmm: string): string {
   const [h, m] = hhmm.split(':')
   return m && m !== '00' ? `${Number(h)}h${m}` : `${Number(h)}h`
 }
+
+const FRENCH_MONTHS = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+] as const
+
+/** « 2027-01-01 » → « 1er janvier », « 2027-01-04 » → « 4 janvier » */
+export function formatDayMonthFr(isoDate: string): string {
+  const [, m, d] = isoDate.split('-').map(Number) as [number, number, number]
+  const day = d === 1 ? '1er' : String(d)
+  return `${day} ${FRENCH_MONTHS[m - 1]}`
+}
+
+/** Nombre de jours entre deux dates AAAA-MM-JJ (to - from) */
+export function diffDays(from: string, to: string): number {
+  const [y1, m1, d1] = from.split('-').map(Number) as [number, number, number]
+  const [y2, m2, d2] = to.split('-').map(Number) as [number, number, number]
+  const ms = Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)
+  return Math.round(ms / 86_400_000)
+}

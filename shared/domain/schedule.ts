@@ -1,6 +1,6 @@
 import { citySlug, officialCity } from './city'
 import { type ExceptionKind, WEEKDAY_SLUGS, WEEKDAYS, type Weekday } from './constants'
-import { addDays, formatHour, isoDateInParis, isoWeekday, isWithin, timeInParis } from './dates'
+import { addDays, diffDays, formatDayMonthFr, formatHour, isoDateInParis, isoWeekday, isWithin, timeInParis } from './dates'
 
 export interface ScheduleLocation {
   id: string
@@ -224,12 +224,38 @@ export function typicalWeek(data: ScheduleData, date: string): TypicalWeek {
   }
 }
 
+/** Fermeture exceptionnelle active aujourd'hui (congés, événement…) */
+export interface ActiveClosure {
+  startsOn: string
+  endsOn: string
+  note: string | null
+  endsLabel: string
+  isSingleDay: boolean
+  /** « Fermé aujourd’hui » si la fermeture se termine aujourd’hui, sinon « Fermé jusqu’au <endsLabel> » */
+  title: string
+}
+
+export function activeClosure(state: Tonight): ActiveClosure | null {
+  const exception = state.today.exception
+  if (exception?.kind !== 'closed') return null
+  const endsLabel = formatDayMonthFr(exception.endsOn)
+  const endsToday = exception.endsOn === state.today.date
+  return {
+    startsOn: exception.startsOn,
+    endsOn: exception.endsOn,
+    note: exception.note?.trim() || null,
+    endsLabel,
+    isSingleDay: exception.startsOn === exception.endsOn,
+    title: endsToday ? 'Fermé aujourd’hui' : `Fermé jusqu’au ${endsLabel}`,
+  }
+}
+
 /** Prochaine ouverture à afficher au public (jamais d'heure de fermeture) */
 export interface NextOpening {
   date: string
   weekday: Weekday
   dayName: string
-  /** « Ce soir », « Demain soir » ou « Samedi soir » */
+  /** « Ce soir », « Demain soir », « Samedi soir » ou « Mardi 5 janvier » */
   label: string
   isTonight: boolean
   location: ScheduleLocation
@@ -239,11 +265,16 @@ export interface NextOpening {
   openingLabel: string
 }
 
-function relativeLabel(today: string, date: string, weekday: Weekday): string {
-  if (date === today) return 'Ce soir'
-  if (date === addDays(today, 1)) return 'Demain soir'
+function relativeLabel(today: string, date: string, weekday: Weekday, forceFullDate = false): string {
   const name = WEEKDAY_SLUGS[weekday]
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)} soir`
+  const capitalized = `${name.charAt(0).toUpperCase()}${name.slice(1)}`
+  const delta = diffDays(today, date)
+  if (forceFullDate || delta >= 7 || delta < 0) {
+    return `${capitalized} ${formatDayMonthFr(date)}`
+  }
+  if (delta === 0) return 'Ce soir'
+  if (delta === 1) return 'Demain soir'
+  return `${capitalized} soir`
 }
 
 /** Ce soir s'il reste du service, sinon le prochain jour ouvert */
@@ -251,11 +282,12 @@ export function nextOpening(state: Tonight): NextOpening | null {
   const { today, status, next } = state
   const day = today.open && today.location && status !== 'closed-now' ? today : next
   if (!day?.location) return null
+  const forceFullDate = today.exception?.kind === 'closed'
   return {
     date: day.date,
     weekday: day.weekday,
     dayName: WEEKDAY_SLUGS[day.weekday],
-    label: relativeLabel(today.date, day.date, day.weekday),
+    label: relativeLabel(today.date, day.date, day.weekday, forceFullDate),
     isTonight: day.date === today.date,
     location: day.location,
     city: officialCity(day.location.city),
