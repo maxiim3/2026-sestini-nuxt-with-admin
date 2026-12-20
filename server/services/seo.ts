@@ -106,7 +106,7 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
         '@id': id,
         'name': brand.name,
         'alternateName': [brand.shortName, `${brand.name} Montpellier`],
-        'description': `Camion pizza au feu de bois près de Montpellier depuis 2022. Pâte maison à maturation lente à froid (24 h à 5 jours), taille unique 31 cm, produits frais, locaux et de saison. Vente à emporter uniquement du mercredi au dimanche dès 18h (fin de service vers 20h30–21h selon l'affluence), pas de livraison.`,
+        'description': `Camion pizza au feu de bois près de Montpellier depuis 2022. Pâte maison à maturation lente à froid (24 h à 5 jours), taille unique 31 cm, produits frais, locaux et de saison. Vente à emporter uniquement du mardi au samedi dès 18h (fin de service vers 20h30–21h selon l'affluence), pas de livraison.`,
         'url': siteUrl,
         'logo': `${siteUrl}/icons/icon-512.png`,
         'image': `${siteUrl}/og/home-fr.jpg`,

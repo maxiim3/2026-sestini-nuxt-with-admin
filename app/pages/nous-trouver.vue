@@ -16,7 +16,7 @@ const contact = useContact()
 
 usePageSeo({
   title: () => (t('findUs.title') === 'Nous trouver' ? 'Nous trouver : emplacements et horaires du camion pizza' : `${t('findUs.title')} · ${brand.value.name}`),
-  description: () => `Où trouver le camion pizza au feu de bois ${brand.value.name} ce soir près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone, du mercredi au dimanche à partir de 18h. Commande par téléphone au ${contact.value.phone}.`,
+  description: () => `Où trouver le camion pizza au feu de bois ${brand.value.name} ce soir près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone, du mardi au samedi à partir de 18h. Commande par téléphone au ${contact.value.phone}.`,
   og: 'nous-trouver',
   canonicalPath: '/nous-trouver',
 })
@@ -62,7 +62,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
     </SiteProdSectionTitle>
 
     <p class="mx-4 max-w-2xl text-center text-base md:text-lg">
-      Nous sommes ouverts du mercredi au dimanche. Sélectionnez un jour pour voir l'emplacement et les horaires. L'heure de fin de service varie selon les soirs.
+      Nous sommes ouverts du mardi au samedi. Sélectionnez un jour pour voir l'emplacement et les horaires. L'heure de fin de service varie selon les soirs.
     </p>
 
     <Icon

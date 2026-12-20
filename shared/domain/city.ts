@@ -58,7 +58,7 @@ const CITY_LOCAL_PROFILES: Record<string, CityLocalProfileTemplate> = {
     localHighlight: 'Un rendez-vous pratique en milieu et fin de semaine pour les habitants de Pignan et des villages de l\'ouest montpelliérain. Vous avez 15 minutes de route ? Demandez une cuisson à 80 % à la commande pour terminer la pizza 2 à 3 minutes au four très chaud chez vous.',
   },
   'villeneuve-les-maguelone': {
-    intro: brand => `Le week-end, le camion ${brand} vous accueille à Villeneuve-lès-Maguelone, sur le parking d'Intermarché Super, avec ses pizzas au feu de bois façonnées à la main et garnies de produits frais, locaux et de saison.`,
+    intro: brand => `Le mardi et le samedi soir, le camion ${brand} vous accueille à Villeneuve-lès-Maguelone, sur le parking d'Intermarché Super, avec ses pizzas au feu de bois façonnées à la main et garnies de produits frais, locaux et de saison.`,
     accessNote: 'Stationné sur le parking d\'Intermarché Super (93 Rue des Troènes), l\'emplacement offre un grand parking gratuit et un accès direct depuis la D185, pratique au retour de la plage de Maguelone comme depuis le sud de Montpellier.',
     montpellierDriveTime: '10–15 min depuis Montpellier Près d\'Arènes / Sud · 15–20 min depuis Montpellier Centre',
     nearbyCommunes: [
@@ -69,7 +69,7 @@ const CITY_LOCAL_PROFILES: Record<string, CityLocalProfileTemplate> = {
       'Montpellier Près d\'Arènes & Sud (10–15 min)',
       'Montpellier Centre / Comédie (15–20 min)',
     ],
-    localHighlight: 'Idéal pour un samedi ou un dimanche soir convivial en famille ou entre amis à Villeneuve-lès-Maguelone, Lattes ou Mireval. L\'appel dès 18h est vivement conseillé le week-end afin de réserver votre créneau de retrait.',
+    localHighlight: 'Idéal pour un mardi ou un samedi soir convivial en famille ou entre amis à Villeneuve-lès-Maguelone, Lattes ou Mireval. L\'appel dès 18h est vivement conseillé le samedi soir afin de réserver votre créneau de retrait.',
   },
   'vic-la-gardiole': {
     intro: brand => `Chaque jeudi soir, le camion ${brand} fait étape à Vic-la-Gardiole, sur le parking de La Couleur des Saisons, pour des pizzas au feu de bois à emporter entre massif de la Gardiole, étangs et plages des Aresquiers.`,

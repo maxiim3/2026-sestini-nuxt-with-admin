@@ -50,8 +50,8 @@ const ARCHIVED_AT = '2026-10-20T00:00:00.000Z'
 
 export const SITE_SETTINGS = {
   'site.brand': {
-    name: 'Sestini Pizza',
-    shortName: 'Sestini',
+    name: 'Mich Pizza',
+    shortName: 'Mich',
     tagline: 'La pizza au feu de bois',
   },
   'site.contact': {
@@ -128,18 +128,18 @@ export async function seedDatabase(db: Database, options: SeedDatabaseOptions = 
 
     // Saisons : hors saison (par défaut) et été 7j/7
     const [horsSaison, ete] = await tx.insert(s.seasons).values([
-      { slug: 'hors-saison', name: 'Hors saison (mercredi → dimanche)', isDefault: true, priority: 0 },
+      { slug: 'hors-saison', name: 'Hors saison (mardi → samedi)', isDefault: true, priority: 0 },
       { slug: 'ete-2026', name: 'Été 2026 (7j/7)', startsOn: '2026-07-01', endsOn: '2026-08-15', priority: 10 },
     ]).returning()
 
     const slot = (seasonId: string, weekday: Weekday, locationId: string, closesAt: string) =>
       ({ seasonId, weekday, locationId, opensAt: '18:00', closesAt })
     await tx.insert(s.scheduleSlots).values([
+      slot(horsSaison!.id, 2, villeneuve!.id, '21:00'),
       slot(horsSaison!.id, 3, pignan!.id, '21:00'),
       slot(horsSaison!.id, 4, vic!.id, '21:00'),
       slot(horsSaison!.id, 5, pignan!.id, '22:00'),
       slot(horsSaison!.id, 6, villeneuve!.id, '22:00'),
-      slot(horsSaison!.id, 7, villeneuve!.id, '22:00'),
       slot(ete!.id, 1, pignan!.id, '21:00'),
       slot(ete!.id, 2, pignan!.id, '21:00'),
       slot(ete!.id, 3, pignan!.id, '21:00'),
