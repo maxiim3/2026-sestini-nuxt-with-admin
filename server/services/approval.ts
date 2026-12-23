@@ -17,11 +17,11 @@ type Allergens = Map<string, { name: string, allergens: string[] }>
 
 /** Allergènes affichés au public, fiche par fiche */
 export async function loadAllergens(tx: Tx): Promise<Allergens> {
-  const [pizzas, ingredients, desserts] = [
-    await loadPizzas(tx as unknown as Database),
-    await tx.select().from(s.ingredients),
-    await tx.select().from(s.desserts),
-  ]
+  const [pizzas, ingredients, desserts] = await Promise.all([
+    loadPizzas(tx as unknown as Database),
+    tx.select().from(s.ingredients),
+    tx.select().from(s.desserts),
+  ])
   return new Map([...pizzas, ...ingredients, ...desserts].map(r => [r.id, { name: r.name, allergens: r.allergens }]))
 }
 

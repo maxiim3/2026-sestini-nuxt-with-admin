@@ -44,6 +44,17 @@ export function useAdminWrite() {
   return { apply, pending }
 }
 
+let lastTurn: Promise<void> = Promise.resolve()
+/**
+ * Fait passer une requête après les précédentes. Relire un brouillon ouvre une
+ * transaction d'écriture : deux à la fois, ou une publication au même moment, se gêneraient.
+ */
+export function adminTurn(request: () => Promise<void>): Promise<void> {
+  const turn = lastTurn.then(request)
+  lastTurn = turn.catch(() => {})
+  return turn
+}
+
 /** Message lisible d'une erreur renvoyée par l'API de l'atelier */
 export function adminErrorText(error: unknown) {
   const err = error as { data?: { data?: { message?: string }, statusMessage?: string }, message?: string }

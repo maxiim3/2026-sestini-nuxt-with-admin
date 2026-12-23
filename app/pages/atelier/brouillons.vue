@@ -3,7 +3,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 useHead({ title: 'Brouillons · Atelier' })
 
 const tab = ref<'draft' | 'published' | 'discarded'>('draft')
-const { data, status, error, refresh } = await useFetch('/api/admin/changesets/review', { query: { status: tab }, key: 'admin-changesets', lazy: true })
+const { data, status, error, refresh } = await useFetch('/api/admin/changesets', { query: { status: tab }, key: 'admin-changesets', lazy: true })
 // En changeant d'onglet, les cartes de l'onglet précédent ne restent pas affichées sous le mauvais titre
 const shown = computed(() => data.value?.filter(c => c.status === tab.value) ?? [])
 const loaded = computed(() => Boolean(data.value) && (status.value !== 'pending' || shown.value.length > 0))
