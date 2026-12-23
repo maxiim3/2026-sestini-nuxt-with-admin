@@ -22,15 +22,23 @@ async function create() {
     form.name = ''
     await refresh()
   }
+  catch (error) {
+    toast.add({ title: 'Impossible de créer le jeton', description: adminErrorText(error), color: 'error', icon: 'i-lucide-triangle-alert' })
+  }
   finally {
     creating.value = false
   }
 }
 
 async function revoke(id: string) {
-  await $fetch(`/api/admin/tokens/${id}`, { method: 'DELETE' })
-  toast.add({ title: 'Jeton révoqué', color: 'neutral' })
-  await refresh()
+  try {
+    await $fetch(`/api/admin/tokens/${id}`, { method: 'DELETE' })
+    toast.add({ title: 'Jeton révoqué', color: 'neutral' })
+    await refresh()
+  }
+  catch (error) {
+    toast.add({ title: 'Impossible de révoquer le jeton', description: adminErrorText(error), color: 'error', icon: 'i-lucide-triangle-alert' })
+  }
 }
 
 async function copy(text: string) {
@@ -61,7 +69,11 @@ const SCOPES = [
           </h2>
         </template>
         <div class="space-y-4">
-          <UFormField label="Nom">
+          <UFormField
+            label="Nom"
+            help="Obligatoire pour créer le jeton."
+            required
+          >
             <UInput
               v-model="form.name"
               placeholder="Claude Code sur mon Mac"
