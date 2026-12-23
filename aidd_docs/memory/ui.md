@@ -15,6 +15,11 @@ Before designing or redesigning a public page, read [`docs/design-brief.md`](../
 - File-based Nuxt routing under `app/pages/` with `@nuxtjs/i18n` (`prefix_except_default`, default `fr`, localized slugs via page meta).
 - `/atelier/**` routes are protected by `app/middleware/admin.ts` and rendered client-only (`ssr: false`); `/print/[modele]` serves `@page` print templates.
 
+## Print (flyers, posters, visit cards)
+
+- Start from the Figma page [02 · Print — Saisons 2026](https://www.figma.com/design/nXMW6717QyRpaDVJzkUBIS/?node-id=2309-1638); the `/print/*` templates predate the Mich Pizza brand and are off-brand.
+- Decode every QR code on the exported file before delivery: it must open `https://www.mich-pizza.fr` (older Figma designs carry a `sestini-pizza.fr` code).
+
 ## Accessibility
 
 - Meet WCAG AA contrast and keyboard navigation; support `prefers-reduced-motion`, modal focus traps (`WelcomeModal`, `IntroRebrand.client.vue`), and `inert` background handling.

@@ -23,3 +23,4 @@
 
 - AI should auto commit: never without explicit user confirmation.
 - Confirm with the user before committing, pushing, opening pull requests, or merging.
+- `.claude/hooks/block-dangerous-git.sh` makes the user confirm each risky git command (`git push`, hard reset, forced clean or branch deletion): run it and let the prompt decide, never word a command to avoid it.
