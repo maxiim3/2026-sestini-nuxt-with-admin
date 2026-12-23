@@ -71,14 +71,17 @@ test('la carte : sections, filtres et allergènes', async ({ page }) => {
   await page.goto('/la-carte')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/la carte/i)
   const pizzas = page.locator('article[aria-labelledby^="pizza-"]')
-  await expect(pizzas).toHaveCount(16)
+  await expect(pizzas).toHaveCount(15)
+
+  // Aucune pizza du moment active : ni section ni filtre
+  await expect(page.getByRole('button', { name: 'Pizzas du Moment' })).toHaveCount(0)
 
   // Masquer les spéciales puis les réafficher
   const specialsToggle = page.getByRole('button', { name: 'Pizzas Spéciales' })
   await specialsToggle.click()
-  expect(await pizzas.count()).toBeLessThan(16)
+  expect(await pizzas.count()).toBeLessThan(15)
   await specialsToggle.click()
-  await expect(pizzas).toHaveCount(16)
+  await expect(pizzas).toHaveCount(15)
 
   // Les allergènes de la pâte sont rappelés une fois en tête de carte
   await expect(page.getByText(/contiennent du soja, du gluten et du lait/)).toBeVisible()
@@ -87,7 +90,7 @@ test('la carte : sections, filtres et allergènes', async ({ page }) => {
   await page.getByRole('button', { name: 'boissons' }).click()
   await expect(pizzas).toHaveCount(0)
   await page.getByRole('button', { name: 'pizzas' }).click()
-  await expect(pizzas).toHaveCount(16)
+  await expect(pizzas).toHaveCount(15)
 })
 
 test('versions traduites', async ({ page }) => {

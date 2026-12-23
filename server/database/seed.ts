@@ -198,20 +198,20 @@ export async function seedDatabase(db: Database, options: SeedDatabaseOptions = 
       })))
     }
 
-    // Pizzas du moment (La Tartufo active ; les autres archivées servent de modèles)
+    // Pizzas du moment (toutes archivées : elles servent de modèles à réactiver depuis l'atelier)
     await tx.insert(s.featuredPizzas).values(data.featured.map((f) => {
-      const active = f.pizza === 'la-tartufo'
+      const tartufo = f.pizza === 'la-tartufo'
       return {
         pizzaId: pizzaId.get(f.pizza)!,
-        title: active ? 'La Pizza du Moment' : f.title,
-        pitch: active
+        title: tartufo ? 'La Pizza du Moment' : f.title,
+        pitch: tartufo
           ? 'Crème de champignons, mozzarella Fior di Latte, jambon cuit à la truffe, burrata à la truffe, mâche et huile d\'olive à la truffe.'
           : `Archive : ${f.period}`,
         showOnHome: true,
         showOnMenu: true,
         showInModal: true,
         priority: 0,
-        archivedAt: active ? null : ARCHIVED_AT,
+        archivedAt: ARCHIVED_AT,
       }
     }))
 
