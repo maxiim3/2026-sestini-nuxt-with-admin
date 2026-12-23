@@ -23,3 +23,4 @@
 
 - AI should auto commit: never without explicit user confirmation.
 - Confirm with the user before committing, pushing, opening pull requests, or merging.
+- Never push, even once approved: `.claude/hooks/block-dangerous-git.sh` blocks `git push`, so give the user the exact command to run.
