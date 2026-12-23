@@ -55,8 +55,9 @@ describe('un humain doit valider les changements sensibles', () => {
     }, /retire 1 pizza/],
     ['modification en masse', async () => (await activeMenu()).items.slice(0, 6).map(i => ({ op: 'update', entity: 'pizza', id: i.pizzaId, data: { priceCents: 1000 } })), /6 fiches/],
     ['pizza du moment archivée sans remplaçante', async () => {
-      const f = (await db.select().from(schema.featuredPizzas)).find(x => !x.archivedAt)!
-      return [{ op: 'archive', entity: 'featured', id: f.id }]
+      const [f] = await db.select().from(schema.featuredPizzas)
+      await db.update(schema.featuredPizzas).set({ archivedAt: null }).where(eq(schema.featuredPizzas.id, f!.id))
+      return [{ op: 'archive', entity: 'featured', id: f!.id }]
     }, /archive/],
   ]
 

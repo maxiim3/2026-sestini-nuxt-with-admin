@@ -20,6 +20,8 @@ export interface FaqContext {
   brandName?: string
   phone?: string
   priceRange?: string
+  /** Une pizza du moment est en ligne */
+  hasFeatured?: boolean
 }
 
 export const ALCOHOL_LEGAL_NOTICE_FR = 'Vente à emporter uniquement — consommation d\'alcool sur place interdite (petite licence à emporter, art. L3331-3 CSP). Vente d\'alcool interdite aux mineurs (art. L3342-1). L\'abus d\'alcool est dangereux pour la santé, à consommer avec modération (art. L3323-4).'
@@ -33,6 +35,7 @@ export function getFaqCategories(ctx: FaqContext = {}): FaqCategory[] {
   const priceNote = ctx.priceRange
     ? ` Les pizzas de la carte actuelle sont proposées de ${ctx.priceRange}.`
     : ''
+  const featuredNote = ctx.hasFeatured ? ', sans oublier la Pizza du moment renouvelée régulièrement' : ''
 
   return [
     {
@@ -82,7 +85,7 @@ export function getFaqCategories(ctx: FaqContext = {}): FaqCategory[] {
         {
           id: 'bases-carte',
           question: 'Quelles bases de pizzas proposez-vous ?',
-          answer: 'Notre carte saisonnière s\'articule autour de trois familles : les pizzas base tomate, les pizzas base crème fraîche et les pizzas spéciales (base mozzarella, bufalina ou crèmes maison de saison comme le potimarron ou les champignons), sans oublier la Pizza du moment renouvelée régulièrement.',
+          answer: `Notre carte saisonnière s'articule autour de trois familles : les pizzas base tomate, les pizzas base crème fraîche et les pizzas spéciales (base mozzarella, bufalina ou crèmes maison de saison comme le potimarron ou les champignons)${featuredNote}.`,
         },
         {
           id: 'cuisson-80',

@@ -24,6 +24,7 @@ const faqContext = computed(() => ({
   brandName: brand.value.name,
   phone: contact.value.phone,
   priceRange: priceRange.value,
+  hasFeatured: Boolean(data.value?.featured.length),
 }))
 
 const categories = computed(() => getFaqCategories(faqContext.value))

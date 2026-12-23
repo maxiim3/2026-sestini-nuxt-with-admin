@@ -154,7 +154,7 @@ function buildLocalProfile(slug: string, city: string, location: ScheduleLocatio
   }
 }
 
-function buildCityFaq(brand: string, city: string, location: ScheduleLocation, days: CityDaySchedule[], phone: string, priceRange: string, local: CityLocalProfile): CityFaqItem[] {
+function buildCityFaq(brand: string, city: string, location: ScheduleLocation, days: CityDaySchedule[], phone: string, priceRange: string, hasFeatured: boolean, local: CityLocalProfile): CityFaqItem[] {
   return [
     {
       question: `Où se trouve le camion ${brand} à ${city} ?`,
@@ -174,7 +174,7 @@ function buildCityFaq(brand: string, city: string, location: ScheduleLocation, d
     },
     {
       question: `Quel est le prix et la taille des pizzas à ${city} ?`,
-      answer: `Toutes nos pizzas sont façonnées en taille unique d'environ 31 cm et proposées de ${priceRange}. Toute la carte (pizzas, Pizza du moment, boissons, suppléments et allergènes) est consultable sur la page La carte.`,
+      answer: `Toutes nos pizzas sont façonnées en taille unique d'environ 31 cm et proposées de ${priceRange}. Toute la carte (pizzas, ${hasFeatured ? 'Pizza du moment, ' : ''}boissons, suppléments et allergènes) est consultable sur la page La carte.`,
     },
   ]
 }
@@ -198,7 +198,7 @@ export function getCityPages(snap: CitySnapshotInput): CityPageData[] {
         description: buildCityDescription(city, location, days, phone),
         priceRange,
         local,
-        faq: buildCityFaq(brand, city, location, days, phone, priceRange, local),
+        faq: buildCityFaq(brand, city, location, days, phone, priceRange, Boolean(snap.featured?.length), local),
       }
     })
 }
