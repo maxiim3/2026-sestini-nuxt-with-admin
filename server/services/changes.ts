@@ -88,11 +88,10 @@ export function staleKeys(saved: Record<string, string>, current: Record<string,
 
 /** Noms des fiches citées par id dans les changements */
 export async function loadNames(tx: Tx | Database): Promise<Map<string, string>> {
-  const names = new Map<string, string>()
-  for (const table of [s.pizzas, s.ingredients, s.locations, s.menus, s.seasons]) {
-    for (const row of await tx.select({ id: table.id, name: table.name }).from(table)) names.set(row.id, row.name)
-  }
-  return names
+  // Ensemble : le client de la base les envoie en un seul aller-retour
+  const rows = await Promise.all([s.pizzas, s.ingredients, s.locations, s.menus, s.seasons]
+    .map(table => tx.select({ id: table.id, name: table.name }).from(table)))
+  return new Map(rows.flat().map(row => [row.id, row.name]))
 }
 
 /** Résumé avant/après de chaque changement réel */

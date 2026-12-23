@@ -73,6 +73,36 @@ test('un brouillon périmé ne propose plus que le rejet', async ({ page }) => {
   await operations(page, 'Retour', price(1150))
 })
 
+test('la liste s’affiche sans attendre la relecture, et rien ne se publie avant elle', async ({ page }) => {
+  await operations(page, 'Phrase A', [{ op: 'setSetting', key: 'site.pitch', value: { title: 'A' } }], 'draft')
+  await operations(page, 'Phrase B', [{ op: 'setSetting', key: 'site.pitch', value: { title: 'B' } }], 'draft')
+  // Chaque relecture attend le feu vert du test ; la première échoue (400 : un 500 est réessayé tout seul)
+  let release = () => {}
+  const green = new Promise<void>(resolve => release = resolve)
+  let asked = 0
+  await page.route('**/api/admin/changesets/review?*', async (route) => {
+    const first = asked++ === 0
+    await green
+    return first ? route.fulfill({ status: 400, json: { statusMessage: 'Base injoignable' } }) : route.continue()
+  })
+  await page.goto('/atelier/brouillons')
+  const cards = [page.getByLabel('Phrase A'), page.getByLabel('Phrase B')]
+  for (const card of cards) await expect(card.getByRole('button', { name: 'Publier' })).toBeDisabled()
+  expect(asked).toBe(1)
+
+  release()
+  await page.getByRole('button', { name: 'Réessayer' }).click()
+  for (const card of cards) await expect(card.getByRole('button', { name: 'Publier' })).toBeEnabled()
+
+  // Publier l'un périme l'autre, qui est relu aussitôt
+  await cards[0]!.getByRole('button', { name: 'Publier' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Publier maintenant' }).click()
+  await expect(cards[1]!.getByText('n\'est plus publiable')).toBeVisible()
+  await cards[1]!.getByRole('button', { name: 'Rejeter' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Rejeter le brouillon' }).click()
+  await expect(page.getByText('Aucun brouillon à valider.')).toBeVisible()
+})
+
 test('fermer ce soir puis rouvrir', async ({ page }) => {
   // Service toute la journée, pour que le test passe quels que soient le jour et l'heure
   const locationId = (await site(page)).locations[0].id

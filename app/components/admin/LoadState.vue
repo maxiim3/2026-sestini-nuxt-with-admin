@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Chargement, erreur avec nouvel essai, ou contenu : le même comportement sur chaque écran */
-defineProps<{ status: string, error?: unknown, hasData: boolean }>()
+withDefaults(defineProps<{ status: string, error?: unknown, hasData: boolean, rows?: number }>(), { rows: 3 })
 const emit = defineEmits<{ retry: [] }>()
 </script>
 
@@ -23,7 +23,7 @@ const emit = defineEmits<{ retry: [] }>()
     aria-label="Chargement"
   >
     <USkeleton
-      v-for="n in 3"
+      v-for="n in rows"
       :key="n"
       class="h-24 w-full"
     />

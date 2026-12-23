@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ChangesetView } from '~~/server/services/changesets'
+import type { ChangesetView, DraftReview } from '~~/server/services/changesets'
 
 const props = defineProps<{ changeset: ChangesetView }>()
 
@@ -14,11 +14,39 @@ function ask(action: 'publish' | 'discard') {
 }
 const isDraft = computed(() => props.changeset.status === 'draft')
 
+const review = ref<DraftReview | null>(null)
+const reviewError = ref<unknown>(null)
+const changes = computed(() => isDraft.value ? review.value?.changes : props.changeset.changes)
+
+let gone = false
+onBeforeUnmount(() => gone = true)
+/** Relecture demandée à chaque nouvelle liste : publier un brouillon peut en périmer un autre */
+async function loadReview() {
+  const { changeset } = props
+  review.value = null
+  reviewError.value = null
+  if (!isDraft.value) return
+  const outdated = () => gone || props.changeset !== changeset
+  try {
+    await adminTurn(async () => {
+      if (outdated()) return
+      const result = await $fetch('/api/admin/changesets/review', { query: { id: changeset.id } })
+      if (!outdated()) review.value = result
+    })
+  }
+  catch (error) {
+    if (!outdated()) reviewError.value = error
+  }
+}
+watch(() => props.changeset, loadReview, { immediate: true })
+
 async function decide() {
   const action = asking.value
   busy.value = true
   try {
-    await $fetch(`/api/admin/changesets/${props.changeset.id}`, { method: 'POST', body: { action } })
+    await adminTurn(async () => {
+      await $fetch(`/api/admin/changesets/${props.changeset.id}`, { method: 'POST', body: { action } })
+    })
     toast.add({ title: action === 'publish' ? 'Brouillon publié' : 'Brouillon rejeté', color: action === 'publish' ? 'success' : 'neutral' })
   }
   catch (error) {
@@ -48,17 +76,29 @@ async function decide() {
       </template>
     </p>
 
+    <div
+      v-if="isDraft && !review"
+      class="mt-3"
+    >
+      <AdminLoadState
+        :status="reviewError ? 'error' : 'pending'"
+        :error="reviewError"
+        :has-data="false"
+        :rows="1"
+        @retry="loadReview()"
+      />
+    </div>
     <UAlert
-      v-if="changeset.blocked"
+      v-else-if="review?.blocked"
       class="mt-3"
       color="error"
       variant="subtle"
       icon="i-lucide-triangle-alert"
       title="Ce brouillon n'est plus publiable"
-      :description="changeset.blocked"
+      :description="review.blocked"
     />
     <UAlert
-      v-else-if="changeset.needsHuman.length"
+      v-else-if="review?.needsHuman.length"
       class="mt-3"
       color="warning"
       variant="subtle"
@@ -70,7 +110,7 @@ async function decide() {
         Ce changement :
         <ul class="list-disc pl-5">
           <li
-            v-for="reason in changeset.needsHuman"
+            v-for="reason in review.needsHuman"
             :key="reason"
           >
             {{ reason }}
@@ -80,15 +120,15 @@ async function decide() {
     </UAlert>
 
     <AdminChangeDiff
-      v-if="changeset.status !== 'discarded' && (changeset.changes.length || !changeset.blocked)"
+      v-if="changes && changeset.status !== 'discarded' && (changes.length || !review?.blocked)"
       class="mt-3"
-      :changes="changeset.changes"
+      :changes="changes"
     />
 
     <div
       v-if="isDraft"
       class="mt-4 grid grid-cols-2 gap-2 sm:flex sm:justify-end"
-      :class="changeset.blocked ? 'grid-cols-1' : ''"
+      :class="review?.blocked ? 'grid-cols-1' : ''"
     >
       <UButton
         color="neutral"
@@ -100,7 +140,8 @@ async function decide() {
         @click="ask('discard')"
       />
       <UButton
-        v-if="!changeset.blocked"
+        v-if="!review?.blocked"
+        :disabled="!review"
         size="xl"
         block
         class="sm:w-auto"

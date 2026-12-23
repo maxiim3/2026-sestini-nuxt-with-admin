@@ -64,8 +64,10 @@ async function run() {
   const undoing = asking.value === 'undo'
   const action = tonight.value?.action
   try {
-    if (undoing) await $fetch(`/api/admin/changesets/${data.value!.lastChange!.id}/undo`, { method: 'POST' })
-    else await $fetch('/api/admin/tonight', { method: 'POST', body: { action, date: tonight.value!.date } })
+    await adminTurn(async () => {
+      if (undoing) await $fetch(`/api/admin/changesets/${data.value!.lastChange!.id}/undo`, { method: 'POST' })
+      else await $fetch('/api/admin/tonight', { method: 'POST', body: { action, date: tonight.value!.date } })
+    })
     toast.add({ title: undoing ? 'Changement annulé' : action === 'close' ? 'Fermeture publiée' : 'Réouverture publiée', color: 'success', icon: 'i-lucide-check' })
   }
   catch (e) {

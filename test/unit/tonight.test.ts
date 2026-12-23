@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import * as schema from '../../server/database/schema'
 import { loadScheduleData } from '../../server/services/catalog'
-import { loadChangesets, loadLastChange } from '../../server/services/changesets'
+import { loadChangesets, loadLastChange, reviewDraft } from '../../server/services/changesets'
 import { commitOperations, proposeChangeset, type Actor } from '../../server/services/operations'
 import { loadTonightControl, setTonight } from '../../server/services/tonight'
 import { resolveDay } from '../../shared/domain/schedule'
@@ -74,9 +74,11 @@ describe('relecture des changements', () => {
 
   it('un humain voit l’avant/après et pourquoi son accord est nécessaire', async () => {
     await proposeChangeset(db, 'Société', [{ op: 'setSetting', key: 'site.contact', value: { company: 'EI Mich' } }], agent)
-    const [draft] = await loadChangesets(db, 'draft', human)
-    expect(draft).toMatchObject({ title: 'Société', blocked: null, needsHuman: [expect.stringMatching(/mentions légales/)] })
-    expect(draft!.changes[0]!.fields).toEqual([{ label: 'company', before: expect.any(String), after: 'EI Mich' }])
+    const [draft] = await loadChangesets(db, 'draft')
+    expect(draft).toMatchObject({ title: 'Société', changes: [] })
+    const review = await reviewDraft(db, draft!.id, human)
+    expect(review).toMatchObject({ blocked: null, needsHuman: [expect.stringMatching(/mentions légales/)] })
+    expect(review.changes[0]!.fields).toEqual([{ label: 'company', before: expect.any(String), after: 'EI Mich' }])
   })
 
   it('un brouillon périmé ou devenu impossible n’empêche pas de voir les autres', async () => {
@@ -85,13 +87,14 @@ describe('relecture des changements', () => {
     await proposeChangeset(db, 'Périmé', price(1200), human)
     await proposeChangeset(db, 'Bon', [{ op: 'setSetting', key: 'site.pitch', value: { title: 'Z' } }], human)
     await commitOperations(db, 'Entre-temps', [...price(1300), { op: 'delete', entity: 'modalMessage', id: created.$m }], human)
-    const drafts = Object.fromEntries((await loadChangesets(db, 'draft', human)).map(d => [d.title, d.blocked]))
+    const drafts: Record<string, string | null> = {}
+    for (const d of await loadChangesets(db, 'draft')) drafts[d.title] = (await reviewDraft(db, d.id, human)).blocked
     expect(drafts).toEqual({ Impossible: expect.stringMatching(/introuvable/), Périmé: expect.stringMatching(/périmé/), Bon: null })
   })
 
   it('le dernier changement montre son avant/après et ce qui bloque son annulation', async () => {
-    expect(await loadLastChange(db, human)).toBeNull()
+    expect(await loadLastChange(db)).toBeNull()
     await commitOperations(db, 'Prix', price(1200), human)
-    expect(await loadLastChange(db, human)).toMatchObject({ title: 'Prix', blocked: null, changes: [{ name: 'La Margherita' }] })
+    expect(await loadLastChange(db)).toMatchObject({ title: 'Prix', blocked: null, changes: [{ name: 'La Margherita' }] })
   })
 })
