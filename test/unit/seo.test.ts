@@ -228,6 +228,18 @@ describe('SEO & GEO services', () => {
     expect(regina.suitableForDiet).toBeUndefined()
   })
 
+  it('ne mentionne aucune Pizza du moment quand aucune n’est active', () => {
+    const withoutFeatured = { ...baseSnapshot, featured: [] } as unknown as PublicSnapshot
+    const texts = (snap: PublicSnapshot) => [
+      llmsTxt(snap, SITE_URL),
+      JSON.stringify(menuJsonLd(snap, SITE_URL, 'fr')),
+      JSON.stringify(getCityPages(snap)),
+      JSON.stringify(faqPageJsonLd(SITE_URL, { hasFeatured: snap.featured.length > 0 })),
+    ]
+    for (const text of texts(baseSnapshot)) expect(text).toMatch(/pizza du moment/i)
+    for (const text of texts(withoutFeatured)) expect(text).not.toMatch(/pizzas? du moment/i)
+  })
+
   it('évite la duplication du nœud Restaurant sur cityPageJsonLd', () => {
     const pages = getCityPages(baseSnapshot)
     const pignanPage = pages.find(p => p.slug === 'pignan')!
