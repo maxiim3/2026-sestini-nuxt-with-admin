@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "mich-pizza": {
+      "type": "http",
+      "url": "${MICH_MCP_URL:-https://www.mich-pizza.fr/mcp}",
+      "headers": {
+        "Authorization": "Bearer ${MICH_MCP_TOKEN}"
+      }
+    }
+  }
+}

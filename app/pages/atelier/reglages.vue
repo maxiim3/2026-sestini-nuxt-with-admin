@@ -108,6 +108,36 @@ async function addUser() {
     adding.value = false
   }
 }
+// ─── Retrait ───
+type TeamMember = NonNullable<typeof users.value>[number]
+const toRemove = ref<TeamMember | null>(null)
+const removing = ref(false)
+const removeOpen = computed({
+  get: () => Boolean(toRemove.value),
+  set: (v) => {
+    if (!v) toRemove.value = null
+  },
+})
+const ownerCount = computed(() => users.value?.filter(u => u.role === 'owner').length ?? 0)
+const canRemove = (u: TeamMember) => isOwner.value && u.id !== user.value?.id && (u.role !== 'owner' || ownerCount.value > 1)
+
+async function removeUser() {
+  if (!toRemove.value) return
+  removing.value = true
+  try {
+    await $fetch(`/api/admin/users/${toRemove.value.id}`, { method: 'DELETE' })
+    toast.add({ title: 'Accès retiré', description: `${toRemove.value.email} ne peut plus se connecter.`, color: 'success', icon: 'i-lucide-user-minus' })
+    toRemove.value = null
+    await refreshUsers()
+  }
+  catch (error) {
+    const err = error as { data?: { data?: { message?: string }, statusMessage?: string } }
+    toast.add({ title: 'Impossible de retirer cette personne', description: err.data?.data?.message ?? err.data?.statusMessage ?? String(error), color: 'error', icon: 'i-lucide-triangle-alert' })
+  }
+  finally {
+    removing.value = false
+  }
+}
 </script>
 
 <template>
@@ -349,11 +379,23 @@ async function addUser() {
               {{ u.lastLoginAt ? `Dernière connexion le ${dateTimeFr(u.lastLoginAt)}` : 'Jamais connecté' }}
             </p>
           </div>
-          <UBadge
-            :color="u.role === 'owner' ? 'primary' : 'neutral'"
-            variant="subtle"
-            :label="ROLE_LABELS[u.role]"
-          />
+          <div class="flex items-center gap-2">
+            <UBadge
+              :color="u.role === 'owner' ? 'primary' : 'neutral'"
+              variant="subtle"
+              :label="ROLE_LABELS[u.role]"
+            />
+            <UButton
+              v-if="canRemove(u)"
+              size="xs"
+              color="error"
+              variant="ghost"
+              icon="i-lucide-user-minus"
+              label="Retirer"
+              :aria-label="`Retirer l'accès de ${u.name || u.email}`"
+              @click="toRemove = u"
+            />
+          </div>
         </li>
       </ul>
 
@@ -393,7 +435,7 @@ async function addUser() {
           />
         </div>
         <p class="text-xs text-stone-500">
-          Un éditeur peut modifier le contenu. Un propriétaire peut en plus ajouter des personnes.
+          Un éditeur peut modifier le contenu. Un propriétaire peut en plus ajouter ou retirer des personnes, et créer des jetons de publication.
         </p>
       </div>
       <p
@@ -403,5 +445,14 @@ async function addUser() {
         Seul un propriétaire peut ajouter des personnes.
       </p>
     </UCard>
+
+    <AdminConfirm
+      v-model:open="removeOpen"
+      :title="`Retirer l'accès de ${toRemove?.name || toRemove?.email} ?`"
+      description="Sa session est fermée et ses jetons IA cessent de fonctionner aussitôt. L'historique de ses modifications est conservé."
+      confirm-label="Retirer l'accès"
+      :loading="removing"
+      @confirm="removeUser"
+    />
   </AdminPage>
 </template>

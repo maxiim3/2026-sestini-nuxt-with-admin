@@ -5,12 +5,12 @@ import { translationsSchema, type Operation } from '../../../shared/schemas'
 export default defineMcpTool({
   name: 'add_schedule_exception',
   description: 'Ajoute une exception au planning : fermeture (un jour ou des vacances), lieu ponctuel (événement), horaires spéciaux, ou ouverture supplémentaire. Pour un lieu ponctuel inconnu, décrivez-le dans newLocation (il sera créé).',
-  inputSchema: {
+  inputSchema: strictInput({
     kind: z.enum(['closed', 'relocated', 'hours', 'extra']).describe('closed = fermé ; relocated = autre lieu ; hours = horaires spéciaux ; extra = ouverture exceptionnelle un jour normalement fermé'),
     startsOn: z.string().describe('AAAA-MM-JJ'),
     endsOn: z.string().describe('AAAA-MM-JJ (égal à startsOn pour un seul jour)'),
     locationId: z.string().optional().describe('Lieu existant (id ou slug, voir get_schedule)'),
-    newLocation: z.object({
+    newLocation: z.strictObject({
       name: z.string(),
       address: z.string(),
       city: z.string(),
@@ -23,7 +23,7 @@ export default defineMcpTool({
     note: z.string().optional().describe('Texte public, ex. « Congés annuels, retour le 6 janvier »'),
     i18n: translationsSchema,
     publish: z.boolean().default(false).describe(publishFlag.describe),
-  },
+  }),
   handler: async input => mcpCall('add_schedule_exception', input, 'write', async (ctx) => {
     const ops: Operation[] = []
     let locationId = input.locationId ?? null

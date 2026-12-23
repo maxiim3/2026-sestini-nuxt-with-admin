@@ -4,11 +4,11 @@ import { loadAdminMenus } from '../../services/admin'
 
 export default defineMcpTool({
   name: 'get_menu',
-  description: 'Carte détaillée (pizzas par section avec id, slug, base, prix en centimes, ingrédients avant/après cuisson, allergènes). Sans menuId : la carte active. Avec listOnly : la liste de toutes les cartes (actives, en préparation, archivées).',
-  inputSchema: {
+  description: 'Carte détaillée (pizzas par section avec id, slug, base, prix en centimes, ingrédients avant/après cuisson, allergens = total affiché au public, extraAllergens = la part ajoutée à la main). Sans menuId : la carte active. Avec listOnly : la liste de toutes les cartes (actives, en préparation, archivées).',
+  inputSchema: strictInput({
     menuId: z.string().optional().describe('Id ou slug de la carte'),
     listOnly: z.boolean().optional(),
-  },
+  }),
   annotations: { readOnlyHint: true },
   handler: async input => mcpCall('get_menu', input, 'read', async ({ db }) => {
     const menus = await loadAdminMenus(db)
@@ -31,6 +31,7 @@ export default defineMcpTool({
           avant: p.avant.map(i => i.name),
           apres: p.apres.map(i => i.name),
           allergens: p.allergens,
+          extraAllergens: p.extraAllergens,
           tags: p.tags,
           translated: Boolean(p.i18n?.en?.name || p.i18n?.en?.baseLabel),
         })),

@@ -1,6 +1,8 @@
+import { z } from 'zod'
 import type { TokenScope } from '../database/schema'
 import * as s from '../database/schema'
-import { commitOperations, proposeChangeset } from '../services/operations'
+import { commitOperations, HumanApprovalError, type OperationSource, proposeChangeset } from '../services/operations'
+import { toText } from '../services/changes'
 import type { McpAuth } from './mcp-auth'
 
 interface ToolContext {
@@ -9,6 +11,14 @@ interface ToolContext {
 }
 
 type ToolResult = { content: { type: 'text', text: string }[], isError?: boolean }
+
+/**
+ * Schéma d'entrée strict : un champ mal nommé est refusé au lieu d'être ignoré.
+ * Le SDK accepte un objet Zod, le toolkit ne type que la forme brute : d'où la conversion.
+ */
+export function strictInput<const T extends z.ZodRawShape>(shape: T): T {
+  return z.strictObject(shape) as unknown as T
+}
 
 /**
  * Exécute un outil MCP : vérifie la portée du jeton, journalise l'appel
@@ -31,32 +41,30 @@ export async function mcpCall(tool: string, input: unknown, scope: TokenScope, f
 }
 
 /**
- * Écriture depuis l'IA : brouillon par défaut (à valider dans l'atelier),
- * publication directe seulement si demandée ET autorisée par le jeton.
+ * Écriture depuis l'IA : brouillon par défaut (à valider dans l'atelier).
+ * Publication directe si demandée, autorisée par le jeton et sans effet sensible ;
+ * un changement sensible devient un brouillon qu'un humain doit publier.
  */
-export async function mcpWrite(ctx: ToolContext, title: string, operations: unknown[], publish = false) {
+export async function mcpWrite(ctx: ToolContext, title: string, operations: OperationSource, publish = false) {
   const actor = mcpActor(ctx.auth)
-  const origin = getRequestURL(useEvent()).origin
   if (publish) {
     requireScope(ctx.auth, 'publish')
-    const result = await commitOperations(ctx.db, title, operations, actor)
-    return {
-      status: 'published',
-      message: `Publié : ${title}. Visible sur le site d'ici une minute (cache).`,
-      changesetId: result.changesetId,
-      created: result.created,
-      revisions: result.revisions,
+    try {
+      const { changesetId, created, changes } = await commitOperations(ctx.db, title, operations, actor)
+      return { status: 'published', message: `Publié : ${title}. Visible sur le site d'ici une minute (cache).`, changesetId, created, changes: toText(changes ?? []) }
+    }
+    catch (error) {
+      if (!(error instanceof HumanApprovalError)) throw error
     }
   }
-  const changeset = await proposeChangeset(ctx.db, title, operations, actor)
-  return {
-    status: 'draft',
-    message: `Brouillon créé : ${title}. Il doit être validé dans l'atelier (${origin}/atelier/brouillons), ou publié avec l'outil decide_draft si votre jeton a la portée « publish ».`,
-    changesetId: changeset.id,
-    reviewUrl: `${origin}/atelier/brouillons`,
-  }
+  const { id, changes, needsHuman } = await proposeChangeset(ctx.db, title, operations, actor)
+  const reviewUrl = `${getRequestURL(useEvent()).origin}/atelier/brouillons`
+  const next = needsHuman.length
+    ? `Rien n'est en ligne : ce changement ${needsHuman.join(' ; ')}. Un humain doit le publier dans l'atelier (${reviewUrl}).`
+    : `Il doit être validé dans l'atelier (${reviewUrl}), ou publié avec decide_draft si votre jeton a la portée « publish ».`
+  return { status: 'draft', message: `Brouillon créé : ${title}. ${next}`, changesetId: id, needsHuman, changes: toText(changes), reviewUrl }
 }
 
 export const publishFlag = {
-  describe: 'true = publier immédiatement (jeton avec portée « publish » requis). Par défaut : brouillon à valider par un humain dans l\'atelier.',
+  describe: 'true = publier immédiatement (jeton avec portée « publish » requis ; un changement sensible reste un brouillon à valider par un humain). Par défaut : brouillon à valider par un humain dans l\'atelier.',
 }

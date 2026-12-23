@@ -22,6 +22,13 @@
       "when": 1795897683044,
       "tag": "0002_clever_mordo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797966472977,
+      "tag": "0003_changeset_base",
+      "breakpoints": true
     }
   ]
 }

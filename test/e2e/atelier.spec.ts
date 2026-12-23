@@ -20,6 +20,8 @@ test('connexion par lien magique puis modification publiée sur le site', async 
   const link = outbox[0].text.match(/https?:\/\/\S+/)[0]
   await page.goto(link)
   await expect(page).toHaveURL(/\/atelier$/)
+  await expect(page.getByRole('heading', { name: 'À valider' })).toBeVisible()
+  await page.goto('/atelier/vue-ensemble')
   await expect(page.getByText('Carte active')).toBeVisible()
 
   await page.goto('/atelier/carte')
@@ -68,4 +70,70 @@ test('connexion par lien magique puis modification publiée sur le site', async 
   const csvRes = await page.request.get('/api/admin/subscribers?format=csv')
   expect(csvRes.status()).toBe(200)
   expect(await csvRes.text()).toContain('test-e2e@sestini.local')
+})
+
+test('un agent se connecte au serveur MCP ; retirer son propriétaire coupe tout', async ({ page, request, browser, baseURL }) => {
+  const login = async (target: typeof page, email: string) => {
+    expect((await target.request.post('/api/auth/magic-link', { data: { email } })).status()).toBe(200)
+    const outbox = await (await request.get('/api/auth/dev-outbox')).json() as { to: string, text: string }[]
+    await target.goto(outbox.find(m => m.to === email)!.text.match(/https?:\/\/\S+/)![0])
+    await expect(target).toHaveURL(/\/atelier$/)
+  }
+  const tool = async (token: string, name: string, args: Record<string, unknown> = {}) => {
+    const res = await request.post('/mcp', {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json, text/event-stream' },
+      data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } },
+    })
+    if (res.status() !== 200) return { status: res.status(), text: '' }
+    const raw = await res.text()
+    const body = JSON.parse(raw.startsWith('{') ? raw : raw.split('\n').find(l => l.startsWith('data:'))!.slice(5))
+    return { status: 200, text: String(body.result?.content?.[0]?.text ?? JSON.stringify(body)) }
+  }
+
+  await login(page, 'maxiim3@proton.me')
+  const created = await page.request.post('/api/admin/tokens', { data: { name: 'e2e', scopes: ['write', 'publish'], expiresInDays: 1 } })
+  const { token } = await created.json()
+  expect(token).toMatch(/^mich_/)
+
+  const overview = JSON.parse((await tool(token, 'site_overview')).text)
+  expect(overview).toMatchObject({ access: { canPublish: true }, brand: { name: 'Mich Pizza' } })
+  expect((await tool(token, 'upsert_pizza', { idOrSlug: 'la-margherita', prix: 3 })).text).toMatch(/prix/)
+
+  const routine = JSON.parse((await tool(token, 'upsert_pizza', { idOrSlug: 'la-margherita', priceEuros: 13, publish: true })).text)
+  expect(routine.status).toBe('published')
+  const undone = JSON.parse((await tool(token, 'undo_change', { changesetId: routine.changesetId, publish: true })).text)
+  expect(undone.status).toBe('published')
+
+  const sensitive = JSON.parse((await tool(token, 'apply_operations', { title: 'Nouvelle société', operations: [{ op: 'setSetting', key: 'site.contact', value: { company: 'EI Test' } }], publish: true })).text)
+  expect(sensitive.status).toBe('draft')
+  expect((await tool(token, 'decide_draft', { changesetId: sensitive.changesetId, action: 'publish' })).text).toMatch(/validation humaine/)
+
+  // Le propriétaire valide dans l'atelier : seule la société change, le téléphone reste
+  await page.goto('/atelier/brouillons')
+  await expect(page.getByText('Votre accord est nécessaire')).toBeVisible()
+  await page.getByRole('button', { name: 'Publier' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Publier maintenant' }).click()
+  await expect(page.getByText('Brouillon publié').first()).toBeVisible()
+  const { settings } = await (await request.get('/api/public/site')).json()
+  expect(settings['site.contact']).toMatchObject({ company: 'EI Test', phone: '07 88 52 91 78' })
+
+  // Un éditeur ne crée pas de jeton de publication ; une fois retiré, il perd session et jetons
+  const email = 'editeur@sestini.local'
+  await page.request.post('/api/admin/users', { data: { email, name: 'Éditeur', role: 'editor' } })
+  const context = await browser.newContext({ baseURL })
+  const editor = await context.newPage()
+  await login(editor, email)
+  expect((await editor.request.post('/api/admin/tokens', { data: { name: 'x', scopes: ['publish'] } })).status()).toBe(403)
+  const own = await (await editor.request.post('/api/admin/tokens', { data: { name: 'x', scopes: ['write'] } })).json()
+  expect((await tool(own.token, 'site_overview')).status).toBe(200)
+
+  await page.goto('/atelier/reglages')
+  await page.getByRole('button', { name: 'Retirer l\'accès de Éditeur' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Retirer l\'accès' }).click()
+  await expect(page.getByText('Accès retiré').first()).toBeVisible()
+  expect((await tool(own.token, 'site_overview')).status).toBe(401)
+  expect((await editor.request.get('/api/admin/pizzas')).status()).toBe(401)
+  await editor.goto('/atelier')
+  await expect(editor).toHaveURL(/\/atelier\/connexion/)
+  await context.close()
 })

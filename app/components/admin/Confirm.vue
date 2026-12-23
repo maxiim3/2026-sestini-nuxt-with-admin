@@ -4,9 +4,11 @@ withDefaults(defineProps<{
   title: string
   description?: string
   confirmLabel?: string
+  /** « Retour » quand l'action confirmée est elle-même une annulation */
+  cancelLabel?: string
   color?: 'error' | 'warning' | 'primary'
   loading?: boolean
-}>(), { confirmLabel: 'Confirmer', color: 'error' })
+}>(), { confirmLabel: 'Confirmer', cancelLabel: 'Annuler', color: 'error' })
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ confirm: [] }>()
 </script>
@@ -18,14 +20,18 @@ const emit = defineEmits<{ confirm: [] }>()
     :description="description"
   >
     <template #footer>
-      <div class="flex w-full justify-end gap-2">
+      <div class="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <UButton
+          size="xl"
+          class="justify-center"
           color="neutral"
           variant="outline"
-          label="Annuler"
+          :label="cancelLabel"
           @click="open = false"
         />
         <UButton
+          size="xl"
+          class="justify-center"
           :color="color"
           :label="confirmLabel"
           :loading="loading"

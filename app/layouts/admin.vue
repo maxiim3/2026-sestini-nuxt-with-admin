@@ -6,12 +6,26 @@ const { user, clear } = useUserSession()
 const contestEnabled = isContestFeatureEnabled(useRuntimeConfig().public.features?.contest)
 const { data: drafts } = await useFetch('/api/admin/changesets', { query: { status: 'draft' }, key: 'admin-drafts' })
 
-const items = computed(() => ADMIN_NAV
-  .filter(item => contestEnabled || item.to !== '/atelier/jeux')
-  .map(item => ({
-    ...item,
-    badge: item.to === '/atelier/brouillons' && drafts.value?.length ? String(drafts.value.length) : undefined,
-  })))
+const route = useRoute()
+const isHome = computed(() => route.path.replace(/\/$/, '') === ADMIN_HOME.to)
+// Ouvert sur une page avancée, replié sur l'accueil ; l'utilisateur garde la main ensuite
+const advancedOpen = ref(!isHome.value)
+watch(isHome, home => home || (advancedOpen.value = true))
+
+const items = computed(() => {
+  const badge = drafts.value?.length ? String(drafts.value.length) : undefined
+  return [
+    { ...ADMIN_HOME, exact: true, badge },
+    {
+      label: 'Avancé',
+      icon: 'i-lucide-sliders-horizontal',
+      value: 'avance',
+      children: ADMIN_NAV
+        .filter(item => contestEnabled || item.to !== '/atelier/jeux')
+        .map(item => ({ ...item, badge: item.to === '/atelier/brouillons' ? badge : undefined })),
+    },
+  ]
+})
 
 async function logout() {
   await clear()
@@ -53,9 +67,12 @@ useHead({ htmlAttrs: { lang: 'fr' }, meta: [{ name: 'robots', content: 'noindex,
 
         <template #default="{ collapsed }">
           <UNavigationMenu
+            :model-value="advancedOpen ? ['avance'] : []"
+            type="multiple"
             :collapsed="collapsed"
             :items="items"
             orientation="vertical"
+            @update:model-value="v => advancedOpen = (v ?? []).includes('avance')"
           />
         </template>
 
