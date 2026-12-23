@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const contact = useContact()
+const closure = useClosure()
 
 const steps = [
   {
@@ -57,6 +58,7 @@ const steps = [
 
       <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
         <SiteProdActionButton
+          v-if="!closure"
           :href="contact.phoneHref"
           variant="primary"
           icon="i-lucide-phone"

@@ -152,7 +152,10 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           </li>
         </ul>
 
-        <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+        <div
+          v-if="!closure"
+          class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row"
+        >
           <SiteProdActionButton
             :href="contact.phoneHref"
             variant="primary"
@@ -180,7 +183,10 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           </SiteProdActionButton>
         </div>
 
-        <p class="text-center text-xs">
+        <p
+          v-if="!closure"
+          class="text-center text-xs"
+        >
           Cliquez sur l'itinéraire ci-dessus pour ouvrir dans Google Maps
         </p>
 

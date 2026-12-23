@@ -1,0 +1,11 @@
+# Codebase Map
+
+Only what the folder names do not say.
+
+- Every catalog, schedule, message and settings write, from HTTP or MCP, goes through `server/services/operations.ts`.
+- `server/plugins/database.ts` runs pending migrations on boot; an empty database is seeded by `server/database/seed.ts`.
+- `app/composables/useSite.ts` loads the one public snapshot shared by all pages, with contact and closure state derived from it.
+- `shared/schemas.ts` holds the operation schemas used by the admin, the API and MCP; `shared/domain/` holds pure logic.
+- `app/middleware/contest.global.ts` and `runtimeConfig.public.features.contest` keep the archived contest code switched off.
+- `server/routes/appeler.get.ts` is the call redirect used by the PWA shortcut and widget.
+- The shoot photos removed from the site (`public/images/neon/`) are in Git history at `712b91a`.

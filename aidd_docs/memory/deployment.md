@@ -1,0 +1,27 @@
+# Deployment
+
+## Pipeline
+
+- GitHub Actions (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main` and `preprod`: `commitlint` (PRs), `quality` (`lint`, `typecheck`, `test`, `build`), then `e2e` (Playwright Chromium with trace upload on failure).
+- Vercel deploys every branch as a preview URL and deploys `main` to production.
+
+## Environments
+
+- **Local**: `pnpm dev` with `.data/sestini.db` and in-memory `devOutbox` for magic links.
+- **Preview**: Vercel per-branch deployments (`preprod` and feature branches).
+- **Production**: Vercel from `main`, using Turso, Vercel Blob, Resend, and PostHog; public pages use ISR.
+
+## Release
+
+- `.github/workflows/release-please.yml` and `release-please-config.json` maintain a release PR on `main` updating `CHANGELOG.md` and `.release-please-manifest.json`.
+- Merging the release PR tags the SemVer release; rollback uses Vercel deployment rollback or reverting the commit on `main`.
+
+## Infrastructure
+
+- Vercel hosts the Nitro server and static/ISR assets; configuration lives in `nuxt.config.ts` (`routeRules`, `nitro`).
+- Go-live requires setting `MICH_SITE_LIVE=true` and `NUXT_SITE_URL` in Vercel followed by a full rebuild.
+
+## Monitoring
+
+- Failed CI Playwright traces upload as GitHub Actions artifacts (`playwright-traces`).
+- Production runtime logs live in Vercel (accessible via Vercel CLI or dashboard); audience metrics live in PostHog.

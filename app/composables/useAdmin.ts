@@ -44,8 +44,37 @@ export function useAdminWrite() {
   return { apply, pending }
 }
 
+/** Message lisible d'une erreur renvoyée par l'API de l'atelier */
+export function adminErrorText(error: unknown) {
+  const err = error as { data?: { data?: { message?: string }, statusMessage?: string }, message?: string }
+  const text = err?.data?.data?.message ?? err?.data?.statusMessage ?? err?.message ?? String(error)
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** Nom français de chaque type de fiche */
+export const ENTITY_LABELS: Record<string, string> = {
+  pizza: 'Pizza',
+  pizzaIngredients: 'Ingrédients d\'une pizza',
+  ingredient: 'Ingrédient',
+  menu: 'Carte',
+  menuItems: 'Composition de carte',
+  featured: 'Pizza du moment',
+  drink: 'Boisson',
+  supplement: 'Supplément',
+  dessert: 'Dessert',
+  location: 'Lieu',
+  season: 'Saison',
+  scheduleSlots: 'Semaine type',
+  scheduleException: 'Exception d\'horaires',
+  modalMessage: 'Message',
+  setting: 'Réglage',
+}
+
+export const ADMIN_HOME = { label: 'Accueil', icon: 'i-lucide-house', to: '/atelier' }
+
+/** Pages d'édition, regroupées sous « Avancé » */
 export const ADMIN_NAV = [
-  { label: 'Tableau de bord', icon: 'i-lucide-layout-dashboard', to: '/atelier' },
+  { label: 'Vue d\'ensemble', icon: 'i-lucide-layout-dashboard', to: '/atelier/vue-ensemble' },
   { label: 'La carte', icon: 'i-lucide-pizza', to: '/atelier/carte' },
   { label: 'Pizza du moment', icon: 'i-lucide-flame', to: '/atelier/pizza-du-moment' },
   { label: 'Ingrédients', icon: 'i-lucide-carrot', to: '/atelier/ingredients' },

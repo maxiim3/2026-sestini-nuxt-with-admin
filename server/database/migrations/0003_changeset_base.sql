@@ -1,0 +1,1 @@
+ALTER TABLE `changesets` ADD `base` text;

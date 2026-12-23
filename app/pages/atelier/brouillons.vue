@@ -2,45 +2,16 @@
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 useHead({ title: 'Brouillons · Atelier' })
 
-const toast = useToast()
 const tab = ref<'draft' | 'published' | 'discarded'>('draft')
-const { data, refresh } = await useFetch('/api/admin/changesets', { query: { status: tab }, key: 'admin-changesets' })
-const busy = ref<string | null>(null)
+const { data, status, error, refresh } = await useFetch('/api/admin/changesets/review', { query: { status: tab }, key: 'admin-changesets', lazy: true })
+// En changeant d'onglet, les cartes de l'onglet précédent ne restent pas affichées sous le mauvais titre
+const shown = computed(() => data.value?.filter(c => c.status === tab.value) ?? [])
+const loaded = computed(() => Boolean(data.value) && (status.value !== 'pending' || shown.value.length > 0))
 
-async function decide(id: string, action: 'publish' | 'discard') {
-  busy.value = id
-  try {
-    await $fetch(`/api/admin/changesets/${id}`, { method: 'POST', body: { action } })
-    toast.add({ title: action === 'publish' ? 'Brouillon publié' : 'Brouillon rejeté', color: action === 'publish' ? 'success' : 'neutral' })
-    await refresh()
-    await refreshNuxtData('admin-drafts')
-  }
-  catch (e) {
-    const err = e as { data?: { data?: { message?: string }, statusMessage?: string } }
-    toast.add({ title: 'Échec', description: err.data?.data?.message ?? err.data?.statusMessage, color: 'error' })
-    await refresh()
-  }
-  finally {
-    busy.value = null
-  }
-}
-
-const OP_LABELS: Record<string, string> = {
-  create: 'Créer',
-  update: 'Modifier',
-  archive: 'Archiver',
-  restore: 'Désarchiver',
-  delete: 'Supprimer',
-  setPizzaIngredients: 'Ingrédients de la pizza',
-  setScheduleSlots: 'Semaine type',
-  setMenuItems: 'Composition de la carte',
-  activateMenu: 'Mettre une carte en ligne',
-  setSetting: 'Réglage',
-  restoreRevision: 'Restaurer une révision',
-}
-function describe(op: Record<string, unknown>) {
-  const label = OP_LABELS[String(op.op)] ?? String(op.op)
-  return op.entity ? `${label} · ${op.entity}` : label
+const EMPTY = {
+  draft: 'Aucun brouillon à valider.',
+  published: 'Rien n\'a encore été publié.',
+  discarded: 'Aucun brouillon rejeté.',
 }
 </script>
 
@@ -60,77 +31,25 @@ function describe(op: Record<string, unknown>) {
       class="w-full max-w-md"
     />
 
-    <div class="space-y-4">
-      <UCard
-        v-for="cs in data"
-        :key="cs.id"
+    <div class="w-full max-w-3xl space-y-4">
+      <AdminLoadState
+        :status="status"
+        :error="error"
+        :has-data="loaded"
+        @retry="refresh()"
       >
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p class="font-semibold">
-              {{ cs.title }}
-            </p>
-            <p class="text-sm text-stone-500">
-              <UIcon
-                :name="cs.authorType === 'token' ? 'i-lucide-bot' : 'i-lucide-user'"
-                class="mr-1 inline size-3.5 align-[-2px]"
-              />
-              {{ cs.authorLabel }} · {{ dateTimeFr(cs.createdAt) }}
-              <template v-if="cs.decidedAt">
-                · {{ cs.status === 'published' ? 'publié' : 'rejeté' }} par {{ cs.decidedBy }}
-              </template>
-            </p>
-          </div>
-          <div
-            v-if="cs.status === 'draft'"
-            class="flex gap-2"
-          >
-            <UButton
-              color="neutral"
-              variant="outline"
-              label="Rejeter"
-              :loading="busy === cs.id"
-              @click="decide(cs.id, 'discard')"
-            />
-            <UButton
-              icon="i-lucide-send"
-              label="Publier"
-              :loading="busy === cs.id"
-              @click="decide(cs.id, 'publish')"
-            />
-          </div>
-        </div>
-        <UAlert
-          v-if="cs.error"
-          class="mt-3"
-          color="error"
-          variant="subtle"
-          :description="cs.error"
+        <AdminChangesetCard
+          v-for="cs in shown"
+          :key="cs.id"
+          :changeset="cs"
         />
-        <details class="mt-3">
-          <summary class="cursor-pointer text-sm text-stone-600">
-            {{ cs.operations.length }} opération{{ cs.operations.length > 1 ? 's' : '' }}
-          </summary>
-          <ol class="mt-2 space-y-2">
-            <li
-              v-for="(op, i) in cs.operations as Record<string, unknown>[]"
-              :key="i"
-              class="rounded-lg bg-stone-50 p-3 text-sm"
-            >
-              <p class="font-medium">
-                {{ describe(op) }}
-              </p>
-              <pre class="mt-1 overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs text-stone-600">{{ JSON.stringify(op.data ?? op, null, 2) }}</pre>
-            </li>
-          </ol>
-        </details>
-      </UCard>
-      <p
-        v-if="!data?.length"
-        class="py-12 text-center text-stone-500"
-      >
-        Rien ici pour le moment.
-      </p>
+        <p
+          v-if="!shown.length"
+          class="py-12 text-center text-stone-600"
+        >
+          {{ EMPTY[tab] }}
+        </p>
+      </AdminLoadState>
     </div>
   </AdminPage>
 </template>

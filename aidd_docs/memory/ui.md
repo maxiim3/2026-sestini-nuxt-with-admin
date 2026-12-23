@@ -1,0 +1,24 @@
+# UI
+
+Before designing or redesigning a public page, read [`docs/design-brief.md`](../../docs/design-brief.md): the owner's vision, the visitor's questions and the outline to get approved before any mockup.
+
+## Rules
+
+- Styling uses Tailwind CSS tokens in `app/assets/css/main.css` (`coconut`, `woodsmoke`, `spice`, `prod-*` for public; `charbon`, `farine`, `braise`, `tomate` for Atelier) and Nuxt UI (`app/app.config.ts`) for `/atelier`.
+- Self-hosted Fontsource fonts (`Inter Variable`, `Cinzel`, `Cinzel Decorative`) replace external font CDNs.
+- Reuse shared wrappers in `app/components/site/` (`ProdActionButton`, `ProdSectionTitle`, `TonightBanner`, `WelcomeModal`) and `app/components/admin/` (`AdminPage`, `Confirm`, `MediaPicker`, `TranslationsField`, `PublishBar`).
+- Track analytics declaratively with `data-track` attributes instead of calling `posthog.capture` directly (`scripts/check-vue-rules.mjs`).
+- Validate user inputs with Zod schemas (`shared/schemas.ts`) and keep all UI copy translated in `i18n/` (`fr`, `en`, `es`, `it`).
+
+## Routing
+
+- File-based Nuxt routing under `app/pages/` with `@nuxtjs/i18n` (`prefix_except_default`, default `fr`, localized slugs via page meta).
+- `/atelier/**` routes are protected by `app/middleware/admin.ts` and rendered client-only (`ssr: false`); `/print/[modele]` serves `@page` print templates.
+
+## Accessibility
+
+- Meet WCAG AA contrast and keyboard navigation; support `prefers-reduced-motion`, modal focus traps (`WelcomeModal`, `IntroRebrand.client.vue`), and `inert` background handling.
+
+## See a change
+
+- Run `pnpm dev` and inspect `http://localhost:3000` (public) or `http://localhost:3000/atelier` (admin).

@@ -13,6 +13,7 @@ import {
   validateBackup,
 } from '../../shared/backup'
 import type { MenuSection } from '../../shared/domain/constants'
+import { stable } from '../../shared/domain/stable'
 import type { EntityName, Operation } from '../../shared/schemas'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
@@ -136,16 +137,6 @@ function cleanI18n(value: unknown) {
     if (kept.length) out[locale] = Object.fromEntries(kept) as Record<string, string>
   }
   return Object.keys(out).length ? out : null
-}
-
-/** JSON à clés triées, pour comparer des valeurs sans dépendre de l'ordre des clés */
-function stable(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`
-  if (value && typeof value === 'object') {
-    return `{${Object.entries(value).filter(([, v]) => v !== undefined).sort(([a], [b]) => a.localeCompare(b))
-      .map(([k, v]) => `${JSON.stringify(k)}:${stable(v)}`).join(',')}}`
-  }
-  return JSON.stringify(value ?? null)
 }
 
 /** Absent, null et chaîne vide se valent, à toute profondeur (une cellule Excel vide ne distingue pas les trois) */
@@ -313,7 +304,7 @@ export function planImport(current: Backup, incoming: Backup): ImportPlan {
   for (const [key, value] of Object.entries(incoming.settings)) {
     const exists = key in current.settings
     if (exists && same('value', value, current.settings[key])) continue
-    operations.push({ op: 'setSetting', key, value })
+    operations.push({ op: 'setSetting', key, value, mode: 'replace' })
     changes.push({ section: 'settings', kind: exists ? 'update' : 'create', label: key })
   }
   for (const key of Object.keys(current.settings).filter(k => !(k in incoming.settings))) {

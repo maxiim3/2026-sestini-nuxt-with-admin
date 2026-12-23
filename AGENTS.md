@@ -4,13 +4,13 @@ Guide pour les agents (Claude Code, Codex…) qui travaillent sur ce dépôt.
 
 ## Le projet
 
-Site de **Sestini Pizza**, camion pizza au feu de bois près de Montpellier.
+Site de **Mich Pizza** (ex-Sestini Pizza, voir l'[ADR-0001](docs/adr/0001-migration-mich-pizza-et-garde-fous-lancement.md)), camion pizza au feu de bois près de Montpellier.
 Commande par téléphone ou directement au camion, retrait et paiement sur
 place, ni commande ni paiement en ligne. Le cahier des charges complet est dans [`docs/CDC.md`](docs/CDC.md).
 
 **Le contenu (carte, horaires, messages) ne se modifie pas dans le code.** Il
 vit en base et se pilote depuis l'admin (`/atelier`) ou le serveur MCP
-(`/mcp`). Ne réintroduis pas de données en dur ni de « code mort » pour garder
+(`/mcp`, connexion décrite dans [`docs/MCP.md`](docs/MCP.md)). Ne réintroduis pas de données en dur ni de « code mort » pour garder
 un historique : l'historique est géré par les révisions en base.
 
 ## Commandes
@@ -21,6 +21,7 @@ un historique : l'historique est géré par les révisions en base.
 | `pnpm build` | Build de production |
 | `pnpm lint` / `pnpm lint:fix` | ESLint (règles Nuxt + stylistic) |
 | `pnpm typecheck` | Vérification TypeScript (vue-tsc) |
+| `pnpm check:vue` | Règles des composants Vue |
 | `pnpm test` | Tests unitaires (Vitest) |
 
 ## Conventions
@@ -28,9 +29,14 @@ un historique : l'historique est géré par les révisions en base.
 - **Commits** : [Conventional Commits](https://www.conventionalcommits.org/fr/),
   vérifiés par commitlint. Types : `feat`, `fix`, `perf`, `refactor`, `content`,
   `docs`, `test`, `build`, `ci`, `chore`, `style`, `revert`. Description en français.
-- **Branches** : `main` (production) ← `preprod` ← `feat/*`, `fix/*`, `chore/*`.
-- **Versions** : release-please ouvre une PR de release sur `main` et génère le
-  `CHANGELOG.md`. SemVer, `0.x` jusqu'à la mise en ligne.
+- **Branches** : flux `feat/*`, `fix/*`, `chore/*` → PR vers `preprod` (CI +
+  Vercel Preview) → PR automatique `preprod` → `main` (`.github/workflows/promote-preprod.yml`)
+  → `release-please` sur `main`. Aucun push direct n'est autorisé sur `main` ni
+  sur `preprod`.
+- **Versions** : `release-please` ouvre une PR de release sur `main` et génère
+  le `CHANGELOG.md`. SemVer, `0.x` jusqu'à la mise en ligne. Le secret
+  `RELEASE_PLEASE_TOKEN` (Fine-Grained PAT) permet aux PRs automatiques
+  (promotion `preprod` → `main` et release-please) de déclencher `ci.yml`.
 - Nuxt 4 : le code client est dans `app/`, le serveur dans `server/`, le code
   partagé (types, schémas Zod, logique pure) dans `shared/`.
 - Texte de l'interface en français par défaut, traduit via `i18n/locales/`.
@@ -47,4 +53,22 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 
 ### Domain docs
 
-Single-context layout (`GLOSSARY.md` and `docs/adr/` at repo root). See `docs/agents/domain.md`.
+Single-context layout (`docs/adr/`). See `docs/agents/domain.md`.
+
+<!-- aidd_project_memory:start -->
+
+[aidd_docs/memory/api.md](aidd_docs/memory/api.md)
+[aidd_docs/memory/architecture.md](aidd_docs/memory/architecture.md)
+[aidd_docs/memory/auth.md](aidd_docs/memory/auth.md)
+[aidd_docs/memory/backlog.md](aidd_docs/memory/backlog.md)
+[aidd_docs/memory/codebase-map.md](aidd_docs/memory/codebase-map.md)
+[aidd_docs/memory/coding-assertions.md](aidd_docs/memory/coding-assertions.md)
+[aidd_docs/memory/database.md](aidd_docs/memory/database.md)
+[aidd_docs/memory/deployment.md](aidd_docs/memory/deployment.md)
+[aidd_docs/memory/ecosystem.md](aidd_docs/memory/ecosystem.md)
+[aidd_docs/memory/project-brief.md](aidd_docs/memory/project-brief.md)
+[aidd_docs/memory/testing.md](aidd_docs/memory/testing.md)
+[aidd_docs/memory/ui.md](aidd_docs/memory/ui.md)
+[aidd_docs/memory/vcs.md](aidd_docs/memory/vcs.md)
+
+<!-- aidd_project_memory:end -->

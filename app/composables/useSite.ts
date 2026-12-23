@@ -13,6 +13,12 @@ export type Site = NonNullable<Awaited<ReturnType<typeof useSite>>['data']['valu
 export type SitePizza = NonNullable<Site['menu']>['sections'][number]['pizzas'][number]
 export type SiteDay = Site['week'][number]
 
+/** Fermeture exceptionnelle en cours : toute action « Appeler » ou « Itinéraire » se masque (ADR-0001 §5) */
+export function useClosure() {
+  const { data } = useSite()
+  return computed(() => data.value?.closure ?? null)
+}
+
 /** Coordonnées de contact depuis les réglages */
 export function useContact() {
   const { data } = useSite()

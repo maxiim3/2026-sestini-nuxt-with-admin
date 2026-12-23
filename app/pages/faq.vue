@@ -8,6 +8,7 @@ defineI18nRoute({ locales: ['fr'] })
 const { data } = await useSite()
 const brand = useBrand()
 const contact = useContact()
+const closure = useClosure()
 const site = useSiteConfig()
 
 const priceRange = computed(() => {
@@ -129,11 +130,17 @@ useStructuredData('faq', () => faqPageJsonLd(site.url, faqContext.value))
           Une autre question ?
         </SiteProdSectionTitle>
         <p class="max-w-2xl text-sm leading-relaxed text-prod-primary/90 sm:text-base">
-          Appelez-nous directement pendant les heures d'ouverture au {{ contact.phone }} ou parcourez nos pages pratiques.
+          <template v-if="closure">
+            Le camion est fermé en ce moment. Parcourez nos pages pratiques.
+          </template>
+          <template v-else>
+            Appelez-nous directement pendant les heures d'ouverture au {{ contact.phone }} ou parcourez nos pages pratiques.
+          </template>
         </p>
 
         <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
           <SiteProdActionButton
+            v-if="!closure"
             :href="contact.phoneHref"
             variant="primary"
             icon="i-lucide-phone"

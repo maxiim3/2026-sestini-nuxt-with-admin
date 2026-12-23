@@ -281,6 +281,8 @@ export const changesets = sqliteTable('changesets', {
   title: text('title').notNull(),
   status: text('status', { enum: ['draft', 'published', 'discarded'] }).notNull().default('draft'),
   operations: text('operations', { mode: 'json' }).$type<unknown[]>().notNull(),
+  /** Empreinte des fiches touchées à la création du brouillon : sert à refuser un brouillon périmé */
+  base: text('base', { mode: 'json' }).$type<Record<string, string>>(),
   authorType: text('author_type').$type<ActorType>().notNull(),
   authorId: text('author_id'),
   authorLabel: text('author_label'),

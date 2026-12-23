@@ -36,6 +36,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm check:vue
       - run: pnpm typecheck
       - run: pnpm test --passWithNoTests
       - run: pnpm build
