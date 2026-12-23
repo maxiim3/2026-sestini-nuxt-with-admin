@@ -1,5 +1,114 @@
 # Changelog
 
+## [0.3.0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/compare/v0.2.0...v0.3.0) (2026-12-23)
+
+
+### Nouveautés
+
+* **accueil:** section Commander repensée ([c060b4c](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/c060b4cc52d3a22100bdfed983e4cadb4b9e6429))
+* **admin,ui:** câbler réglages marque, abonnés CSV, avis Google et micro-animations ([b4a3fb2](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/b4a3fb2cc3589020aed6705778aeea7db378112c))
+* **admin:** ajouter l'auto-complétion combobox sur les ingrédients des pizzas ([fbe8431](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/fbe84310561c0ecbb62a8e1c9557455b7e55cdaa))
+* **atelier:** fiabiliser les agents et recentrer l'accueil sur le mobile ([1ef30ad](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/1ef30ad699155f79a340053a8e98a31eaa852238))
+* **atelier:** fiabiliser les agents et recentrer l'accueil sur le mobile ([74f82b8](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/74f82b8fd8b84713153a0ae34892137a6877ce4d))
+* **atelier:** messages en bandeau, champ « Société » dans les réglages ([d3f47ef](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/d3f47ef739e7fd26b833da9047802ffe332b570a))
+* **atelier:** sauvegarde du contenu, export et import en JSON et Excel ([bc0f836](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/bc0f836b8149878b3a3614d0e6da665de226e437))
+* **atelier:** sauvegarde du contenu, export et import en JSON et Excel ([62ffb5b](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/62ffb5b46f6f779b4ca3d47a601b14b77b883685))
+* **brand:** intégrer le logo Mich Pizza depuis Figma ([#60](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/60)) ([d53bb5f](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/d53bb5fdafc8fdf437df25c2dc86a834afe6532c))
+* **brand:** régénérer les icônes PWA, images OG et screenshots Mich Pizza ([#63](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/63)) ([9351285](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/9351285d2eb8342e14e82f2d68744e4c1910584c))
+* **emails:** ajouter collecte d'emails, réglage marque et maj seed ([1a5a10e](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/1a5a10e159411a8b97d0b751c10d8dfc09ad6e7b))
+* **geo:** ajouter pages FAQ, savoir-faire, Montpellier et tests SEO ([672315d](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/672315d68c2a899ef1b47a68709f2ee50af93d9f))
+* **horaires:** passer le planning hors saison du mardi au samedi (Villeneuve mar/sam) ([1158590](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/115859034963c572c70c9a74410a026985add35c))
+* **i18n:** mettre à jour les textes publics, print, atelier et e-mails pour Mich Pizza ([#62](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/62)) ([8dadea9](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/8dadea93a87a82320def95233b7cf54f62219b1e))
+* **intro:** ajouter l'animation de transition Sestini Pizza vers Mich Pizza ([#66](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/66)) ([6e07909](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/6e07909b81dbef1754d56b5f8fc787374e62a8e8))
+* **jeu,carte:** scène 3D festive Grand Jeu de Noël et filtres sticky sur la carte ([1afda5b](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/1afda5ba7cca337b824186b2847a7c5263b0da90))
+* **jeu:** ajoute le moteur natif Grand Jeu de Noël, schéma Drizzle et APIs ([2c61911](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/2c619111d065c5cad079b60b661219e390c8e60c))
+* **jeu:** ajoute les pages publiques, le bandeau et l’écran caisse atelier ([53c3e42](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/53c3e42e5c11787c3237bf1564aa953277239bf8))
+* **jeu:** désactiver le Grand Jeu de Noël par défaut ([#58](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/58)) ([0b4be1f](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/0b4be1f8089c4a4e13a7d672160023304ae68a17))
+* **jeu:** refonte « Nuit d'Or & Feu de Bois » de la page Grand Jeu de Noël ([0874d44](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/0874d44f03477d80e9c14d95f6866e840cfd88c7))
+* **layout:** porter header, footer, barre d'appel, bannière ce soir et modale bienvenue ([6b2d189](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/6b2d1899add41d26f451626b1755dc520834b486))
+* **legal:** adapter les mentions légales à la marque active Mich Pizza ([#59](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/59)) ([0f2ed3c](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/0f2ed3c2ff499ea3f99038790e5d7562bcf99388))
+* **mich-pizza:** intégrer les lots P0 de migration Mich Pizza ([#56](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/56), [#57](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/57), [#58](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/58), [#59](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/59), [#60](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/60), [#62](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/62), [#63](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/63)) ([5d21e27](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/5d21e27ee6657933f9b01415c770e2ff1bdf3197))
+* **nous-trouver:** la carte s'ouvre sous la soirée choisie sur mobile ([331a732](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/331a73228122068fed90083071933a2bedb541e6))
+* **pages:** porter accueil, la carte, nous trouver et pages villes prod ([4fc5647](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/4fc56479328be720e3fdf0288198e2e8e2176152))
+* **schedule:** afficher l'état congés et la date de réouverture ([#70](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/70)) ([83ab0d9](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/83ab0d96610641e994daa1c91898e1213811c264))
+* **seo:** ajouter la garde MICH_SITE_LIVE et centraliser la marque Mich Pizza ([#56](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/56), [#57](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/57)) ([2e3cf2c](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/2e3cf2c0b25bd9f269b61440702a9be0309a8a44))
+* **site,atelier:** portage design prod, perf/a11y, SEO/GEO et Grand Jeu de Noël ([00ae5f4](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/00ae5f4381855f585c8dcf3bd2c6f01f96856973))
+* **site:** bouton d'essai pour la police des titres ([5b9a9b0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/5b9a9b0020048defe019557a52b0b86364cab9ef))
+* **site:** lettrage et logo rond du site d'origine ([a876e13](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/a876e132d1f2ec8a0f57ad8a5a7a5fd4a5b8c320))
+* **site:** mode hybride par défaut pour les titres ([066c90d](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/066c90d1317dab4ee0290e920c759cb501dc2cea))
+* **site:** niveaux de titres et mode hybride pour l'essai Cinzel ([cae492e](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/cae492eb3d805065a8d26badd15d6e82b2fa121f))
+* **site:** photos provisoires des pizzas et lien LinkedIn ([ba8e1b8](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/ba8e1b86a2a2356c19641f4c1636e43f14a36b20))
+* **site:** police des titres hybride, définitive ([a8289ad](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/a8289adc4dcecf4f4bc03f44024ec4282d0587d6))
+* **site:** refonte « Crema & Nero » et accueil unique ([74507bd](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/74507bd6e88065a2a37cf5675f0877ab3ce25f7c))
+* **site:** refonte « Crema & Nero » et accueil unique ([8f953b9](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/8f953b959890a51d0000ada7e57ffa6ce65bd6e1))
+* **socle:** ajouter thème prod, logos SVG, domaine villes, avis Google et parité PostHog ([3406788](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/3406788e8dbd6bf8c54ffc602a717cc04eaea4e9))
+
+
+### Corrections
+
+* **a11y:** corriger contrastes, ARIA, bandeau d'annonce et modale accessible ([eb5e60f](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/eb5e60ff1e2feda3c095d60905d227e196332c70))
+* **accueil:** photo d'accueil à la bonne hauteur sur mobile ([7494411](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/74944113eedffaf1826566370c02ba0137821461))
+* **atelier:** clarifier la page des jetons et mettre à jour les consignes des agents ([c9b9d7f](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/c9b9d7f39222a8407dc69ea3ecfbf92b75daab4d))
+* **atelier:** expliquer le bouton de jeton grisé et afficher les erreurs ([1e9143b](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/1e9143ba6f29d91b270bcc8eebd19d6a35c2ac26))
+* **atelier:** import de sauvegarde réservé au propriétaire ([0bf8251](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/0bf8251fe2a51994b4f604eb3a3043974d55ac03))
+* **atelier:** les pages de l'atelier défilent au lieu d'écraser leurs blocs ([af97a38](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/af97a38d7c4719a44dd2d58e93ff6ba6cd264ba4))
+* **atelier:** une mise à jour partielle n'écrase plus les autres champs ([8f5f557](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/8f5f5577adf90eb57fb19dcdc4be4c4d190ef015))
+* **atelier:** une mise à jour partielle n'écrase plus les autres champs ([5069211](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/5069211eb84227ae0c5198a04029cfafe0ac9889))
+* **avis:** afficher des étoiles pleines sur les avis Google ([365aba8](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/365aba883d7bfa4800ba517c00216a31d1c37eda))
+* **carte:** barre de filtres sticky sous le header, sans saut de scroll ([2a1b939](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/2a1b939fe486ed04ed024f90f68dfb14d3030436))
+* **horaires:** approfondir la projection semaine type et corriger l’affichage vacances ([b9bbb89](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/b9bbb895b0cd586721b0a3e33153d64558781326))
+* **impression:** l'affiche de fermeture s'imprime avec un texte saisi ([250b1f4](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/250b1f4abcbfa796a65c81be8245fb3b19544891))
+* **l9:** corriger les P0 Opus/Grok sur le jeu, Workbox et renseigner le SIRET ([bb105fc](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/bb105fcde12fc5fa873545e748fef65a14f61e35))
+* la commande se fait par téléphone ou directement au camion ([9e142a6](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/9e142a6098edabec43c3a3bd50b505a6543dc8d1))
+* **medias:** lit aussi BLOB_READ_WRITE_TOKEN créé par Vercel ([d138f6d](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/d138f6da10c307eea82e9459998bab417509cc93))
+* ne plus annoncer de pizza du moment quand aucune n'est active ([b6a729c](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/b6a729cfaf1f0549ee465cdb77fdc6eaf6fc9c81))
+* **print,test:** consommer byLocation dans PrintWeek et tester la coupure 22h ([781b48d](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/781b48dec2952724559919ba4ad3536bfc201c47))
+* **prod:** corriger avis Google, résilience villes, logos SVG, suppléments et revue Opus ([5591f70](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/5591f70a67062bb4652b77efad20ee18dfc73b48))
+* retirer La Pesto d'Inverno et la pizza du moment par défaut ([ddbc75a](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/ddbc75a6508675cdae7bf7f3bb82af164fde9447))
+* **scripts:** sécuriser la fermeture Chromium et corriger les captures mobiles ([#63](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/63)) ([f972984](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/f972984fb14f00910219d9e661f3d68d19e88799))
+* **seo:** corriger canonicals, JSON-LD, llms.txt, sitemap et carte SSR ([9dc6455](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/9dc6455aad224bbb94ab8c904a6074616ce8ddd1))
+* **site:** accueil sans photos de pizzas ([2e1f759](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/2e1f759f1e2726b4a6e44d7dc8723a1505917b02))
+* **site:** logo « Sestini PIZZA » entier dans l'en-tête et le pied de page ([7e1d1e3](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/7e1d1e312b56c7e37343b162d2ec6c5ce3eb0499))
+* **site:** masquer Appeler et Itinéraire pendant une fermeture ([a10e02a](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/a10e02a88546aa0be554e3acfe69f9749d652f34))
+* **site:** masquer Appeler et Itinéraire pendant une fermeture ([e057b72](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/e057b72b8a7bb33d93cbcda06eae7f5ad33dc1e6))
+* **types:** corriger les erreurs typecheck CI sur avis, règlement et jeu ([8eb2b3d](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/8eb2b3d9b3abf6c28ae3bec81a884dee2802238c))
+* une image de pizza peut être un chemin du site ([bdf7a6a](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/bdf7a6aab3fd6e4ceccb44457bc255487548c3fd))
+
+
+### Performances
+
+* réduire le JS critique, optimiser l'image héro, les polices et le cache ([485ee25](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/485ee25fc7328bc5542ee13cbdc587b99da30007))
+
+
+### Contenu
+
+* **accueil:** commander par téléphone ou sur place ([802eadf](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/802eadf75f6f19f07d2aa1ba9579ac6d66ecbca0))
+* retirer La Pesto d'Inverno et la pizza du moment active du seed ([516e6cf](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/516e6cf7c1fa5dd7ceda9b18d58b722eabdd63e6))
+
+
+### Refactorisation
+
+* **horaires:** approfondir la projection semaine type et prochaine ouverture ([85339ba](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/85339ba508ccf9a7308ddf57b198820ed7ea9fd9)), closes [#49](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/49)
+
+
+### Documentation
+
+* **agents:** configurer les skills d'ingénierie (GitHub, triage, domaine) ([fa206cd](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/fa206cd41aba5eb6a42bd76e089fe74e4b9ff5c6))
+* ajouter l'ADR-0001 et la rétrospective de migration Mich Pizza ([a3ed394](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/a3ed394e8ed345be0b7a9e8258fa53536a4fb4da))
+* ajouter la mémoire projet des agents ([bc9dabb](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/bc9dabb4f2aa3072905f6ea25c6e0eb7fa711028))
+* ajouter la mémoire projet des agents ([7658731](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/76587313e0dafe8d25b23209c543005e761d8544))
+* ajouter les leçons du lancement à la mémoire des agents ([3afc27e](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/3afc27e1bfbf63b706519d29fcf48c67e27ee32d))
+* bilan des retours sur la bêta du 23 octobre 2026 ([9c54d41](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/9c54d418618d5514030b2e58c56f25212d76342b))
+* **cdc:** un seul accueil et le design « Crema & Nero » ([372fd6c](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/372fd6c5ce29b2b3f8847836c02edff6be6f2e0d))
+* **consigne:** démarrage, mode interactif et table ronde ([e57e096](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/e57e096d4c18f20154b76c9cd1c49f36da5bfac6))
+* **consigne:** liste fermée des skills par lot ([63274fd](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/63274fd752acbb29214ba8396bd2059570778524))
+* installer le skill sestini-atelier à jour pour Mich Pizza ([1593f85](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/1593f851926a11a68ec7f0f309cb787828f940a5))
+* **journal:** consigner l0, collecte d'emails et refonte neon ([73500ca](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/73500ca01e9a97424014594154060563c3a84ba0))
+* mettre le skill sestini-atelier au format AIDD ([5f1749a](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/5f1749a02785dd0da35e691ad338e0c12bc8e7da))
+* plan et consigne de migration du design de prod vers Nuxt ([c131eca](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/c131eca5593b0c211f29c22fead0e944e1a7f19d))
+* **plan:** worktrees, vagues parallèles et tests fonctionnels et e2e ([be96ded](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/be96ded9766d7178dc92e5a67d09974218427303))
+* **readme:** retire les landings et la modale ([bbfea88](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/bbfea8880402fea6248f0a1a81d51b8af852bde8))
+
 ## [0.2.0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/compare/v0.1.0...v0.2.0) (2026-10-20)
 
 
