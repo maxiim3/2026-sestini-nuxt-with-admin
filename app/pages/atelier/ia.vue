@@ -3,6 +3,8 @@ definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 useHead({ title: 'IA & MCP · Atelier' })
 
 const toast = useToast()
+const { user } = useUserSession()
+const isOwner = computed(() => user.value?.role === 'owner')
 const { data: tokens, refresh } = await useFetch('/api/admin/tokens', { key: 'admin-tokens' })
 const { data: audit } = await useFetch('/api/admin/audit', { key: 'admin-audit' })
 const origin = useRequestURL().origin
@@ -42,7 +44,7 @@ const jsonConfig = computed(() => JSON.stringify({ mcpServers: { 'mich-pizza': {
 const SCOPES = [
   { value: 'read', label: 'Lecture', description: 'Consulter la carte, les horaires, l\'audience.' },
   { value: 'write', label: 'Propositions', description: 'Créer des brouillons que vous validez ici.' },
-  { value: 'publish', label: 'Publication directe', description: 'Publier sans validation (à réserver à un agent de confiance).' },
+  { value: 'publish', label: 'Publication directe', description: 'Publier seul les changements courants (prix, fermeture, pizza du moment). Les changements sensibles attendent toujours votre validation. Réservé aux propriétaires.' },
 ] as const
 </script>
 
@@ -75,7 +77,7 @@ const SCOPES = [
               >
                 <UCheckbox
                   :model-value="form.scopes.includes(scope.value)"
-                  :disabled="scope.value === 'read'"
+                  :disabled="scope.value === 'read' || (scope.value === 'publish' && !isOwner)"
                   @update:model-value="v => form.scopes = v ? [...form.scopes, scope.value] : form.scopes.filter(s => s !== scope.value)"
                 />
                 <span>

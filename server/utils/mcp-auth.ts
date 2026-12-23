@@ -10,7 +10,9 @@ export interface McpAuth {
   scopes: s.TokenScope[]
 }
 
-export const TOKEN_PREFIX = 'sestini_'
+export const TOKEN_PREFIX = 'mich_'
+/** Les jetons créés avant le changement de nom restent valables jusqu'à leur expiration */
+const ACCEPTED_PREFIXES = [TOKEN_PREFIX, 'sestini_']
 
 /** Crée un jeton personnel ; la valeur en clair n'est montrée qu'une fois */
 export async function createApiToken(userId: string, name: string, scopes: s.TokenScope[], expiresInDays: number | null) {
@@ -31,7 +33,7 @@ export async function createApiToken(userId: string, name: string, scopes: s.Tok
 export async function authenticateMcp(event: H3Event): Promise<McpAuth | null> {
   const header = getHeader(event, 'authorization') ?? ''
   const match = /^Bearer\s+(\S+)$/i.exec(header)
-  if (!match?.[1]?.startsWith(TOKEN_PREFIX)) return null
+  if (!match?.[1] || !ACCEPTED_PREFIXES.some(p => match[1]!.startsWith(p))) return null
 
   const db = await readyDb()
   const [row] = await db.select({ token: s.apiTokens, user: s.users })
@@ -50,7 +52,8 @@ export async function authenticateMcp(event: H3Event): Promise<McpAuth | null> {
     tokenId: row.token.id,
     userId: row.user.id,
     label: `IA (${row.token.name}) · ${row.user.name ?? row.user.email}`,
-    scopes: row.token.scopes,
+    // Publier est réservé aux propriétaires, y compris pour un jeton créé avant cette règle
+    scopes: row.user.role === 'owner' ? row.token.scopes : row.token.scopes.filter(scope => scope !== 'publish'),
   }
 }
 

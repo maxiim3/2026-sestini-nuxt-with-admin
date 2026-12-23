@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { loginOwner } from './helpers'
 
 /** ADR-0001 §5 : pendant une fermeture, aucune page ne propose d'appeler ni d'aller au camion */
 const PAGES = [
@@ -14,11 +15,9 @@ const PAGES = [
 ]
 const ACTIONS = 'a[href^="tel:"], a[href*="google.com/maps"]'
 
-test('fermeture exceptionnelle : ni appel ni itinéraire, puis retour à la normale', async ({ page }) => {
+test('fermeture exceptionnelle : ni appel ni itinéraire, puis retour à la normale', async ({ page, request }) => {
+  await loginOwner(page, request)
   const api = page.request
-  await api.post('/api/auth/magic-link', { data: { email: 'maxiim3@proton.me' } })
-  const outbox = await (await api.get('/api/auth/dev-outbox')).json()
-  await api.get(outbox[0].text.match(/https?:\/\/\S+/)[0])
 
   const publish = async (title: string, operation: Record<string, unknown>) => {
     const res = await api.post('/api/admin/operations', { data: { title, operations: [operation] } })

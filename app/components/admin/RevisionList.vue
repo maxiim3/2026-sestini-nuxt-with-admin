@@ -1,5 +1,7 @@
 <script setup lang="ts">
-interface Revision {
+import { SETTING_LABELS } from '~~/shared/settings'
+
+export interface Revision {
   id: string
   entity: string
   entityId: string
@@ -13,25 +15,8 @@ interface Revision {
 }
 
 defineProps<{ revisions: Revision[], restorable?: boolean }>()
-const emit = defineEmits<{ restore: [id: string] }>()
+const emit = defineEmits<{ restore: [revision: Revision] }>()
 
-const ENTITY_LABELS: Record<string, string> = {
-  pizza: 'Pizza',
-  pizzaIngredients: 'Ingrédients d\'une pizza',
-  ingredient: 'Ingrédient',
-  menu: 'Carte',
-  menuItems: 'Composition de carte',
-  featured: 'Pizza du moment',
-  drink: 'Boisson',
-  supplement: 'Supplément',
-  dessert: 'Dessert',
-  location: 'Lieu',
-  season: 'Saison',
-  scheduleSlots: 'Semaine type',
-  scheduleException: 'Exception d\'horaires',
-  modalMessage: 'Message',
-  setting: 'Réglage',
-}
 const ACTION_LABELS: Record<string, string> = {
   create: 'création',
   update: 'modification',
@@ -42,7 +27,7 @@ const ACTION_LABELS: Record<string, string> = {
 
 function label(r: Revision) {
   const data = (r.after ?? r.before ?? {}) as Record<string, unknown>
-  return String(data.name ?? data.title ?? data.label ?? data.note ?? (r.entity === 'setting' ? r.entityId : ''))
+  return String(data.name ?? data.title ?? data.label ?? data.note ?? (r.entity === 'setting' ? SETTING_LABELS[r.entityId] ?? r.entityId : ''))
 }
 </script>
 
@@ -58,7 +43,7 @@ function label(r: Revision) {
         class="size-4 shrink-0 text-stone-400"
       />
       <div class="min-w-0 flex-1">
-        <p class="truncate">
+        <p class="sm:truncate">
           <span class="font-medium">{{ ENTITY_LABELS[r.entity] ?? r.entity }}</span>
           <span class="text-stone-500"> · {{ ACTION_LABELS[r.action] ?? r.action }}</span>
           <span
@@ -66,20 +51,21 @@ function label(r: Revision) {
             class="text-stone-700"
           > · {{ label(r) }}</span>
         </p>
-        <p class="truncate text-xs text-stone-500">
+        <p class="text-xs text-stone-500 sm:truncate">
           {{ dateTimeFr(r.createdAt) }} · {{ r.authorLabel }}<template v-if="r.message">
             · « {{ r.message }} »
           </template>
         </p>
       </div>
       <UButton
-        v-if="restorable && r.before"
-        size="xs"
+        v-if="restorable"
+        size="sm"
         color="neutral"
         variant="outline"
         icon="i-lucide-undo-2"
-        label="Restaurer"
-        @click="emit('restore', r.id)"
+        :label="r.before ? 'Restaurer' : 'Annuler'"
+        :aria-label="`${r.before ? 'Restaurer' : 'Annuler la création'} : ${ENTITY_LABELS[r.entity] ?? r.entity} ${label(r)}`"
+        @click="emit('restore', r)"
       />
     </li>
     <li

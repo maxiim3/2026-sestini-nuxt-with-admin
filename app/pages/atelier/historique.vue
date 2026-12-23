@@ -1,10 +1,15 @@
 <script setup lang="ts">
+import type { Revision } from '~/components/admin/RevisionList.vue'
+
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 useHead({ title: 'Historique · Atelier' })
 
 const entity = ref<string | undefined>(undefined)
-const { data } = await useFetch('/api/admin/revisions', { query: { entity, limit: 200 }, key: 'admin-revisions' })
-const { apply } = useAdminWrite()
+const { data, status, error, refresh } = await useFetch('/api/admin/revisions', {
+  lazy: true,
+  query: { entity, limit: 200 }, key: 'admin-revisions',
+})
+const { apply, pending } = useAdminWrite()
 
 const FILTERS = [
   { label: 'Tout', value: undefined },
@@ -17,15 +22,26 @@ const FILTERS = [
   { label: 'Réglages', value: 'setting' },
 ]
 
-async function restore(id: string) {
-  await apply('Restauration d\'une version précédente', [{ op: 'restoreRevision', revisionId: id }])
+const toRestore = ref<Revision | null>(null)
+const confirmOpen = ref(false)
+function ask(revision: Revision) {
+  toRestore.value = revision
+  confirmOpen.value = true
+}
+const isCreation = computed(() => toRestore.value?.before === null)
+async function restore() {
+  if (!toRestore.value) return
+  const title = isCreation.value ? 'Annulation d\'une création' : 'Restauration d\'une version précédente'
+  // L'erreur éventuelle est déjà affichée par useAdminWrite
+  await apply(title, [{ op: 'restoreRevision', revisionId: toRestore.value.id }]).catch(() => {})
+  confirmOpen.value = false
 }
 </script>
 
 <template>
   <AdminPage
     title="Historique"
-    description="Chaque modification est conservée. « Restaurer » remet l'élément dans l'état d'avant cette modification (et crée elle-même une entrée d'historique)."
+    description="Chaque modification est conservée. « Restaurer » remet l'élément dans l'état d'avant cette modification, « Annuler » retire ce qui venait d'être créé. Les deux créent une entrée d'historique."
   >
     <div class="flex flex-wrap gap-2">
       <UButton
@@ -39,11 +55,29 @@ async function restore(id: string) {
       />
     </div>
     <UCard>
-      <AdminRevisionList
-        :revisions="data ?? []"
-        restorable
-        @restore="restore"
-      />
+      <AdminLoadState
+        :status="status"
+        :error="error"
+        :has-data="Boolean(data)"
+        @retry="refresh()"
+      >
+        <AdminRevisionList
+          :revisions="data ?? []"
+          restorable
+          @restore="ask"
+        />
+      </AdminLoadState>
     </UCard>
+
+    <AdminConfirm
+      v-model:open="confirmOpen"
+      :title="isCreation ? 'Annuler cette création ?' : 'Restaurer l\'état précédent ?'"
+      :description="isCreation ? 'L\'élément est retiré du site et archivé. Vous pourrez le rétablir.' : 'L\'élément revient à son état d\'avant cette modification, y compris si d\'autres ont eu lieu depuis.'"
+      :confirm-label="isCreation ? 'Annuler la création' : 'Restaurer'"
+      cancel-label="Retour"
+      color="warning"
+      :loading="pending"
+      @confirm="restore"
+    />
   </AdminPage>
 </template>

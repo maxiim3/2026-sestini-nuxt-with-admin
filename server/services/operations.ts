@@ -1,11 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- accès générique aux tables Drizzle par nom d'entité */
-import { and, eq, inArray, or } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core'
+import { ZodError } from 'zod'
 import { ENTITY_SCHEMAS, type EntityName, type Operation, operationSchema } from '../../shared/schemas'
+import { mergeSetting } from '../../shared/settings'
 import { slugify } from '../../shared/domain/text'
 import type { Weekday } from '../../shared/domain/constants'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
+import { humanReasons, loadAllergens } from './approval'
+import { baseOf, type Change, type ChangeDiff, diffChanges, loadNames, staleKeys, type Tx } from './changes'
 
 export interface Actor {
   type: s.ActorType
@@ -13,7 +17,6 @@ export interface Actor {
   label: string
 }
 
-type Tx = Parameters<Parameters<Database['transaction']>[0]>[0]
 type Row = Record<string, unknown> & { id: string }
 
 /** Table et capacités de chaque entité générique */
@@ -37,7 +40,16 @@ export class OperationError extends Error {
   }
 }
 
+/** Changement sensible demandé par un agent : seul un humain connecté à l'atelier peut le publier */
+export class HumanApprovalError extends OperationError {
+  constructor(public readonly reasons: string[]) {
+    super(`validation humaine requise, ce changement ${reasons.join(' ; ')}. À publier depuis l'atelier, page Brouillons.`)
+  }
+}
+
 export interface ApplyResult {
+  /** Avant/après lisible, fourni quand c'est un agent qui écrit */
+  changes?: ChangeDiff[]
   revisions: number
   created: Record<string, string>
 }
@@ -48,7 +60,7 @@ interface Context {
   changesetId: string | null
   message: string | null
   refs: Map<string, string>
-  revisions: number
+  log: Change[]
 }
 
 async function record(ctx: Context, entity: string, entityId: string, action: typeof s.revisions.$inferInsert.action, before: unknown, after: unknown) {
@@ -64,7 +76,14 @@ async function record(ctx: Context, entity: string, entityId: string, action: ty
     authorLabel: ctx.actor.label,
     message: ctx.message,
   })
-  ctx.revisions++
+  ctx.log.push({ entity, entityId, action, before: (before ?? null) as Change['before'], after: (after ?? null) as Change['after'] })
+}
+
+/** Une période (fermeture, congés…) ne peut pas finir avant de commencer */
+function assertDates(entity: EntityName, row: Record<string, unknown>) {
+  if (entity === 'scheduleException' && String(row.startsOn) > String(row.endsOn)) {
+    throw new OperationError(`la date de fin précède la date de début (${row.startsOn} → ${row.endsOn})`)
+  }
 }
 
 /** Retrouve une ligne par id, slug ou alias « $ref » d'une opération précédente */
@@ -125,7 +144,8 @@ async function applyOne(ctx: Context, op: Operation, created: Record<string, str
   switch (op.op) {
     case 'create': {
       const { table } = TABLES[op.entity]
-      const data = ENTITY_SCHEMAS[op.entity].parse(resolveRefs(ctx, op.data))
+      const data = ENTITY_SCHEMAS[op.entity].strict().parse(resolveRefs(ctx, op.data))
+      assertDates(op.entity, data)
       const [row] = await ctx.tx.insert(table).values(data as any).returning()
       const id = (row as Row).id
       if (op.ref) ctx.refs.set(op.ref.startsWith('$') ? op.ref : `$${op.ref}`, id)
@@ -137,9 +157,11 @@ async function applyOne(ctx: Context, op: Operation, created: Record<string, str
       const { table } = TABLES[op.entity]
       const before = await findRow(ctx, op.entity, op.id)
       const input = resolveRefs(ctx, op.data)
-      const parsed = ENTITY_SCHEMAS[op.entity].partial().parse(input) as Record<string, unknown>
+      const parsed = ENTITY_SCHEMAS[op.entity].partial().strict().parse(input) as Record<string, unknown>
       // Zod 4 applique les .default() même sous .partial() : on ne garde que les champs envoyés
       const data = Object.fromEntries(Object.entries(parsed).filter(([k]) => k in input))
+      if (!Object.keys(data).length) throw new OperationError('aucun champ à modifier')
+      assertDates(op.entity, { ...before, ...data })
       const [after] = await ctx.tx.update(table).set(data as any).where(eq((table as any).id, before.id)).returning()
       await record(ctx, op.entity, before.id, 'update', before, after)
       return
@@ -216,9 +238,10 @@ async function applyOne(ctx: Context, op: Operation, created: Record<string, str
     }
     case 'setSetting': {
       const [before] = await ctx.tx.select().from(s.settings).where(eq(s.settings.key, op.key))
-      await ctx.tx.insert(s.settings).values({ key: op.key, value: op.value })
-        .onConflictDoUpdate({ target: s.settings.key, set: { value: op.value, updatedAt: new Date().toISOString() } })
-      await record(ctx, 'setting', op.key, before ? 'update' : 'create', before ? { value: before.value } : null, { value: op.value })
+      const value = op.mode === 'replace' ? op.value : mergeSetting(op.key, before?.value, op.value)
+      await ctx.tx.insert(s.settings).values({ key: op.key, value })
+        .onConflictDoUpdate({ target: s.settings.key, set: { value, updatedAt: new Date().toISOString() } })
+      await record(ctx, 'setting', op.key, before ? 'update' : 'create', before ? { value: before.value } : null, { value })
       return
     }
     case 'restoreRevision': {
@@ -228,6 +251,22 @@ async function applyOne(ctx: Context, op: Operation, created: Record<string, str
       return
     }
   }
+}
+
+/** Une création ne s'annule pas tant que le site s'en sert */
+async function assertUnused(tx: Tx, entity: EntityName, id: string) {
+  const uses = {
+    pizza: () => tx.select({ id: s.menuItems.menuId }).from(s.menuItems).innerJoin(s.menus, eq(s.menus.id, s.menuItems.menuId))
+      .where(and(eq(s.menuItems.pizzaId, id), ne(s.menus.status, 'archived')))
+      .unionAll(tx.select({ id: s.featuredPizzas.id }).from(s.featuredPizzas).where(and(eq(s.featuredPizzas.pizzaId, id), isNull(s.featuredPizzas.archivedAt)))),
+    ingredient: () => tx.select({ id: s.pizzas.id }).from(s.pizzaIngredients).innerJoin(s.pizzas, eq(s.pizzas.id, s.pizzaIngredients.pizzaId))
+      .where(and(eq(s.pizzaIngredients.ingredientId, id), isNull(s.pizzas.archivedAt))),
+    location: () => tx.select({ id: s.scheduleSlots.id }).from(s.scheduleSlots).where(eq(s.scheduleSlots.locationId, id))
+      .unionAll(tx.select({ id: s.scheduleExceptions.id }).from(s.scheduleExceptions).where(and(eq(s.scheduleExceptions.locationId, id), isNull(s.scheduleExceptions.archivedAt)))),
+    menu: () => tx.select({ id: s.menus.id }).from(s.menus).where(and(eq(s.menus.id, id), eq(s.menus.status, 'active'))),
+  }
+  const rows = entity in uses ? await uses[entity as keyof typeof uses]() : []
+  if (rows.length) throw new OperationError(`création impossible à annuler : « ${(await loadNames(tx)).get(id) ?? id} » est encore utilisé ailleurs`)
 }
 
 /** Remet une entité dans l'état « avant » d'une révision */
@@ -241,7 +280,10 @@ async function restoreRevision(ctx: Context, rev: typeof s.revisions.$inferSelec
     case 'menuItems':
       return applyOne(ctx, { op: 'setMenuItems', menuId: rev.entityId, items: before?.items ?? [] }, created)
     case 'setting':
-      return applyOne(ctx, { op: 'setSetting', key: rev.entityId, value: before?.value ?? null }, created)
+      if (before) return applyOne(ctx, { op: 'setSetting', key: rev.entityId, value: before.value, mode: 'replace' }, created)
+      await ctx.tx.delete(s.settings).where(eq(s.settings.key, rev.entityId))
+      await record(ctx, 'setting', rev.entityId, 'delete', rev.after, null)
+      return
   }
 
   const entity = rev.entity as EntityName
@@ -250,10 +292,16 @@ async function restoreRevision(ctx: Context, rev: typeof s.revisions.$inferSelec
   const table = meta.table as any
 
   if (!before) {
+    await assertUnused(ctx.tx, entity, rev.entityId)
     // Annuler une création : on archive (ou supprime si l'entité ne s'archive pas)
-    if (meta.archivable) return applyOne(ctx, { op: 'archive', entity, id: rev.entityId }, created)
-    await ctx.tx.delete(table).where(eq(table.id, rev.entityId))
-    await record(ctx, entity, rev.entityId, 'delete', rev.after, null)
+    if (meta.archivable) {
+      await applyOne(ctx, { op: 'archive', entity, id: rev.entityId }, created)
+    }
+    else {
+      await ctx.tx.delete(table).where(eq(table.id, rev.entityId))
+      await record(ctx, entity, rev.entityId, 'delete', rev.after, null)
+    }
+    ctx.log.at(-1)!.withdrawn = rev.authorType === 'token'
     return
   }
 
@@ -269,65 +317,159 @@ async function restoreRevision(ctx: Context, rev: typeof s.revisions.$inferSelec
   }
 }
 
-/** Applique une liste d'opérations dans une transaction, en enregistrant une révision par changement */
-export async function applyOperations(
-  db: Database,
-  rawOps: unknown[],
-  actor: Actor,
-  options: { changesetId?: string | null, message?: string | null } = {},
-): Promise<ApplyResult> {
-  const ops = rawOps.map((op, i) => {
+/** Message lisible : erreurs Zod résumées, contrainte SQL plutôt que la requête complète */
+function readable(error: unknown): string {
+  if (error instanceof ZodError) return issuesText(error)
+  if (!(error instanceof Error)) return String(error)
+  return error.cause instanceof Error ? error.cause.message : error.message
+}
+
+function issuesText(error: ZodError) {
+  return error.issues.map(e => `${e.path.join('.')} ${e.message}`.trim()).join(' ; ')
+}
+
+function parseOperations(rawOps: unknown[]): Operation[] {
+  return rawOps.map((op, i) => {
     const parsed = operationSchema.safeParse(op)
-    if (!parsed.success) throw new OperationError(parsed.error.issues.map(e => `${e.path.join('.')} ${e.message}`).join(' ; '), i)
+    if (!parsed.success) throw new OperationError(issuesText(parsed.error), i)
     return parsed.data
   })
+}
 
-  return db.transaction(async (tx) => {
-    const ctx: Context = { tx, actor, changesetId: options.changesetId ?? null, message: options.message ?? null, refs: new Map(), revisions: 0 }
-    const created: Record<string, string> = {}
-    for (const [i, op] of ops.entries()) {
-      try {
-        await applyOne(ctx, op, created)
-      }
-      catch (error) {
-        if (error instanceof OperationError && error.index !== undefined) throw error
-        const message = error instanceof Error ? error.message : String(error)
-        throw new OperationError(message, i)
-      }
+interface RunResult {
+  created: Record<string, string>
+  log: Change[]
+  /** Pourquoi un humain doit valider ; vide quand c'est lui qui écrit */
+  needsHuman: string[]
+}
+interface RunOptions {
+  changesetId?: string | null
+  message?: string | null
+  /** Dire si un humain doit valider, même quand c'est lui qui relit */
+  judge?: boolean
+}
+
+/** Applique des opérations dans une transaction déjà ouverte, une révision par changement */
+async function run(tx: Tx, ops: Operation[], actor: Actor, options: RunOptions = {}): Promise<RunResult> {
+  const ctx: Context = { tx, actor, changesetId: options.changesetId ?? null, message: options.message ?? null, refs: new Map(), log: [] }
+  const created: Record<string, string> = {}
+  const allergens = actor.type === 'token' || options.judge ? await loadAllergens(tx) : null
+  for (const [i, op] of ops.entries()) {
+    try {
+      await applyOne(ctx, op, created)
     }
-    return { revisions: ctx.revisions, created }
-  })
+    catch (error) {
+      throw new OperationError(readable(error), i)
+    }
+  }
+  return { created, log: ctx.log, needsHuman: allergens ? await humanReasons(tx, ctx.log, allergens) : [] }
+}
+
+/** Dernier contrôle avant validation de la transaction : lever ici annule tout */
+async function toResult(tx: Tx, { created, log, needsHuman }: RunResult, actor: Actor): Promise<ApplyResult> {
+  if (needsHuman.length) throw new HumanApprovalError(needsHuman)
+  return { revisions: log.length, created, ...(actor.type === 'token' ? { changes: diffChanges(log, await loadNames(tx)) } : {}) }
+}
+
+/** Exécute `fn` dans une transaction toujours annulée : la base reste intacte */
+async function rehearse<T>(db: Database, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  const rollback = new Error('répétition annulée')
+  let result: T
+  try {
+    await db.transaction(async (tx) => {
+      result = await fn(tx)
+      throw rollback
+    })
+  }
+  catch (error) {
+    if (error !== rollback) throw error
+  }
+  return result!
+}
+
+/** Applique une liste d'opérations dans une transaction, en enregistrant une révision par changement */
+export async function applyOperations(db: Database, rawOps: unknown[], actor: Actor, options: RunOptions = {}): Promise<ApplyResult> {
+  const ops = parseOperations(rawOps)
+  return db.transaction(async tx => toResult(tx, await run(tx, ops, actor, options), actor))
 }
 
 // ─── Changesets (brouillons) ─────────────────────────────────────────────
 
-export async function proposeChangeset(db: Database, title: string, rawOps: unknown[], actor: Actor) {
-  // Validation de forme dès la proposition, pour ne pas stocker de brouillon invalide
-  rawOps.forEach((op, i) => {
-    const parsed = operationSchema.safeParse(op)
-    if (!parsed.success) throw new OperationError(parsed.error.issues.map(e => `${e.path.join('.')} ${e.message}`).join(' ; '), i)
+function changesetValues(title: string, operations: unknown[], actor: Actor) {
+  return { title, operations, authorType: actor.type, authorId: actor.id, authorLabel: actor.label }
+}
+
+/** Opérations, ou leur calcul dans la transaction d'écriture (pour décider et écrire d'un seul tenant) */
+export type OperationSource = unknown[] | ((tx: Tx) => Promise<unknown[]>)
+const resolveOps = async (source: OperationSource, tx: Tx) => typeof source === 'function' ? source(tx) : source
+
+/** Crée un brouillon, après une répétition complète : un brouillon enregistré est publiable en l'état */
+export async function proposeChangeset(db: Database, title: string, source: OperationSource, actor: Actor) {
+  const { rawOps, base, changes, needsHuman } = await rehearse(db, async (tx) => {
+    const rawOps = await resolveOps(source, tx)
+    const { log, needsHuman } = await run(tx, parseOperations(rawOps), actor)
+    return { rawOps, needsHuman, base: baseOf(log), changes: diffChanges(log, await loadNames(tx)) }
   })
-  const [changeset] = await db.insert(s.changesets).values({
-    title,
-    operations: rawOps,
-    authorType: actor.type,
-    authorId: actor.id,
-    authorLabel: actor.label,
-  }).returning()
-  return changeset!
+  const [changeset] = await db.insert(s.changesets).values({ ...changesetValues(title, rawOps, actor), base }).returning()
+  return { ...changeset!, changes, needsHuman }
+}
+
+/** Avant/après de chaque fiche, sans rien écrire */
+export async function previewOperations(db: Database, rawOps: unknown[], actor: Actor) {
+  const ops = parseOperations(rawOps)
+  return rehearse(db, async (tx) => {
+    const { log, needsHuman } = await run(tx, ops, actor)
+    return { needsHuman, changes: diffChanges(log, await loadNames(tx)) }
+  })
+}
+
+const isDraft = (id: string) => and(eq(s.changesets.id, id), eq(s.changesets.status, 'draft'))
+
+async function findDraft(db: Database | Tx, id: string) {
+  const [changeset] = await db.select().from(s.changesets).where(isDraft(id))
+  if (!changeset) throw new OperationError('brouillon introuvable ou déjà traité')
+  return changeset
+}
+
+/** Explique pourquoi un brouillon est périmé, ou null s'il est toujours d'actualité */
+async function staleReason(tx: Tx, saved: Record<string, string> | null, log: Change[]) {
+  const keys = saved ? staleKeys(saved, baseOf(log)) : []
+  if (!keys.length) return null
+  const names = await loadNames(tx)
+  const labels = new Set(keys.map((k) => {
+    const id = k.slice(k.indexOf(':') + 1)
+    const row = log.find(c => c.entityId === id)?.before
+    return `« ${names.get(id) ?? row?.title ?? row?.note ?? id} »`
+  }))
+  return `brouillon périmé : ${[...labels].join(', ')} a changé depuis sa création. Rejetez-le puis refaites la proposition à partir du contenu actuel.`
+}
+
+/** Relit un brouillon : ce qu'il changerait aujourd'hui, et s'il est encore d'actualité */
+export async function previewChangeset(db: Database, id: string, actor: Actor) {
+  const changeset = await findDraft(db, id)
+  return rehearse(db, async (tx) => {
+    const { log, needsHuman } = await run(tx, parseOperations(changeset.operations), actor, { judge: true })
+    return { title: changeset.title, needsHuman, stale: await staleReason(tx, changeset.base, log), changes: diffChanges(log, await loadNames(tx)) }
+  })
 }
 
 export async function publishChangeset(db: Database, id: string, actor: Actor) {
-  const [changeset] = await db.select().from(s.changesets).where(and(eq(s.changesets.id, id), eq(s.changesets.status, 'draft')))
-  if (!changeset) throw new OperationError('brouillon introuvable ou déjà traité')
   try {
-    const result = await applyOperations(db, changeset.operations, actor, { changesetId: id, message: changeset.title })
-    await db.update(s.changesets).set({ status: 'published', decidedAt: new Date().toISOString(), decidedBy: actor.label, error: null })
-      .where(eq(s.changesets.id, id))
-    return result
+    return await db.transaction(async (tx) => {
+      const changeset = await findDraft(tx, id)
+      const result = await run(tx, parseOperations(changeset.operations), actor, { changesetId: id, message: changeset.title })
+      const stale = await staleReason(tx, changeset.base, result.log)
+      if (stale) throw new OperationError(stale)
+      await tx.update(s.changesets).set({ status: 'published', decidedAt: new Date().toISOString(), decidedBy: actor.label, error: null })
+        .where(eq(s.changesets.id, id))
+      return toResult(tx, result, actor)
+    })
   }
   catch (error) {
-    await db.update(s.changesets).set({ error: error instanceof Error ? error.message : String(error) }).where(eq(s.changesets.id, id))
+    // Un brouillon qui attend un humain n'est pas en erreur
+    if (error instanceof HumanApprovalError) throw error
+    await db.update(s.changesets).set({ error: error instanceof Error ? error.message : String(error) })
+      .where(isDraft(id))
     throw error
   }
 }
@@ -335,16 +477,71 @@ export async function publishChangeset(db: Database, id: string, actor: Actor) {
 export async function discardChangeset(db: Database, id: string, actor: Actor) {
   const [row] = await db.update(s.changesets)
     .set({ status: 'discarded', decidedAt: new Date().toISOString(), decidedBy: actor.label })
-    .where(and(eq(s.changesets.id, id), eq(s.changesets.status, 'draft'))).returning()
+    .where(isDraft(id)).returning()
   if (!row) throw new OperationError('brouillon introuvable ou déjà traité')
   return row
 }
 
 /** Écrit directement (changeset publié immédiatement) : garde une trace homogène dans l'historique */
-export async function commitOperations(db: Database, title: string, rawOps: unknown[], actor: Actor) {
-  const changeset = await proposeChangeset(db, title, rawOps, actor)
-  const result = await publishChangeset(db, changeset.id, actor)
-  return { changesetId: changeset.id, ...result }
+export async function commitOperations(db: Database, title: string, source: OperationSource, actor: Actor) {
+  return db.transaction(async tx => commitIn(tx, title, await resolveOps(source, tx), actor))
+}
+
+async function commitIn(tx: Tx, title: string, rawOps: unknown[], actor: Actor) {
+  const ops = parseOperations(rawOps)
+  const [changeset] = await tx.insert(s.changesets)
+    .values({ ...changesetValues(title, rawOps, actor), status: 'published', decidedAt: new Date().toISOString(), decidedBy: actor.label })
+    .returning()
+  const result = await run(tx, ops, actor, { changesetId: changeset!.id, message: title })
+  return { changesetId: changeset!.id, ...await toResult(tx, result, actor) }
+}
+
+// ─── Annulation d'un changement entier ───────────────────────────────────
+
+/** Calcule les opérations qui défont un changement publié ; refuse si une fiche a bougé depuis */
+export async function undoOperations(db: Database | Tx, changesetId: string): Promise<{ title: string, operations: Operation[] }> {
+  const [changeset] = await db.select().from(s.changesets).where(and(eq(s.changesets.id, changesetId), eq(s.changesets.status, 'published')))
+  if (!changeset) throw new OperationError(`changement publié introuvable : ${changesetId}`)
+
+  // rowid donne l'ordre d'écriture exact, y compris au sein d'une même milliseconde
+  const rowid = sql<number>`${s.revisions}.rowid`
+  const own = await db.select().from(s.revisions).where(eq(s.revisions.changesetId, changesetId)).orderBy(asc(rowid))
+  if (!own.length) throw new OperationError('ce changement n\'a rien modifié')
+  const ids = [...new Set(own.map(r => r.entityId))]
+
+  // Par id seul : une pizza dont seuls les ingrédients ont changé depuis compte aussi comme modifiée
+  const [last] = await db.select({ n: sql<number>`max(${rowid})` }).from(s.revisions).where(eq(s.revisions.changesetId, changesetId))
+  const later = await db.select().from(s.revisions).where(and(inArray(s.revisions.entityId, ids), sql`${rowid} > ${last!.n}`))
+  if (later.length) {
+    const names = await loadNames(db)
+    const labels = new Set(later.map(r => `« ${names.get(r.entityId) ?? r.before?.title ?? r.after?.title ?? r.entityId} »`))
+    throw new OperationError(`annulation refusée : ${[...labels].join(', ')} a été modifié depuis. Corrigez la fiche directement, ou annulez d'abord le changement le plus récent.`)
+  }
+
+  const created = new Map(own.filter(r => r.before === null).map(r => [r.entityId, r.entity]))
+  const shared = new Set((await db.select({ id: s.pizzaIngredients.ingredientId }).from(s.pizzaIngredients)
+    .where(and(
+      inArray(s.pizzaIngredients.ingredientId, ids),
+      sql`${s.pizzaIngredients.pizzaId} not in (select ${s.revisions.entityId} from ${s.revisions} where ${s.revisions.changesetId} = ${changesetId})`,
+    ))).map(r => r.id))
+
+  const steps = own.reverse()
+    // Une fiche créée puis archivée garde sa recette ou ses créneaux : elle peut resservir de modèle
+    .filter(r => r.entity in TABLES || r.entity === 'setting' || !created.has(r.entityId) || created.get(r.entityId) === 'menu')
+    // Un ingrédient créé au passage reste s'il sert déjà à une autre pizza
+    .filter(r => !(r.entity === 'ingredient' && r.before === null && shared.has(r.entityId)))
+  // Les ingrédients en dernier, une fois les pizzas qui les citent remises en état
+  const isNewIngredient = (r: typeof steps[number]) => r.entity === 'ingredient' && r.before === null
+  const ordered = [...steps.filter(r => !isNewIngredient(r)), ...steps.filter(isNewIngredient)]
+  return { title: `Annulation : ${changeset.title}`, operations: ordered.map(r => ({ op: 'restoreRevision' as const, revisionId: r.id })) }
+}
+
+/** Annule un changement publié en entier, dans une seule transaction */
+export async function undoChangeset(db: Database, changesetId: string, actor: Actor) {
+  return db.transaction(async (tx) => {
+    const { title, operations } = await undoOperations(tx, changesetId)
+    return commitIn(tx, title, operations, actor)
+  })
 }
 
 export async function revisionsFor(db: Database, entity: string, ids: string[]) {

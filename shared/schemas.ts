@@ -182,21 +182,26 @@ export const ENTITY_NAMES = Object.keys(ENTITY_SCHEMAS) as [EntityName, ...Entit
 
 /** Une opération d'écriture. Une liste d'opérations = un changeset (brouillon ou publication). */
 export const operationSchema = z.discriminatedUnion('op', [
-  z.object({ op: z.literal('create'), entity: z.enum(ENTITY_NAMES), data: z.record(z.string(), z.unknown()), ref: z.string().optional().describe('Alias réutilisable dans les opérations suivantes, ex. « $nouvelle-pizza »') }),
-  z.object({ op: z.literal('update'), entity: z.enum(ENTITY_NAMES), id: z.string(), data: z.record(z.string(), z.unknown()) }),
-  z.object({ op: z.literal('archive'), entity: z.enum(ENTITY_NAMES), id: z.string() }),
-  z.object({ op: z.literal('restore'), entity: z.enum(ENTITY_NAMES), id: z.string() }),
-  z.object({ op: z.literal('delete'), entity: z.enum(['scheduleException', 'modalMessage', 'featured']), id: z.string() }),
-  z.object({
+  z.strictObject({ op: z.literal('create'), entity: z.enum(ENTITY_NAMES), data: z.record(z.string(), z.unknown()), ref: z.string().optional().describe('Alias réutilisable dans les opérations suivantes, ex. « $nouvelle-pizza »') }),
+  z.strictObject({ op: z.literal('update'), entity: z.enum(ENTITY_NAMES), id: z.string(), data: z.record(z.string(), z.unknown()) }),
+  z.strictObject({ op: z.literal('archive'), entity: z.enum(ENTITY_NAMES), id: z.string() }),
+  z.strictObject({ op: z.literal('restore'), entity: z.enum(ENTITY_NAMES), id: z.string() }),
+  z.strictObject({ op: z.literal('delete'), entity: z.enum(['scheduleException', 'modalMessage', 'featured']), id: z.string() }),
+  z.strictObject({
     op: z.literal('setPizzaIngredients'),
     pizzaId: z.string(),
     avant: z.array(z.string()).describe('Ingrédients avant cuisson : id, slug ou nom (créé s\'il n\'existe pas)'),
     apres: z.array(z.string()).describe('Ingrédients après cuisson : id, slug ou nom'),
   }),
-  z.object({ op: z.literal('setScheduleSlots'), seasonId: z.string(), slots: z.array(scheduleSlotInput) }),
-  z.object({ op: z.literal('setMenuItems'), menuId: z.string(), items: z.array(menuItemInput) }),
-  z.object({ op: z.literal('activateMenu'), menuId: z.string() }),
-  z.object({ op: z.literal('setSetting'), key: z.string().min(1), value: z.unknown() }),
-  z.object({ op: z.literal('restoreRevision'), revisionId: z.string() }),
+  z.strictObject({ op: z.literal('setScheduleSlots'), seasonId: z.string(), slots: z.array(scheduleSlotInput.strict()) }),
+  z.strictObject({ op: z.literal('setMenuItems'), menuId: z.string(), items: z.array(menuItemInput.strict()) }),
+  z.strictObject({ op: z.literal('activateMenu'), menuId: z.string() }),
+  z.strictObject({
+    op: z.literal('setSetting'),
+    key: z.string().min(1),
+    value: z.unknown().refine((v): boolean => v !== undefined && v !== null, 'Valeur attendue'),
+    mode: z.enum(['merge', 'replace']).optional().describe('merge (défaut) : seuls les champs envoyés changent ; replace : remplace toute la valeur (import de sauvegarde)'),
+  }),
+  z.strictObject({ op: z.literal('restoreRevision'), revisionId: z.string() }),
 ])
 export type Operation = z.infer<typeof operationSchema>

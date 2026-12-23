@@ -29,6 +29,7 @@
     "assets:brand": "node scripts/generate-brand-assets.mjs",
     "assets:screenshots": "node scripts/generate-screenshots.mjs",
     "check:vue": "node scripts/check-vue-rules.mjs",
+    "mich": "node scripts/mich.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

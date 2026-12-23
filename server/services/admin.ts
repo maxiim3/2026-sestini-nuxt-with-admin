@@ -1,4 +1,4 @@
-import { asc, desc, eq, isNull } from 'drizzle-orm'
+import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm'
 import { ENTITY_NAMES, type EntityName } from '../../shared/schemas'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
@@ -49,9 +49,47 @@ export async function loadSchedule(db: Database) {
   return { locations, seasons: seasons.map(se => ({ ...se, slots: slots.filter(sl => sl.seasonId === se.id) })), exceptions }
 }
 
-export async function loadRevisions(db: Database, opts: { entity?: string, entityId?: string, limit?: number }) {
-  let query = db.select().from(s.revisions).$dynamic()
-  if (opts.entity && opts.entityId) query = query.where(eq(s.revisions.entityId, opts.entityId))
-  else if (opts.entity) query = query.where(eq(s.revisions.entity, opts.entity))
-  return query.orderBy(desc(s.revisions.createdAt)).limit(opts.limit ?? 100)
+export interface RevisionFilter { entity?: string, entityId?: string, changesetId?: string, limit?: number }
+
+/** Révisions, les plus récentes d'abord ; les filtres fournis se cumulent */
+export async function loadRevisions(db: Database, { entity, entityId, changesetId, limit = 100 }: RevisionFilter) {
+  return db.select().from(s.revisions)
+    .where(and(
+      entity ? eq(s.revisions.entity, entity) : undefined,
+      entityId ? eq(s.revisions.entityId, entityId) : undefined,
+      changesetId ? eq(s.revisions.changesetId, changesetId) : undefined,
+    ))
+    // rowid départage les révisions d'une même transaction, créées à la même milliseconde
+    .orderBy(desc(s.revisions.createdAt), sql`rowid desc`)
+    .limit(limit)
+}
+
+/** Derniers changements publiés, avec leur nombre de révisions */
+export async function loadRecentChanges(db: Database, limit = 8) {
+  return db.select({
+    changesetId: s.changesets.id,
+    title: s.changesets.title,
+    by: s.changesets.authorLabel,
+    publishedBy: s.changesets.decidedBy,
+    at: s.changesets.decidedAt,
+    revisions: count(s.revisions.id),
+  }).from(s.changesets)
+    .leftJoin(s.revisions, eq(s.revisions.changesetId, s.changesets.id))
+    .where(eq(s.changesets.status, 'published'))
+    .groupBy(s.changesets.id)
+    .orderBy(desc(s.changesets.decidedAt))
+    .limit(limit)
+}
+
+export async function loadPendingDrafts(db: Database, limit = 20) {
+  return db.select({
+    changesetId: s.changesets.id,
+    title: s.changesets.title,
+    by: s.changesets.authorLabel,
+    at: s.changesets.createdAt,
+    error: s.changesets.error,
+  }).from(s.changesets)
+    .where(eq(s.changesets.status, 'draft'))
+    .orderBy(desc(s.changesets.createdAt))
+    .limit(limit)
 }

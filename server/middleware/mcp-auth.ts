@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
 
   const auth = await authenticateMcp(event)
   if (!auth) {
-    setResponseHeader(event, 'WWW-Authenticate', 'Bearer realm="sestini-mcp"')
+    setResponseHeader(event, 'WWW-Authenticate', 'Bearer realm="mich-pizza-mcp"')
     throw createError({ statusCode: 401, statusMessage: 'Jeton MCP invalide, expiré ou révoqué' })
   }
   event.context.mcpAuth = auth

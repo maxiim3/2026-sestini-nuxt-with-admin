@@ -8,9 +8,9 @@ import * as s from '../../database/schema'
 export default defineMcpTool({
   name: 'set_pizza_du_moment',
   description: 'Définit la pizza du moment : soit une pizza existante (pizzaId : id ou slug, y compris une ancienne pizza archivée), soit une nouvelle pizza décrite dans "newPizza". Archive par défaut les pizzas du moment en cours. Gère l\'affichage accueil / carte / modale et les dates.',
-  inputSchema: {
+  inputSchema: strictInput({
     pizzaId: z.string().optional().describe('Pizza existante (id ou slug)'),
-    newPizza: z.object({
+    newPizza: z.strictObject({
       name: z.string(),
       baseKind: z.enum(BASE_KINDS),
       baseLabel: z.string().describe('ex. « Crème de ricotta »'),
@@ -30,7 +30,7 @@ export default defineMcpTool({
     archiveCurrent: z.boolean().default(true),
     i18n: translationsSchema.describe('Traductions de title et pitch'),
     publish: z.boolean().default(false).describe(publishFlag.describe),
-  },
+  }),
   handler: async input => mcpCall('set_pizza_du_moment', input, 'write', async (ctx) => {
     if (!input.pizzaId && !input.newPizza) throw new Error('Indiquez pizzaId ou newPizza')
     const ops: Operation[] = []

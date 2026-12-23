@@ -29,14 +29,14 @@ export default defineMcpTool({
     '(ou passe from/to) ; l\'ID d\'une exception ou d\'un message se lit avec get_schedule / list_modal_messages.',
     'L\'outil ne fabrique pas le PDF : il donne l\'URL et la marche à suivre.',
   ].join(' '),
-  inputSchema: {
+  inputSchema: strictInput({
     model: z.enum(PRINT_MODELS).optional().describe('Modèle de document. Omettre pour lister les modèles.'),
     format: z.enum(PRINT_FORMATS).optional().describe('A5 (flyer), A4, A3 (affiche). Défaut selon le modèle.'),
     orientation: z.enum(PRINT_ORIENTATIONS).optional().describe('portrait (défaut) ou landscape'),
     theme: z.enum(PRINT_THEMES).optional().describe('clair (défaut, économe en encre) ou sombre'),
     lang: z.enum(LOCALES).optional().describe('Langue du document (défaut fr)'),
     params: z.record(z.string(), z.string()).optional().describe('Paramètres propres au modèle, ex. { exception: "<id>" } ou { from: "2026-11-02", to: "2026-11-10", message: "<id>" }'),
-  },
+  }),
   annotations: { readOnlyHint: true },
   handler: async input => mcpCall('get_print_document', input, 'read', async () => {
     const origin = getRequestURL(useEvent()).origin

@@ -4,13 +4,13 @@ Guide pour les agents (Claude Code, Codex…) qui travaillent sur ce dépôt.
 
 ## Le projet
 
-Site de **Mich Pizza** (ex-Sestini Pizza, voir l'ADR-0001), camion pizza au feu de bois près de Montpellier.
+Site de **Mich Pizza** (ex-Sestini Pizza, voir l'[ADR-0001](docs/adr/0001-migration-mich-pizza-et-garde-fous-lancement.md)), camion pizza au feu de bois près de Montpellier.
 Commande par téléphone ou directement au camion, retrait et paiement sur
 place, ni commande ni paiement en ligne. Le cahier des charges complet est dans [`docs/CDC.md`](docs/CDC.md).
 
 **Le contenu (carte, horaires, messages) ne se modifie pas dans le code.** Il
 vit en base et se pilote depuis l'admin (`/atelier`) ou le serveur MCP
-(`/mcp`). Ne réintroduis pas de données en dur ni de « code mort » pour garder
+(`/mcp`, connexion décrite dans [`docs/MCP.md`](docs/MCP.md)). Ne réintroduis pas de données en dur ni de « code mort » pour garder
 un historique : l'historique est géré par les révisions en base.
 
 ## Commandes
