@@ -16,4 +16,5 @@
 
 - Generate migrations with `pnpm db:generate` after editing `server/database/schema.ts`; `server/database/migrate.ts` applies pending migrations automatically on boot via `server/plugins/database.ts`.
 - Empty databases seed automatically via `server/database/seed.ts`; populated production databases are never auto-reseeded.
+- A content change in the seed therefore never reaches production: also create the matching draft through `/mcp` or `/atelier`.
 - Archive records instead of hard-deleting them, and record a before/after snapshot in `revisions` for every mutation.
