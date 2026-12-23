@@ -8,6 +8,7 @@ const slug = computed(() => String(route.params.city ?? ''))
 const { data } = await useSite()
 const brand = useBrand()
 const contact = useContact()
+const closure = useClosure()
 
 const page = computed(() => (data.value ? getCityPageBySlug(slug.value, data.value) : undefined))
 
@@ -50,6 +51,7 @@ const otherCities = computed(() =>
 
         <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
           <SiteProdActionButton
+            v-if="!closure"
             :href="contact.phoneHref"
             variant="primary"
             icon="i-lucide-phone"
@@ -62,6 +64,7 @@ const otherCities = computed(() =>
           </SiteProdActionButton>
 
           <SiteProdActionButton
+            v-if="!closure"
             :href="mapsHref"
             variant="secondary"
             icon="i-lucide-navigation"
@@ -147,7 +150,10 @@ const otherCities = computed(() =>
               <p>{{ page.location.address }}</p>
               <p>{{ page.location.zip }} {{ page.city }}</p>
             </address>
-            <p class="text-sm">
+            <p
+              v-if="!closure"
+              class="text-sm"
+            >
               Commande par téléphone :
               <a
                 :href="contact.phoneHref"

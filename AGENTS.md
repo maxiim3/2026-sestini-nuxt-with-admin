@@ -4,7 +4,7 @@ Guide pour les agents (Claude Code, Codex…) qui travaillent sur ce dépôt.
 
 ## Le projet
 
-Site de **Sestini Pizza**, camion pizza au feu de bois près de Montpellier.
+Site de **Mich Pizza** (ex-Sestini Pizza, voir l'ADR-0001), camion pizza au feu de bois près de Montpellier.
 Commande par téléphone ou directement au camion, retrait et paiement sur
 place, ni commande ni paiement en ligne. Le cahier des charges complet est dans [`docs/CDC.md`](docs/CDC.md).
 
@@ -21,6 +21,7 @@ un historique : l'historique est géré par les révisions en base.
 | `pnpm build` | Build de production |
 | `pnpm lint` / `pnpm lint:fix` | ESLint (règles Nuxt + stylistic) |
 | `pnpm typecheck` | Vérification TypeScript (vue-tsc) |
+| `pnpm check:vue` | Règles des composants Vue |
 | `pnpm test` | Tests unitaires (Vitest) |
 
 ## Conventions
@@ -47,4 +48,4 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 
 ### Domain docs
 
-Single-context layout (`GLOSSARY.md` and `docs/adr/` at repo root). See `docs/agents/domain.md`.
+Single-context layout (`docs/adr/`). See `docs/agents/domain.md`.

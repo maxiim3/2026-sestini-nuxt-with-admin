@@ -4,6 +4,7 @@ const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
 const brand = useBrand()
 const contact = useContact()
+const closure = useClosure()
 const { data } = useSite()
 const reopenSignal = useState<number>('welcome-modal-reopen', () => 0)
 const hasAnnouncement = computed(() => Boolean(data.value?.modal || data.value?.featured?.length))
@@ -59,7 +60,7 @@ function changeLocale(event: Event) {
         </div>
       </li>
       <li>{{ brand.name }} &#64; {{ currentYear }}</li>
-      <li>
+      <li v-if="!closure">
         <a
           :href="contact.phoneHref"
           :aria-label="`Appeler ${brand.name} au ${contact.phone}`"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { locale } = useI18n()
 const contact = useContact()
+const closure = useClosure()
 
 const email = ref('')
 const honey = ref('')
@@ -41,15 +42,19 @@ async function subscribe() {
         id="envie-title"
         light
       >
-        Une envie de pizza ce soir ?
+        {{ closure ? 'On se retrouve bientôt' : 'Une envie de pizza ce soir ?' }}
       </SiteProdSectionTitle>
 
-      <p class="mx-4 text-center text-base md:text-lg">
+      <p
+        v-if="!closure"
+        class="mx-4 text-center text-base md:text-lg"
+      >
         Appelez-nous pour commander à l'avance, ou passez directement sur place.
       </p>
 
       <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
         <SiteProdActionButton
+          v-if="!closure"
           :href="contact.phoneHref"
           variant="primary"
           icon="i-lucide-phone"

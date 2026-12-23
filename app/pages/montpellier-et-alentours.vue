@@ -6,6 +6,7 @@ defineI18nRoute({ locales: ['fr'] })
 const { data } = await useSite()
 const brand = useBrand()
 const contact = useContact()
+const closure = useClosure()
 const site = useSiteConfig()
 
 const cityPages = computed(() => (data.value ? getCityPages(data.value) : []))
@@ -98,6 +99,7 @@ useStructuredData('montpellier-alentours', () => ({
 
         <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
           <SiteProdActionButton
+            v-if="!closure"
             :href="contact.phoneHref"
             variant="primary"
             icon="i-lucide-phone"
@@ -197,6 +199,7 @@ useStructuredData('montpellier-alentours', () => ({
                 Fiche {{ city.city }}
               </NuxtLink>
               <a
+                v-if="!closure"
                 :href="directionsUrl(city.location)"
                 target="_blank"
                 rel="noopener noreferrer"
