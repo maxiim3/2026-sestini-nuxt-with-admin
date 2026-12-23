@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<{
 
 const brand = useBrand()
 const contact = useContact()
+const closure = useClosure()
 
 const phoneSizeClass = computed(() => {
   if (props.phoneSize === '2xs') return 'text-[11px]'
@@ -63,6 +64,7 @@ const phoneSizeClass = computed(() => {
       </a>
     </div>
     <a
+      v-if="!closure"
       :href="contact.phoneHref"
       :aria-label="`Appeler ${brand.name} au ${contact.phone}`"
       class="font-bold tabular-nums transition duration-150 hover:scale-105 hover:text-prod-accent"

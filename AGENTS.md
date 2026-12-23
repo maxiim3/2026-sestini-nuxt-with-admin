@@ -21,6 +21,7 @@ un historique : l'historique est géré par les révisions en base.
 | `pnpm build` | Build de production |
 | `pnpm lint` / `pnpm lint:fix` | ESLint (règles Nuxt + stylistic) |
 | `pnpm typecheck` | Vérification TypeScript (vue-tsc) |
+| `pnpm check:vue` | Règles des composants Vue |
 | `pnpm test` | Tests unitaires (Vitest) |
 
 ## Conventions
@@ -47,4 +48,4 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 
 ### Domain docs
 
-Single-context layout (`GLOSSARY.md` and `docs/adr/` at repo root). See `docs/agents/domain.md`.
+Single-context layout (`docs/adr/`). See `docs/agents/domain.md`.

@@ -6,6 +6,7 @@ defineI18nRoute({ locales: ['fr'] })
 const { data } = await useSite()
 const brand = useBrand()
 const contact = useContact()
+const closure = useClosure()
 const site = useSiteConfig()
 
 const cityPages = computed(() => (data.value ? getCityPages(data.value) : []))
@@ -176,6 +177,7 @@ useStructuredData('savoir-faire', () => ({
         <div class="flex flex-col items-center gap-6 pt-2 text-center">
           <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
             <SiteProdActionButton
+              v-if="!closure"
               :href="contact.phoneHref"
               variant="primary"
               icon="i-lucide-phone"

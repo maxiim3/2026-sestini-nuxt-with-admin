@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
 const contact = useContact()
+const closure = useClosure()
 const visible = ref(false)
 
 function updateVisibility() {
@@ -27,6 +28,7 @@ const whereHref = computed(() => (route.path === '/' ? '#ce-soir' : '/nous-trouv
     :aria-hidden="!visible"
   >
     <SiteProdActionButton
+      v-if="!closure"
       :href="contact.phoneHref"
       variant="primary"
       icon="i-lucide-phone"
@@ -46,7 +48,7 @@ const whereHref = computed(() => (route.path === '/' ? '#ce-soir' : '/nous-trouv
       placement="barre-mobile"
       class="max-w-none flex-1"
     >
-      Où ce soir ?
+      {{ closure ? 'Nos emplacements' : 'Où ce soir ?' }}
     </SiteProdActionButton>
   </div>
 </template>
