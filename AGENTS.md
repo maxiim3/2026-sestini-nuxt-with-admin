@@ -54,3 +54,21 @@ Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 Single-context layout (`docs/adr/`). See `docs/agents/domain.md`.
+
+<!-- aidd_project_memory:start -->
+
+[aidd_docs/memory/api.md](aidd_docs/memory/api.md)
+[aidd_docs/memory/architecture.md](aidd_docs/memory/architecture.md)
+[aidd_docs/memory/auth.md](aidd_docs/memory/auth.md)
+[aidd_docs/memory/backlog.md](aidd_docs/memory/backlog.md)
+[aidd_docs/memory/codebase-map.md](aidd_docs/memory/codebase-map.md)
+[aidd_docs/memory/coding-assertions.md](aidd_docs/memory/coding-assertions.md)
+[aidd_docs/memory/database.md](aidd_docs/memory/database.md)
+[aidd_docs/memory/deployment.md](aidd_docs/memory/deployment.md)
+[aidd_docs/memory/ecosystem.md](aidd_docs/memory/ecosystem.md)
+[aidd_docs/memory/project-brief.md](aidd_docs/memory/project-brief.md)
+[aidd_docs/memory/testing.md](aidd_docs/memory/testing.md)
+[aidd_docs/memory/ui.md](aidd_docs/memory/ui.md)
+[aidd_docs/memory/vcs.md](aidd_docs/memory/vcs.md)
+
+<!-- aidd_project_memory:end -->

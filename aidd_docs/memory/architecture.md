@@ -1,0 +1,52 @@
+# Architecture
+
+## Stack
+
+- TypeScript full-stack app on Nuxt, Vue, and Nitro, chosen for hybrid SSR/ISR public pages alongside a client-only admin SPA.
+- Libraries: Tailwind CSS and Nuxt UI for styling, Zod for validation, Drizzle ORM with libSQL for persistence, `@nuxtjs/i18n`, `@vite-pwa/nuxt`, and `@nuxtjs/mcp-toolkit`.
+
+## Config
+
+- Runtime keys live in `nuxt.config.ts` (`runtimeConfig`) and `.env.example`, mapped automatically from `NUXT_*` environment variables.
+- Add new secrets to `runtimeConfig` (server-only) and document them in `.env.example`; every external adapter degrades gracefully when unset.
+
+## Decisions
+
+- Port/adapter fallbacks let the app run zero-config locally: SQLite file vs Turso, console outbox vs Resend, local disk vs Vercel Blob, mock vs PostHog/Google Places.
+- `DEFAULT_BRAND` in `shared/domain/brand.ts` centralizes brand defaults without hard-coding nominative legal fields (`docs/adr/0001-migration-mich-pizza-et-garde-fous-lancement.md`).
+- The seasonal contest feature is archived behind `runtimeConfig.public.features.contest` rather than deleted (`app/middleware/contest.global.ts`).
+- `IntroRebrand.client.vue` renders strictly client-side to protect hero LCP and avoid indexing transition copy.
+
+## Constraints
+
+- Flipping `MICH_SITE_LIVE` or `NUXT_SITE_URL` requires a full rebuild because `nuxt.config.ts`, `routeRules`, robots, sitemap, and `i18n.baseUrl` resolve at build time.
+- Public pages use SSR with ISR on Vercel; `/atelier` runs as a no-store SPA (`ssr: false`).
+- Fonts are self-hosted via Fontsource with all external font providers disabled in `nuxt.config.ts`.
+
+## Placement
+
+- `shared/domain/` holds pure, framework-free business logic (schedule resolution, brand, indexation, intro, legal, money, print).
+- `server/services/` owns database reads, transactional writes (`server/services/operations.ts`), backups, analytics, reviews, and SEO payloads.
+- `server/utils/` holds infrastructure adapters (`db.ts`, `mailer.ts`, `storage.ts`, `crypto.ts`, `admin.ts`, `mcp-auth.ts`).
+
+## Dependencies
+
+- `shared/` imports only standard TypeScript and Zod; never imports from `app/` or `server/`.
+- `server/api/` and `server/mcp/tools/` both delegate mutations to `server/services/operations.ts`.
+- `app/` talks to the backend exclusively through `/api/*` endpoints.
+
+## Gotchas
+
+- Internal keys (`sestini:*` storage keys, `.data/sestini.db`, `package.json` name, `.claude/skills/sestini-atelier`) remain unrenamed intentionally to avoid breaking existing sessions and data.
+- Production does not run `server/database/seed.ts` automatically on populated databases; data transitions happen through `/atelier`.
+
+## Flow
+
+```mermaid
+flowchart LR
+  Public["Public site (SSR/ISR)"] --> Api["Nitro API & MCP"]
+  Atelier["Atelier SPA (/atelier)"] --> Api
+  McpClient["AI Agent"] --> Api
+  Api --> Ops["Operations service"]
+  Ops --> Db["Drizzle / libSQL"]
+```

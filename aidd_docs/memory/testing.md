@@ -1,0 +1,21 @@
+# Testing
+
+## Layers
+
+| Change | Test |
+| --- | --- |
+| Pure domain, schemas, operations, SEO, backup, print logic | Vitest unit test in `test/unit/`, run with `pnpm test` |
+| Public pages, intro/modal flows, mobile layout, Atelier login/CRUD | Playwright E2E test in `test/e2e/`, run with `pnpm build && pnpm test:e2e` |
+
+## Conventions
+
+- A public page or component that adds a call or directions link hides it with `useClosure()`; add new public pages to the list in `test/e2e/closure.spec.ts`.
+- Unit tests run in Node (`vitest.config.ts`) and test real domain functions and SQLite/libSQL operations without mocking core domain logic.
+- Place unit tests in `test/unit/*.test.ts` and browser specs in `test/e2e/*.spec.ts`.
+- Narrowest run: `pnpm exec vitest run test/unit/<file>.test.ts` or `pnpm exec playwright test test/e2e/<file>.spec.ts`.
+
+## Browser QA
+
+- Entry: `pnpm build && pnpm test:e2e` starts `.output/server/index.mjs` on `http://localhost:3456` (overridable with `E2E_PORT`).
+- Auth: E2E sets `NUXT_E2E_OUTBOX=1` so magic links appear in `/api/auth/dev-outbox` without sending real emails.
+- State: `playwright.config.ts` wipes `.data/e2e` before each run and boots against a fresh `file:.data/e2e/sestini.db` seeded automatically.
