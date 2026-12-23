@@ -1,21 +1,23 @@
 ---
 name: sestini-atelier
-description: Mettre à jour le contenu du site Sestini Pizza (carte, pizza du moment, horaires, lieux, fermetures, messages de la modale, réglages) via le serveur MCP du site, et analyser l'audience. À utiliser dès que la demande porte sur le contenu du site plutôt que sur son code.
+description: Mettre à jour le contenu du site Mich Pizza, ex-Sestini Pizza (carte, pizza du moment, horaires, lieux, fermetures, messages de la modale, réglages) via le serveur MCP du site, et analyser l'audience. À utiliser dès que la demande porte sur le contenu du site plutôt que sur son code.
 ---
 
-# Piloter le site Sestini Pizza
+# Piloter le site Mich Pizza
 
 Le contenu du site **n'est pas dans le code** : il vit en base et se modifie via le serveur MCP
-`sestini` (outils ci-dessous) ou l'atelier (`/atelier`). Ne modifie jamais de fichiers du dépôt pour
+`mich-pizza` (outils ci-dessous) ou l'atelier (`/atelier`). Ne modifie jamais de fichiers du dépôt pour
 changer la carte, les horaires ou un message.
 
 ## Connexion
 
-Un administrateur crée un jeton dans l'atelier, page **IA & MCP**, puis :
+Si `.mcp.json` est présent, il suffit de définir `MICH_MCP_TOKEN`. Sinon, un administrateur crée un
+jeton dans l'atelier, page **IA & MCP**, puis :
 
 ```bash
-claude mcp add --transport http sestini https://www.sestini-pizza.fr/mcp \
-  --header "Authorization: Bearer sestini_…"
+export MICH_MCP_TOKEN="mich_…"   # jamais dans le dépôt
+claude mcp add --transport http mich-pizza https://www.mich-pizza.fr/mcp \
+  --header "Authorization: Bearer $MICH_MCP_TOKEN"
 ```
 
 Sans jeton valide, le serveur répond 401 : demande à l'utilisateur d'en créer un.
@@ -26,10 +28,14 @@ Sans jeton valide, le serveur répond 401 : demande à l'utilisateur d'en créer
 2. Lis avant d'écrire : `get_menu`, `get_schedule`, `search_catalog` (archives comprises),
    `list_modal_messages`, `get_settings`, `get_history`.
 3. Écris avec l'outil le plus spécifique ; sinon `apply_operations` (transaction tout-ou-rien).
-4. **Brouillon par défaut.** Ne passe `publish: true` que si l'utilisateur l'a demandé
+4. Montre l'avant/après avec `preview_operations` (ou le champ `changes` du brouillon créé).
+5. **Brouillon par défaut.** Ne passe `publish: true` que si l'utilisateur l'a demandé
    explicitement et que le jeton a la portée `publish`. Sinon, donne le lien de validation
    (`/atelier/brouillons`).
-5. Termine par un récapitulatif : ce qui change, à partir de quand, et où le vérifier.
+6. **Changement sensible** (contact, mentions légales, marque, allergène retiré, archivage, changement de
+   carte, plus de 5 fiches) : il reste un brouillon même avec `publish: true`. Donne le lien de validation,
+   ne découpe pas la demande pour passer sous la limite.
+7. Termine par un récapitulatif : ce qui change, à partir de quand, et où le vérifier.
 
 ## Recettes
 
@@ -39,9 +45,10 @@ Sans jeton valide, le serveur répond 401 : demande à l'utilisateur d'en créer
 | Fermeture / vacances | `add_schedule_exception` (kind `closed`) **+** `schedule_modal_message` (kind `closure`, même période, priorité 80) |
 | Événement dans un autre lieu | `add_schedule_exception` (kind `relocated`, `newLocation` si besoin) + message `event` |
 | Nouvelle carte de saison | `get_menu` → `apply_operations` : `create menu` (ref `$carte`) + `setMenuItems` + pizzas (`upsert_pizza`), puis `activateMenu` le jour J |
-| Changement de prix | `upsert_pizza` (ou `update pizza { priceCents }`) |
+| Changement de prix | `upsert_pizza { idOrSlug, priceEuros }` : les champs omis sont conservés |
+| Coordonnées, marque | `apply_operations` : `setSetting` avec les seuls champs à changer |
 | Horaires d'été | `get_schedule` → `create season` (dates, priorité 10) + `setScheduleSlots` |
-| Annuler une erreur | `get_history` → `apply_operations [{ op: "restoreRevision", revisionId }]` |
+| Annuler une erreur | `site_overview` (`recentChanges`) → `undo_change { changesetId }` ; pour une seule fiche, `restoreRevision` |
 | Optimiser le site | `get_analytics` (si `source: "demo"`, les chiffres sont fictifs) |
 | Créer un flyer / une affiche | voir ci-dessous |
 
@@ -52,6 +59,7 @@ Sans jeton valide, le serveur répond 401 : demande à l'utilisateur d'en créer
 - On **archive**, on ne supprime pas : les archives servent de modèles.
 - Tout texte visible doit être traduit (`i18n: { en, es, it }`), ton chaleureux et sobre.
 - Allergènes : déduits des ingrédients (14 allergènes UE) ; ajoute `extraAllergens` si besoin.
+  Ne retire jamais un allergène sans demande explicite.
 - Prix : `priceEuros` dans les outils dédiés, `priceCents` dans `apply_operations`.
 
 ## Créer un flyer / une affiche
@@ -67,3 +75,8 @@ Sans jeton valide, le serveur répond 401 : demande à l'utilisateur d'en créer
    avec un navigateur headless : `emulateMedia({ media: 'print' })`, attendre `[data-print-ready="1"]`,
    puis `page.pdf({ preferCSSPageSize: true, printBackground: true })`. Vérifie qu'il fait une page.
 
+## Sans connexion MCP, ou pour une photo
+
+`pnpm mich --help` appelle le même serveur en ligne de commande, avec le jeton de `MICH_MCP_TOKEN`.
+`pnpm mich media add photo.jpg --alt "…"` importe une photo ; place ensuite son `url` dans `imageUrl` avec `apply_operations`.
+Code de sortie 3 : la publication demandée est restée en brouillon, préviens l'utilisateur.
