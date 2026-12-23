@@ -1,11 +1,11 @@
-import { desc, eq } from 'drizzle-orm'
-import * as s from '../../../database/schema'
+import { z } from 'zod'
+import { loadChangesets } from '../../../services/changesets'
 
+const query = z.object({ status: z.enum(['draft', 'published', 'discarded']).default('draft') })
+
+/** Changements d'un onglet ; chaque brouillon se relit ensuite par `review` */
 export default defineEventHandler(async (event) => {
   await requireAdmin(event)
-  const status = getQuery(event).status
-  const db = await readyDb()
-  let query = db.select().from(s.changesets).$dynamic()
-  if (status === 'draft' || status === 'published' || status === 'discarded') query = query.where(eq(s.changesets.status, status))
-  return query.orderBy(desc(s.changesets.createdAt)).limit(100)
+  const { status } = await getValidatedQuery(event, query.parse)
+  return loadChangesets(await readyDb(), status)
 })

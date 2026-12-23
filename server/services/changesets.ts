@@ -6,7 +6,7 @@ import { type Actor, previewChangeset, undoOperations } from './operations'
 
 export type ChangesetStatus = typeof s.changesets.$inferSelect['status']
 
-/** Un changement prêt à relire : avant/après, raison d'une validation humaine, blocage éventuel */
+/** Un changement tel qu'il figure dans une liste ; avant/après rempli pour les seuls changements publiés */
 export interface ChangesetView {
   id: string
   title: string
@@ -16,6 +16,11 @@ export interface ChangesetView {
   createdAt: string
   decidedAt: string | null
   decidedBy: string | null
+  changes: ChangeDiff[]
+}
+
+/** Relecture d'un brouillon : avant/après, raison d'une validation humaine, blocage éventuel */
+export interface DraftReview {
   changes: ChangeDiff[]
   needsHuman: string[]
   /** Pourquoi ce brouillon ne peut plus être publié (périmé, fiche disparue…) */
@@ -34,32 +39,28 @@ async function publishedChanges(db: Database, ids: string[]) {
   return byChangeset
 }
 
-export async function loadChangesets(db: Database, status: ChangesetStatus, actor: Actor, limit = 30): Promise<ChangesetView[]> {
+/** Liste rapide : un brouillon n'est pas relu ici, voir `reviewDraft` */
+export async function loadChangesets(db: Database, status: ChangesetStatus, limit = 30): Promise<ChangesetView[]> {
   const rows = await db.select().from(s.changesets).where(eq(s.changesets.status, status))
     .orderBy(desc(status === 'draft' ? s.changesets.createdAt : s.changesets.decidedAt)).limit(limit)
   const published = await publishedChanges(db, status === 'published' ? rows.map(r => r.id) : [])
+  return rows.map(({ operations: _o, base: _b, authorId: _a, error: _e, ...row }) => ({ ...row, changes: published.get(row.id) ?? [] }))
+}
 
-  const views: ChangesetView[] = []
-  for (const { operations: _o, base: _b, authorId: _a, error, ...row } of rows) {
-    const view: ChangesetView = { ...row, changes: published.get(row.id) ?? [], needsHuman: [], blocked: null }
-    if (status === 'draft') {
-      // L'un après l'autre : chaque aperçu répète les écritures dans une transaction, SQLite n'en admet qu'une
-      try {
-        const { changes, needsHuman, stale } = await previewChangeset(db, row.id, actor)
-        Object.assign(view, { changes, needsHuman, blocked: stale })
-      }
-      catch (e) {
-        view.blocked = messageOf(e) || error
-      }
-    }
-    views.push(view)
+/** Relit un brouillon. L'aperçu répète les écritures dans une transaction : SQLite n'en admet qu'une à la fois */
+export async function reviewDraft(db: Database, id: string, actor: Actor): Promise<DraftReview> {
+  try {
+    const { changes, needsHuman, stale } = await previewChangeset(db, id, actor)
+    return { changes, needsHuman, blocked: stale }
   }
-  return views
+  catch (error) {
+    return { changes: [], needsHuman: [], blocked: messageOf(error) }
+  }
 }
 
 /** Dernier changement publié, et ce qui empêcherait de l'annuler */
-export async function loadLastChange(db: Database, actor: Actor): Promise<ChangesetView | null> {
-  const [last] = await loadChangesets(db, 'published', actor, 1)
+export async function loadLastChange(db: Database): Promise<(ChangesetView & { blocked: string | null }) | null> {
+  const [last] = await loadChangesets(db, 'published', 1)
   if (!last) return null
   const blocked = await undoOperations(db, last.id).then(() => null, messageOf)
   return { ...last, blocked }
