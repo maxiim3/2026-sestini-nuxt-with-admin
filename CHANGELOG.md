@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/compare/v0.3.0...v0.3.1) (2026-12-23)
+
+
+### Performances
+
+* **atelier:** afficher les brouillons sans attendre leur relecture ([f51ffa1](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/f51ffa19a2d89b818b91205373ec9b5a9d6d828f))
+* **atelier:** afficher les brouillons sans attendre leur relecture ([570f517](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/570f51780c844516acc0454e366aa3e052aada45))
+
 ## [0.3.0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/compare/v0.2.0...v0.3.0) (2026-12-23)
 
 
