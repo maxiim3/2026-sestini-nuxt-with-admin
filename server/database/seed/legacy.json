@@ -706,24 +706,6 @@
    "archived": false
   },
   {
-   "slug": "la-pesto-d-inverno",
-   "name": "La Pesto d'Inverno",
-   "baseKind": "speciale",
-   "baseLabel": "Crème de pesto",
-   "priceCents": 1650,
-   "avant": [],
-   "apres": [
-    "mozzarella-di-bufala-campana-dop",
-    "tranches-de-jambon-sec-serrano-finement-coupees",
-    "mache",
-    "amandes-effilees"
-   ],
-   "extraAllergens": [
-    "fruits-a-coque"
-   ],
-   "archived": true
-  },
-  {
    "slug": "le-calzone-de-sestini",
    "name": "Le Calzone de Sestini",
    "baseKind": "tomate",
