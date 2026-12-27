@@ -4,9 +4,11 @@ import { isContestFeatureEnabled } from '~~/shared/domain/contest'
 
 const { user, clear } = useUserSession()
 const contestEnabled = isContestFeatureEnabled(useRuntimeConfig().public.features?.contest)
-const { data: drafts } = await useFetch('/api/admin/changesets', { query: { status: 'draft' }, key: 'admin-drafts' })
+const { data: drafts, refresh: refreshDrafts } = await useFetch('/api/admin/changesets', { query: { status: 'draft' }, key: 'admin-drafts' })
 
 const route = useRoute()
+// Un agent a pu proposer un brouillon depuis la dernière page
+watch(() => route.path, () => refreshDrafts())
 const isHome = computed(() => route.path.replace(/\/$/, '') === ADMIN_HOME.to)
 // Ouvert sur une page avancée, replié sur l'accueil ; l'utilisateur garde la main ensuite
 const advancedOpen = ref(!isHome.value)
@@ -27,8 +29,12 @@ const items = computed(() => {
   ]
 })
 
+const { asking, leave, confirmLeave, removeGuard } = useLeaveGuard()
+
 async function logout() {
+  if (!await confirmLeave()) return
   await clear()
+  removeGuard()
   await navigateTo('/atelier/connexion')
 }
 
@@ -115,6 +121,16 @@ useHead({ htmlAttrs: { lang: 'fr' }, bodyAttrs: { class: 'atelier' }, meta: [{ n
       >
         <slot />
       </main>
+      <!-- Au-dessus du panneau d'édition resté ouvert -->
+      <AdminConfirm
+        v-model:open="asking"
+        :ui="{ overlay: 'z-50', content: 'z-50' }"
+        title="Quitter sans enregistrer ?"
+        description="Vos modifications sur cette page ne sont pas enregistrées : elles seront perdues."
+        confirm-label="Quitter sans enregistrer"
+        cancel-label="Rester sur la page"
+        @confirm="leave"
+      />
     </UDashboardGroup>
   </UApp>
 </template>

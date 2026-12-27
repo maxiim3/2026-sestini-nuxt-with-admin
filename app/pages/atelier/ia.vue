@@ -13,6 +13,7 @@ const endpoint = `${origin}/mcp`
 const form = reactive({ name: '', scopes: ['read', 'write'] as ('read' | 'write' | 'publish')[], expiresInDays: 90 })
 const created = ref<string | null>(null)
 const creating = ref(false)
+useUnsavedChanges(() => Boolean(form.name.trim()))
 
 async function create() {
   creating.value = true

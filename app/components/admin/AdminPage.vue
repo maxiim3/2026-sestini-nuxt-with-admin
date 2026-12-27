@@ -1,5 +1,13 @@
 <script setup lang="ts">
 defineProps<{ title: string, description?: string }>()
+
+/** Brouillons chargés par la mise en page admin */
+const { data: drafts } = useNuxtData<unknown[]>('admin-drafts')
+const count = computed(() => drafts.value?.length ?? 0)
+const draftsLabel = computed(() => {
+  if (!drafts.value) return 'Brouillons'
+  return count.value ? `${count.value} brouillon${count.value > 1 ? 's' : ''} en attente` : 'Aucun brouillon'
+})
 </script>
 
 <template>
@@ -14,6 +22,20 @@ defineProps<{ title: string, description?: string }>()
           <UDashboardSidebarCollapse />
         </template>
         <template #right>
+          <UButton
+            to="/atelier/brouillons"
+            icon="i-lucide-file-pen"
+            :color="count ? 'warning' : 'neutral'"
+            :variant="count ? 'subtle' : 'ghost'"
+            :class="count && 'text-amber-800'"
+            :aria-label="draftsLabel"
+          >
+            <span class="hidden lg:inline">{{ draftsLabel }}</span>
+            <span
+              v-if="count"
+              class="lg:hidden"
+            >{{ count }}</span>
+          </UButton>
           <slot name="actions" />
           <UButton
             to="/"

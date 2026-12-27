@@ -117,6 +117,7 @@ async function confirmAddExisting() {
 // ─── Cartes ───
 const newMenuOpen = ref(false)
 const newMenuName = ref('')
+useUnsavedChanges(() => Boolean(addExisting.value?.pizzaId) || (newMenuOpen.value && Boolean(newMenuName.value.trim())))
 async function duplicateMenu() {
   if (!menu.value || !newMenuName.value.trim()) return
   const name = newMenuName.value.trim()

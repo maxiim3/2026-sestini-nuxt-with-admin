@@ -32,8 +32,11 @@ const unsubscribedCount = computed(() => (rows.value ?? []).filter(r => r.status
         icon="i-lucide-download"
         color="neutral"
         variant="outline"
-        label="Exporter en CSV"
-      />
+        aria-label="Exporter en CSV"
+      >
+        <span class="sm:hidden">Exporter</span>
+        <span class="hidden sm:inline">Exporter en CSV</span>
+      </UButton>
     </template>
 
     <div class="grid gap-4 sm:grid-cols-3">

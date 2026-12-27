@@ -215,6 +215,7 @@ const editForm = ref({
   prizeValidUntil: '',
   status: 'active' as ContestStatus,
 })
+useUnsavedForm(editOpen, () => editForm.value)
 
 function openEdit(c: AdminContest) {
   editForm.value = {

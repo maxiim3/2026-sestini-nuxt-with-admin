@@ -122,6 +122,7 @@ function blank(): Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank())
+useUnsavedForm(open, () => form.value)
 
 function openNew(template?: Partial<Form>) {
   form.value = { ...blank(), ...structuredClone(template ?? {}) }
@@ -232,9 +233,12 @@ async function restore(m: Message) {
     <template #actions>
       <UButton
         icon="i-lucide-plus"
-        label="Nouveau message"
+        aria-label="Nouveau message"
         @click="openNew()"
-      />
+      >
+        <span class="sm:hidden">Nouveau</span>
+        <span class="hidden sm:inline">Nouveau message</span>
+      </UButton>
     </template>
 
     <section class="space-y-3">

@@ -9,6 +9,7 @@ Before designing or redesigning a public page, read [`docs/design-brief.md`](../
 - Reuse shared wrappers in `app/components/site/` (`ProdActionButton`, `ProdSectionTitle`, `TonightBanner`, `WelcomeModal`) and `app/components/admin/` (`AdminPage`, `Confirm`, `MediaPicker`, `TranslationsField`, `PublishBar`).
 - Track analytics declaratively with `data-track` attributes instead of calling `posthog.capture` directly (`scripts/check-vue-rules.mjs`).
 - Validate user inputs with Zod schemas (`shared/schemas.ts`) and keep all UI copy translated in `i18n/` (`fr`, `en`, `es`, `it`); `test/unit/locales.test.ts` checks that the four files share the same keys.
+- Atelier : tout écran où une saisie peut se perdre la déclare avec `useUnsavedForm(open, () => form)` (panneau) ou `useUnsavedChanges(() => dirty)` (page) ; `app/layouts/admin.vue` porte la seule alerte de sortie. `AdminPage` affiche le nombre de brouillons : sur téléphone, garder un libellé court pour l'action de l'en-tête.
 - Jours, heures et état de fermeture publics : `useSchedule()` les donne dans la langue courante. Les libellés `title`, `label` et `dayName` de `/api/public/site` restent en français.
 
 ## Routing

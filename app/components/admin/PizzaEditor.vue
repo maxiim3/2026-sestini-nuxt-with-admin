@@ -43,6 +43,7 @@ watch(() => [open.value, props.pizza] as const, ([isOpen]) => {
   euros.value = form.value.priceCents / 100
   slugTouched.value = Boolean(props.pizza)
 }, { immediate: true })
+useUnsavedForm(open, () => [form.value, euros.value])
 
 watch(() => form.value.name, (name) => {
   if (!slugTouched.value) form.value.slug = slugify(name)

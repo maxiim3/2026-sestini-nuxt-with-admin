@@ -80,6 +80,7 @@ interface Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank())
+useUnsavedForm(open, () => form.value)
 const slugTouched = ref(false)
 
 function blank(): Form {
@@ -147,9 +148,12 @@ async function restore(i: Ingredient) {
     <template #actions>
       <UButton
         icon="i-lucide-plus"
-        label="Nouvel ingrédient"
+        aria-label="Nouvel ingrédient"
         @click="openNew"
-      />
+      >
+        <span class="sm:hidden">Nouveau</span>
+        <span class="hidden sm:inline">Nouvel ingrédient</span>
+      </UButton>
     </template>
 
     <div class="flex flex-wrap items-center gap-3">

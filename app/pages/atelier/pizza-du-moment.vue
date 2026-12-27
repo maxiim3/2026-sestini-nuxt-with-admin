@@ -82,6 +82,7 @@ function blank(): Form {
 
 const open = ref(false)
 const form = ref<Form>(blank())
+useUnsavedForm(open, () => form.value)
 
 function openNew() {
   form.value = blank()
@@ -208,9 +209,12 @@ async function endNow(f: Featured) {
     <template #actions>
       <UButton
         icon="i-lucide-plus"
-        label="Nouvelle pizza du moment"
+        aria-label="Nouvelle pizza du moment"
         @click="openNew"
-      />
+      >
+        <span class="sm:hidden">Nouvelle</span>
+        <span class="hidden sm:inline">Nouvelle pizza du moment</span>
+      </UButton>
     </template>
 
     <section class="space-y-3">

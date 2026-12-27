@@ -55,6 +55,7 @@ function isDirty(season: Season) {
   const edited = edits.value[season.id]
   return Boolean(edited) && JSON.stringify(slotsOf(edited!)) !== JSON.stringify(slotsOf(weekFromSlots(season)))
 }
+useUnsavedChanges(() => seasons.value.some(isDirty))
 function weekProblem(week: DayState[]) {
   return week.some(d => d.open && !d.locationId) ? 'Choisissez un lieu pour chaque jour ouvert.' : null
 }
@@ -97,6 +98,7 @@ interface SeasonForm {
 }
 const seasonOpen = ref(false)
 const seasonForm = ref<SeasonForm>({ name: '', startsOn: '', endsOn: '', priority: 10, isDefault: false, source: 'empty' })
+useUnsavedForm(seasonOpen, () => seasonForm.value)
 
 function newSeason(source?: Season) {
   seasonForm.value = {
@@ -205,6 +207,7 @@ function blankExc(kind: ExceptionKind = 'closed'): ExcForm {
 }
 const excOpen = ref(false)
 const exc = ref<ExcForm>(blankExc())
+useUnsavedForm(excOpen, () => exc.value)
 
 function openNewException(kind: ExceptionKind = 'closed') {
   exc.value = blankExc(kind)
@@ -324,6 +327,7 @@ async function remove() {
 
 const locOpen = ref(false)
 const loc = ref<LocForm>(blankLoc())
+useUnsavedForm(locOpen, () => loc.value)
 const locSlugTouched = ref(false)
 function openNewLocation() {
   loc.value = blankLoc()

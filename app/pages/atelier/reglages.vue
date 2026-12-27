@@ -60,6 +60,7 @@ const isOwner = computed(() => user.value?.role === 'owner')
 const ROLE_LABELS = { owner: 'Propriétaire', editor: 'Éditeur' } as const
 const newUser = ref<{ email: string, name: string, role: 'owner' | 'editor' }>({ email: '', name: '', role: 'editor' })
 const adding = ref(false)
+useUnsavedChanges(() => changes.value.length > 0 || Boolean(newUser.value.email.trim() || newUser.value.name.trim()))
 const emailOk = computed(() => /^\S+@\S+\.\S+$/.test(newUser.value.email.trim()))
 
 async function addUser() {
