@@ -41,6 +41,10 @@ export default defineNuxtConfig({
     colorMode: false,
   },
   runtimeConfig: {
+    session: {
+      password: '', // NUXT_SESSION_PASSWORD
+      maxAge: 60 * 60 * 24 * 30, // 30 jours après la connexion
+    },
     db: {
       url: '',
       authToken: '',
