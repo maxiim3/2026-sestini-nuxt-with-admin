@@ -130,7 +130,7 @@
     "less": "Nascondi",
     "fromTime": "dalle {time}",
     "seoTitle": "Dove siamo · {brand}",
-    "seoDescription": "Trovate il furgone delle pizze {brand} vicino a Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, martedì–sabato dalle 18:00. Tel. {phone}.",
+    "seoDescription": "Dove trovare il furgone {brand} vicino a Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, martedì–sabato dalle 18:00. Tel. {phone}.",
     "intro": "Siamo aperti dal martedì al sabato. Selezionate un giorno per vedere il posto e gli orari. L'orario di chiusura varia a seconda delle sere.",
     "selectDay": "Selezionate un giorno per vedere i nostri posti sulla mappa",
     "openDays": "Giorni di apertura",
@@ -201,8 +201,8 @@
     "compoAfter": "Dopo la cottura",
     "tonight": "stasera",
     "rest": "Riposo",
-    "seoTitle": "{brand} · La pizza al forno a legna, Pignan · Vic-la-Gardiole · Villeneuve-lès-Maguelone",
-    "seoDescription": "Impasto artigianale riposato per giorni, ingredienti freschi, locali e di stagione, cotta nel forno a legna davanti a voi. Ordini al telefono o direttamente sul posto.",
+    "seoTitle": "{brand}, pizze al forno a legna da asporto vicino a Montpellier",
+    "seoDescription": "Furgone delle pizze al forno a legna vicino a Montpellier. Da asporto, martedì–sabato sera, a Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
     "heroTitle": "La pizza cotta a legna",
     "locations": {
       "top": "I nostri",
@@ -310,5 +310,15 @@
     "submit": "Tenetemi aggiornato",
     "success": "Grazie! Il vostro indirizzo è stato registrato.",
     "error": "Al momento non è possibile registrare questo indirizzo e-mail."
+  },
+  "error": {
+    "notFound": {
+      "title": "Pagina non trovata",
+      "text": "Questa pagina non esiste o ha cambiato indirizzo."
+    },
+    "server": {
+      "title": "Si è verificato un problema",
+      "text": "Al momento questa pagina non può essere visualizzata. Riprovate tra qualche istante."
+    }
   }
 }

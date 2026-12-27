@@ -130,7 +130,7 @@
     "less": "Hide",
     "fromTime": "from {time}",
     "seoTitle": "Find us · {brand}",
-    "seoDescription": "Find the {brand} wood-fired pizza truck near Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, Tuesday–Saturday from 18:00. Tel. {phone}.",
+    "seoDescription": "Find the {brand} truck near Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, Tuesday–Saturday from 18:00. Tel. {phone}.",
     "intro": "We are open Tuesday to Saturday. Select a day to see the location and opening times. Closing time varies from evening to evening.",
     "selectDay": "Select a day to see our locations on the map",
     "openDays": "Opening days",
@@ -201,8 +201,8 @@
     "compoAfter": "After baking",
     "tonight": "tonight",
     "rest": "Closed",
-    "seoTitle": "{brand} · Wood-fired pizza, Pignan · Vic-la-Gardiole · Villeneuve-lès-Maguelone",
-    "seoDescription": "Homemade dough rested for several days, fresh, local, seasonal ingredients, baked in a wood-fired oven right before your eyes. Order by phone or directly on site.",
+    "seoTitle": "{brand}, wood-fired pizza to take away near Montpellier",
+    "seoDescription": "Wood-fired pizza truck near Montpellier, fresh, local produce. Takeaway Tuesday–Saturday evenings in Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
     "heroTitle": "Pizza fired over wood",
     "locations": {
       "top": "Our",
@@ -310,5 +310,15 @@
     "submit": "Keep me posted",
     "success": "Thank you! Your address has been saved.",
     "error": "We can’t save this email address right now."
+  },
+  "error": {
+    "notFound": {
+      "title": "Page not found",
+      "text": "This page does not exist or has moved."
+    },
+    "server": {
+      "title": "Something went wrong",
+      "text": "This page cannot be displayed right now. Please try again in a few moments."
+    }
   }
 }

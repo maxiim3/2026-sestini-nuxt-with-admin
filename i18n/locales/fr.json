@@ -130,7 +130,7 @@
     "less": "Masquer",
     "fromTime": "dès {time}",
     "seoTitle": "Nous trouver : emplacements et horaires du camion pizza",
-    "seoDescription": "Où trouver le camion pizza au feu de bois {brand} ce soir près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone, du mardi au samedi à partir de 18h. Commande par téléphone au {phone}.",
+    "seoDescription": "Où trouver le camion pizza {brand} près de Montpellier : Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, mardi–samedi dès 18h. Tél. {phone}.",
     "intro": "Nous sommes ouverts du mardi au samedi. Sélectionnez un jour pour voir l'emplacement et les horaires. L'heure de fin de service varie selon les soirs.",
     "selectDay": "Sélectionner un jour pour visualiser sur la carte nos emplacements",
     "openDays": "Jours d'ouverture",
@@ -310,5 +310,15 @@
     "submit": "M’informer",
     "success": "Merci ! Votre adresse est bien enregistrée.",
     "error": "Impossible d'enregistrer cette adresse e-mail pour le moment."
+  },
+  "error": {
+    "notFound": {
+      "title": "Page introuvable",
+      "text": "Cette page n'existe pas ou a changé d'adresse."
+    },
+    "server": {
+      "title": "Un problème est survenu",
+      "text": "La page ne peut pas s’afficher pour le moment. Réessayez dans quelques instants."
+    }
   }
 }

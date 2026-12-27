@@ -130,7 +130,7 @@
     "less": "Ocultar",
     "fromTime": "desde las {time}",
     "seoTitle": "Dónde estamos · {brand}",
-    "seoDescription": "Encuentre el camión de pizzas {brand} cerca de Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, martes–sábado desde las 18:00. Tel. {phone}.",
+    "seoDescription": "Dónde está el camión {brand} cerca de Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, martes–sábado desde las 18:00. Tel. {phone}.",
     "intro": "Abrimos de martes a sábado. Seleccione un día para ver la ubicación y los horarios. La hora de cierre varía según la noche.",
     "selectDay": "Seleccione un día para ver nuestras ubicaciones en el mapa",
     "openDays": "Días de apertura",
@@ -201,8 +201,8 @@
     "compoAfter": "Después de hornear",
     "tonight": "esta noche",
     "rest": "Descanso",
-    "seoTitle": "{brand} · Pizza al horno de leña, Pignan · Vic-la-Gardiole · Villeneuve-lès-Maguelone",
-    "seoDescription": "Masa casera reposada varios días, ingredientes frescos, locales y de temporada, cocida al horno de leña delante de usted. Pedidos por teléfono o directamente en el sitio.",
+    "seoTitle": "{brand}, pizzas al horno de leña para llevar cerca de Montpellier",
+    "seoDescription": "Camión de pizzas al horno de leña cerca de Montpellier. Para llevar, martes–sábado por la noche, en Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
     "heroTitle": "La pizza al horno de leña",
     "locations": {
       "top": "Nuestras",
@@ -310,5 +310,15 @@
     "submit": "Avísenme",
     "success": "¡Gracias! Su dirección ha quedado registrada.",
     "error": "No podemos registrar esta dirección de correo en este momento."
+  },
+  "error": {
+    "notFound": {
+      "title": "Página no encontrada",
+      "text": "Esta página no existe o ha cambiado de dirección."
+    },
+    "server": {
+      "title": "Se ha producido un problema",
+      "text": "Esta página no se puede mostrar por el momento. Inténtelo de nuevo en unos instantes."
+    }
   }
 }

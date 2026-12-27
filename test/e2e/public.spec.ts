@@ -114,6 +114,23 @@ test('versions traduites', async ({ page }) => {
   }
 })
 
+test('page introuvable : traduite, avec des liens utiles', async ({ page }) => {
+  for (const [path, title, menu] of [
+    ['/nulle-part', 'Page introuvable', '/la-carte'],
+    ['/nulle/part', 'Page introuvable', '/la-carte'],
+    ['/en/nowhere', 'Page not found', '/en/menu'],
+    ['/es/nada', 'Página no encontrada', '/es/carta'],
+    ['/it/niente', 'Pagina non trovata', '/it/menu'],
+  ] as const) {
+    const res = await page.goto(path, { waitUntil: 'networkidle' })
+    expect(res?.status(), path).toBe(404)
+    await expect(page.getByRole('heading', { level: 1 }), path).toHaveText(title)
+    await page.locator(`a[href="${menu}"]`).click()
+    await expect(page, path).toHaveURL(menu)
+    await expect(page.locator('#contenu')).toBeVisible()
+  }
+})
+
 test('nous trouver : planning et jamais d’heure de fermeture', async ({ page }) => {
   await page.goto('/nous-trouver', { waitUntil: 'networkidle' })
   const rows = page.locator('ol > li')
