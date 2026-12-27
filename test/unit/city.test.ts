@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { citySlug, getCityPageBySlug, getCityPages, officialCity } from '../../shared/domain/city'
 import { formatPrice } from '../../shared/domain/money'
+import { parseSettings } from '../../shared/domain/settings'
 import type { PublicSnapshot } from '../../server/services/catalog'
 import { typicalWeek } from '../../shared/domain/schedule'
 
@@ -41,10 +42,10 @@ const regularTypicalWeek = typicalWeek({
 }, '2026-11-25')
 
 const mockSnap = {
-  settings: {
+  settings: parseSettings({
     'site.contact': { phone: '07 88 52 91 78' },
     'site.brand': { name: 'Mich Pizza' },
-  },
+  }),
   typicalWeek: regularTypicalWeek,
   week: [
     { date: '2026-11-24', weekday: 2, open: true, location: villeneuve, opensAt: '18:00', closesAt: null, seasonId: 's1', exception: null },
@@ -110,7 +111,7 @@ describe('city domain', () => {
   })
 
   it('utilise Mich Pizza par défaut quand site.brand est absent', () => {
-    const pages = getCityPages({ ...mockSnap, settings: {} })
+    const pages = getCityPages({ ...mockSnap, settings: parseSettings({}) })
     const pignanPage = pages.find(p => p.slug === 'pignan')!
     expect(pignanPage.title).toBe('Pizza au feu de bois à Pignan — Mich Pizza')
     expect(pignanPage.local.intro).toContain('Mich Pizza')

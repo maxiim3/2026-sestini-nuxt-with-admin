@@ -15,7 +15,7 @@ export function usePageSeo(options: {
   const { locale } = useI18n()
   const route = useRoute()
   const site = useSiteConfig()
-  const brand = useBrand()
+  const { brand } = useSiteSettings()
   const isFrOnlyOg = computed(() => options.og === 'city' || options.og === 'editorial')
   const ogSlug = computed(() => (isFrOnlyOg.value ? 'home' : options.og))
   const ogLang = computed(() => (isFrOnlyOg.value ? 'fr' : locale.value))

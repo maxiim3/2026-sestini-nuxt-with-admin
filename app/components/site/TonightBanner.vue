@@ -7,8 +7,7 @@ const props = withDefaults(defineProps<{
 })
 
 const { data } = useSite()
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 
 /** Ce soir s'il reste du service, sinon le prochain jour ouvert */
 const nextOpening = computed(() => data.value?.nextOpening ?? null)

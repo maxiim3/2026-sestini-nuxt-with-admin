@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const contact = useContact()
+const { contact } = useSiteSettings()
 const closure = useClosure()
 
 const steps = [

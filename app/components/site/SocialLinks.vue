@@ -11,8 +11,7 @@ const props = withDefaults(defineProps<{
   source: 'header',
 })
 
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 const closure = useClosure()
 
 const phoneSizeClass = computed(() => {

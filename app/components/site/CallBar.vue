@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
-const contact = useContact()
+const { contact } = useSiteSettings()
 const closure = useClosure()
 const visible = ref(false)
 

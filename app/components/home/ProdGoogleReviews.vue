@@ -1,20 +1,14 @@
 <script setup lang="ts">
 import type { GoogleReview } from '~~/server/services/reviews'
-import { GOOGLE_REVIEW_URL } from '~~/shared/domain/faq'
+import { GOOGLE_REVIEW_URL } from '~~/shared/domain/constants'
 
-const { data: siteData } = useSite()
+const { features } = useSiteSettings()
 const { data } = await useFetch<{ reviews: GoogleReview[] }>('/api/public/reviews', {
   key: 'reviews',
   dedupe: 'defer',
 })
 
-const reviewsEnabled = computed(() => {
-  const settings: Record<string, unknown> = siteData.value?.settings ?? {}
-  const features = (settings['site.features'] ?? {}) as { reviews?: boolean }
-  return features.reviews !== false
-})
-
-const reviews = computed(() => (reviewsEnabled.value ? (data.value?.reviews ?? []) : []))
+const reviews = computed(() => (features.value.reviews ? (data.value?.reviews ?? []) : []))
 </script>
 
 <template>

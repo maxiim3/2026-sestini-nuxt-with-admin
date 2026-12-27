@@ -13,7 +13,7 @@ Opérations :
 - { op: "setScheduleSlots", seasonId, slots: [{ weekday 1-7, locationId, opensAt "18:00", closesAt? }] } — remplace la semaine type.
 - { op: "setMenuItems", menuId, items: [{ pizzaId, section: rouges|blanches|speciales, position }] } — remplace la composition.
 - { op: "activateMenu", menuId } — met la carte en ligne et archive l'ancienne.
-- { op: "setSetting", key, value } — key ∈ site.brand, site.contact, site.features, site.pitch ; value = les seuls champs à modifier, les autres sont conservés ; "" efface un champ.
+- { op: "setSetting", key, value } — key ∈ site.brand, site.contact, site.features, site.pitch ; value = les seuls champs à modifier, les autres sont conservés ; "" efface un champ (nom et titre obligatoires) ; valeur invalide = erreur.
 - { op: "restoreRevision", revisionId }
 Prix en centimes (priceCents). Dates AAAA-MM-JJ ; dates-heures de messages en ISO 8601 UTC. Traductions : i18n = { en: { name: "…" }, es: {…}, it: {…} }.`,
   inputSchema: strictInput({

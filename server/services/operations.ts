@@ -3,7 +3,7 @@ import { and, asc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
 import type { SQLiteTable } from 'drizzle-orm/sqlite-core'
 import { ZodError } from 'zod'
 import { ENTITY_SCHEMAS, type EntityName, type Operation, operationSchema } from '../../shared/schemas'
-import { mergeSetting } from '../../shared/settings'
+import { nextSetting } from '../../shared/domain/settings'
 import { slugify } from '../../shared/domain/text'
 import type { Weekday } from '../../shared/domain/constants'
 import * as s from '../database/schema'
@@ -238,7 +238,7 @@ async function applyOne(ctx: Context, op: Operation, created: Record<string, str
     }
     case 'setSetting': {
       const [before] = await ctx.tx.select().from(s.settings).where(eq(s.settings.key, op.key))
-      const value = op.mode === 'replace' ? op.value : mergeSetting(op.key, before?.value, op.value)
+      const value = nextSetting(op.key, before?.value, op.value, op.mode)
       await ctx.tx.insert(s.settings).values({ key: op.key, value })
         .onConflictDoUpdate({ target: s.settings.key, set: { value, updatedAt: new Date().toISOString() } })
       await record(ctx, 'setting', op.key, before ? 'update' : 'create', before ? { value: before.value } : null, { value })

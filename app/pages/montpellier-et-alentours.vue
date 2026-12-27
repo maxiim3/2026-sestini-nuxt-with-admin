@@ -4,8 +4,7 @@ import { getCityPages } from '~~/shared/domain/city'
 defineI18nRoute({ locales: ['fr'] })
 
 const { data } = await useSite()
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 const closure = useClosure()
 const site = useSiteConfig()
 

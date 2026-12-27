@@ -2,7 +2,7 @@
 const { t } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
-const brand = useBrand()
+const { brand } = useSiteSettings()
 
 const navItems = computed(() => [
   {

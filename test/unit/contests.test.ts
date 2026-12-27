@@ -21,13 +21,13 @@ import {
   verifyPrizeCode,
 } from '../../server/services/contests'
 import { listSubscribers } from '../../server/services/subscribers'
+import { GOOGLE_REVIEW_URL } from '../../shared/domain/constants'
 import {
   CONTEST_VILLAGES,
   DEFAULT_PRIZE_PLAN,
   drawContestWinners,
   generatePrizeCode,
   getContestPhase,
-  GOOGLE_REVIEW_URL,
   isContestFeatureEnabled,
   isContestRoutePath,
   isValidPrizeCode,

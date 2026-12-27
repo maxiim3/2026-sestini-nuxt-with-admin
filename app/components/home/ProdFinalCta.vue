@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { locale } = useI18n()
-const contact = useContact()
+const { contact } = useSiteSettings()
 const closure = useClosure()
 
 const email = ref('')

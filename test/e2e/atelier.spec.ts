@@ -60,6 +60,17 @@ test('connexion par lien magique puis modification publiée sur le site', async 
   await page.goto('/atelier/reglages')
   await expect(page.getByText('Identité & Marque')).toBeVisible()
 
+  // Une valeur invalide bloque la publication ; une valeur correcte arrive sur le site
+  await page.getByLabel('Téléphone').fill('07 88')
+  await expect(page.getByText('Téléphone : numéro de téléphone attendu')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Publier' })).toBeDisabled()
+  await page.getByLabel('Téléphone').fill('07 88 52 91 78')
+  await page.getByLabel('Nom court').fill('Mich Test')
+  await page.getByRole('button', { name: 'Publier' }).click()
+  await expect(page.getByText('Tout est à jour.')).toBeVisible()
+  const { settings } = await (await request.get('/api/public/site')).json()
+  expect(settings['site.brand']).toEqual({ name: 'Mich Pizza', shortName: 'Mich Test', tagline: 'La pizza au feu de bois' })
+
   const subRes = await request.post('/api/public/subscribe', {
     data: { email: 'test-e2e@sestini.local', source: 'e2e' },
   })

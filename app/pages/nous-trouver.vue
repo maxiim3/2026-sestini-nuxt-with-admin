@@ -11,8 +11,7 @@ const { hour, date, tr } = useLocalized()
 const { data, status } = await useSite()
 const route = useRoute()
 const router = useRouter()
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 
 usePageSeo({
   title: () => (t('findUs.title') === 'Nous trouver' ? 'Nous trouver : emplacements et horaires du camion pizza' : `${t('findUs.title')} · ${brand.value.name}`),

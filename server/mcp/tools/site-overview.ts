@@ -1,4 +1,3 @@
-import { resolveBrand } from '../../../shared/domain/brand'
 import { loadPendingDrafts, loadRecentChanges } from '../../services/admin'
 import { loadPublicSnapshot } from '../../services/catalog'
 
@@ -13,8 +12,8 @@ export default defineMcpTool({
     return {
       demoDatabase: isDemoDatabase(),
       access: { token: auth.label, scopes: auth.scopes, canPublish: auth.scopes.includes('publish') },
-      brand: resolveBrand(snap.settings),
-      contact: snap.settings['site.contact'] ?? {},
+      brand: snap.settings['site.brand'],
+      contact: snap.settings['site.contact'],
       tonight: snap.tonight,
       closure: snap.closure,
       next14Days: snap.week.map(d => ({ date: d.date, open: d.open, city: d.location?.city ?? null, place: d.location?.name ?? null, opensAt: d.opensAt, exception: d.exception ? { kind: d.exception.kind, note: d.exception.note } : null })),

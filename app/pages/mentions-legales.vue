@@ -5,8 +5,7 @@ definePageMeta({
   i18n: { paths: { fr: '/mentions-legales', en: '/legal-notice', es: '/aviso-legal', it: '/note-legali' } },
 })
 const { t } = useI18n()
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 
 const publisher = computed(() => formatLegalPublisher({
   brandName: brand.value.name,

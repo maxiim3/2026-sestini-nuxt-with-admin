@@ -6,6 +6,7 @@ import { getCityPages } from '../../shared/domain/city'
 import { faqPageJsonLd, getAllFaqItems } from '../../shared/domain/faq'
 import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
 import { typicalWeek } from '../../shared/domain/schedule'
+import { parseSettings } from '../../shared/domain/settings'
 
 const SITE_URL = DEFAULT_BRAND.siteUrl
 
@@ -58,7 +59,7 @@ const regularWeek = [
 
 const baseSnapshot = {
   generatedAt: '2026-11-28T18:00:00.000Z',
-  settings: {
+  settings: parseSettings({
     'site.brand': { name: DEFAULT_BRAND.name, shortName: DEFAULT_BRAND.shortName, tagline: DEFAULT_BRAND.tagline },
     'site.contact': {
       phone: '07 88 52 91 78',
@@ -66,7 +67,7 @@ const baseSnapshot = {
       instagram: 'https://www.instagram.com/mich.pizza',
       facebook: 'https://www.facebook.com/mich.pizza',
     },
-  },
+  }),
   typicalWeek: regularTypicalWeek,
   week: regularWeek,
   locations: [pignan, vic, villeneuve, eventLoc],
@@ -285,7 +286,7 @@ describe('SEO & GEO services', () => {
   it('utilise les fallbacks Mich Pizza quand site.brand est absent', () => {
     const emptySettingsSnap = {
       ...baseSnapshot,
-      settings: {},
+      settings: parseSettings({}),
       menu: null,
     } as unknown as PublicSnapshot
 
