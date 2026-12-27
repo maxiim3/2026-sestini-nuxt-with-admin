@@ -212,7 +212,8 @@ de la revue : `public/_maquette/`, non versionné).
   jetons hachés (SHA-256), limitation de fréquence (connexion, MCP), en-têtes de
   sécurité (CSP, HSTS), validation Zod de toutes les entrées, RGPD (pas de
   cookie tiers).
-- **Rendu** : pages publiques SSR mises en cache (ISR, 60 s) ; admin en SPA
+- **Rendu** : pages publiques SSR mises en cache par le CDN
+  jusqu'à la publication suivante, une heure au plus ([ADR-0004](adr/0004-cache-des-pages-publiques.md)) ; admin en SPA
   (`ssr: false`) ; API serveur Nitro.
 
 ## 6. Architecture technique

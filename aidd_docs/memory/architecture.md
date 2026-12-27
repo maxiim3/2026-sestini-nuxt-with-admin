@@ -2,7 +2,7 @@
 
 ## Stack
 
-- TypeScript full-stack app on Nuxt, Vue, and Nitro, chosen for hybrid SSR/ISR public pages alongside a client-only admin SPA.
+- TypeScript full-stack app on Nuxt, Vue, and Nitro, chosen for CDN-cached SSR public pages alongside a client-only admin SPA.
 - Libraries: Tailwind CSS and Nuxt UI for styling, Zod for validation, Drizzle ORM with libSQL for persistence, `@nuxtjs/i18n`, `@vite-pwa/nuxt`, and `@nuxtjs/mcp-toolkit`.
 
 ## Config
@@ -22,7 +22,7 @@
 ## Constraints
 
 - Flipping `MICH_SITE_LIVE` or `NUXT_SITE_URL` requires a full rebuild because `nuxt.config.ts`, `routeRules`, robots, sitemap, and `i18n.baseUrl` resolve at build time.
-- Public pages use SSR with ISR on Vercel; `/atelier` runs as a no-store SPA (`ssr: false`).
+- Public pages use SSR cached by the Vercel CDN, never ISR (`docs/adr/0004-cache-des-pages-publiques.md`): their HTML must not depend on the visitor (no session, cookie or request header). `/atelier` runs as a no-store SPA (`ssr: false`).
 - Fonts are self-hosted via Fontsource with all external font providers disabled in `nuxt.config.ts`.
 
 ## Placement
@@ -47,7 +47,7 @@
 
 ```mermaid
 flowchart LR
-  Public["Public site (SSR/ISR)"] --> Api["Nitro API & MCP"]
+  Public["Public site (SSR, CDN cache)"] --> Api["Nitro API & MCP"]
   Atelier["Atelier SPA (/atelier)"] --> Api
   McpClient["AI Agent"] --> Api
   Api --> Ops["Operations service"]

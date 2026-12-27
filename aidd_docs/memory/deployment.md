@@ -10,7 +10,7 @@
 - **Local**: `pnpm dev` with `.data/sestini.db` and in-memory `devOutbox` for magic links.
 - **Preview**: Vercel per-branch deployments (`preprod` and feature branches).
   Les tests sur une preview restent en lecture seule : ne rien enregistrer dans l'admin, n'envoyer aucun e-mail.
-- **Production**: Vercel from `main`, using Turso, Vercel Blob, Resend, and PostHog; public pages use ISR.
+- **Production**: Vercel from `main`, using Turso, Vercel Blob, Resend, and PostHog; public pages are cached by the CDN.
 
 ## Release
 
@@ -19,8 +19,17 @@
 
 ## Infrastructure
 
-- Vercel hosts the Nitro server and static/ISR assets; configuration lives in `nuxt.config.ts` (`routeRules`, `nitro`).
+- Vercel hosts the Nitro server and static assets; configuration lives in `nuxt.config.ts` (`routeRules`, `nitro`).
 - Go-live requires setting `MICH_SITE_LIVE=true` and `NUXT_SITE_URL` in Vercel followed by a full rebuild.
+
+## Public page cache
+
+- `server/utils/public-cache.ts` owns the whole policy (`docs/adr/0004-cache-des-pages-publiques.md`): 60 s fresh, 1 h maximum age, never past midnight Europe/Paris. It covers public pages, `/api/public/{site,seo,widget}` and `/llms.txt`.
+- Every publication (`publish()` in `server/services/operations.ts`) deletes the `site-public` cache tag. No variable, token or cron; it does nothing outside Vercel.
+- A new public page must be added to `PAGES`; otherwise it is rendered on every visit.
+- Failed purge: log `[cache] pages publiques non vidées`. Manual purge: Vercel dashboard, CDN > Caches > Purge, tag `site-public`.
+- Data written straight to the database is not purged: it shows within 1 h.
+- Check after a deployment: `curl -sI https://www.mich-pizza.fr/la-carte` twice gives `x-vercel-cache: MISS` then `HIT`; after a publication in the atelier, the next request is not `HIT` or `STALE` and shows the change.
 
 ## Monitoring
 

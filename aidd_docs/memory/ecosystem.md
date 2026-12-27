@@ -32,7 +32,7 @@ flowchart LR
 ## Services
 
 - **GitHub & GitHub Issues**: code hosting, Actions CI, release-please, and issue tracking via `gh`.
-- **Vercel & Vercel Blob**: hosting, branch previews, ISR, and public media storage (`NUXT_BLOB_TOKEN` / `BLOB_READ_WRITE_TOKEN`); falls back to local disk when unset.
+- **Vercel & Vercel Blob**: hosting, branch previews, CDN cache (purged with `@vercel/functions`), and public media storage (`NUXT_BLOB_TOKEN` / `BLOB_READ_WRITE_TOKEN`); falls back to local disk when unset.
 - **Turso**: production libSQL database (`NUXT_DB_URL`, `NUXT_DB_AUTH_TOKEN`); falls back to `.data/sestini.db` locally or `/tmp/sestini.db` on Vercel.
 - **Resend**: sends magic-link and notification emails (`NUXT_RESEND_API_KEY`, `NUXT_RESEND_FROM`); falls back to console and `devOutbox` when unset.
 - **PostHog**: EU cookie-less audience analytics (`NUXT_PUBLIC_POSTHOG_KEY`) and admin/MCP stats (`NUXT_POSTHOG_PERSONAL_API_KEY`, `NUXT_POSTHOG_PROJECT_ID`); returns flagged demo data when unset or down.
