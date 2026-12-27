@@ -47,7 +47,7 @@ export function useJsonLd(kind: 'restaurant' | 'menu' | { type: 'city', slug: st
   const request = useFetch<Record<string, unknown>>('/api/public/seo', {
     key,
     query,
-    dedupe: 'defer',
+    ...publicFetchOptions(),
   })
   const field = isCity ? 'city' : kind
   useHead(() => ({

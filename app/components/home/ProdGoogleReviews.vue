@@ -5,7 +5,7 @@ import { GOOGLE_REVIEW_URL } from '~~/shared/domain/constants'
 const { features } = useSiteSettings()
 const { data } = await useFetch<GoogleReviews>('/api/public/reviews', {
   key: 'reviews',
-  dedupe: 'defer',
+  ...publicFetchOptions(),
 })
 
 const reviews = computed(() => (features.value.reviews ? (data.value?.reviews ?? []) : []))

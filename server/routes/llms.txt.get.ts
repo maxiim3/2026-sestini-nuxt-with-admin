@@ -1,5 +1,4 @@
 import { isSiteLive, LLMS_TXT_DISABLED, NOINDEX_ROBOTS_HEADER } from '../../shared/domain/indexation'
-import { loadPublicSnapshot } from '../services/catalog'
 import { llmsTxt } from '../services/seo'
 
 export default defineEventHandler(async (event) => {
@@ -10,7 +9,7 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, 'X-Robots-Tag', NOINDEX_ROBOTS_HEADER)
     return LLMS_TXT_DISABLED
   }
-  const snap = await loadPublicSnapshot(await readyDb())
   setPublicCache(event)
+  const snap = await readPublicSnapshot()
   return llmsTxt(snap, siteConfig.url ?? getRequestURL(event).origin)
 })

@@ -1,8 +1,5 @@
-import { loadPublicSnapshot } from '../../services/catalog'
-
 export default defineEventHandler(async (event) => {
-  const db = await readyDb()
   setPublicCache(event)
-  const { ahead: _, ...site } = await loadPublicSnapshot(db)
+  const { ahead: _, ...site } = await readPublicSnapshot()
   return site
 })

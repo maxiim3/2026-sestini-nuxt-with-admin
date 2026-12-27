@@ -1,10 +1,22 @@
 import { DEFAULT_SETTINGS, parseSettings } from '~~/shared/domain/settings'
 
+/**
+ * Options communes aux lectures publiques. Au rendu serveur, un premier échec suffit :
+ * sinon chaque nouvel essai et chaque composant attendrait la base à son tour.
+ */
+export function publicFetchOptions() {
+  return {
+    dedupe: 'defer' as const,
+    immediate: !(import.meta.server && useNuxtApp().payload._errors.site),
+    retry: import.meta.server ? 0 as const : undefined,
+  }
+}
+
 /** Instantané public du site (carte, horaires, modale…), partagé par toutes les pages */
 export function useSite() {
   return useFetch('/api/public/site', {
     key: 'site',
-    dedupe: 'defer',
+    ...publicFetchOptions(),
     // Le service worker peut rendre une réponse d'une version précédente du site
     transform: site => ({ ...site, settings: parseSettings(site.settings) }),
   })

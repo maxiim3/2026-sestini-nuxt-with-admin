@@ -71,6 +71,7 @@ describe('publication', () => {
     vi.stubGlobal(CONTEXT as unknown as string, { get: () => ({ purge: { dangerouslyDeleteByTag: purge }, waitUntil: () => {} }) })
   })
   afterEach(() => {
+    vi.useRealTimers()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
@@ -102,11 +103,27 @@ describe('publication', () => {
   it.each([
     ['refuse', () => Promise.reject(new Error('429'))],
     ['plante', () => { throw new Error('indisponible') }],
-  ])('publie quand même si Vercel %s', async (_name, fail) => {
+  ])('publie quand même si Vercel %s, réessaie une seule fois puis journalise', async (_name, fail) => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     purge.mockImplementation(fail)
     await expect(commitOperations(db, 'Prix', operations, actor)).resolves.toBeTruthy()
-    await vi.waitFor(() => expect(log).toHaveBeenCalledOnce())
+    expect(purge).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(purge).toHaveBeenCalledTimes(2)
+    expect(log).toHaveBeenCalledOnce()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(purge).toHaveBeenCalledTimes(2)
+  })
+
+  it('un second essai réussi ne laisse pas d’erreur', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    purge.mockRejectedValueOnce(new Error('429'))
+    await commitOperations(db, 'Prix', operations, actor)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(purge).toHaveBeenCalledTimes(2)
+    expect(log).not.toHaveBeenCalled()
   })
 
   it('ne fait rien hors de Vercel', async () => {

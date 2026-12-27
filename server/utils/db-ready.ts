@@ -12,6 +12,8 @@ export function readyDb(): Promise<Database> {
       if (value === null || value === undefined) return null
       return typeof value === 'string' ? value : JSON.stringify(value)
     }
+    // Base muette : échoue vite, pour que la visite suivante réessaie
+    await usePublicDbClient().execute('SELECT 1')
     const applied = await runMigrations(useDbClient(), read)
     if (applied.length) console.info(`[db] migrations appliquées : ${applied.join(', ')}`)
     if (await seedDatabase(useDb(), { seedDefaultContest: isContestEnabled() })) {

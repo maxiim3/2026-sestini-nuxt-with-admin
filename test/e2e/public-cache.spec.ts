@@ -14,6 +14,14 @@ test('les pages publiques se gardent en cache, pas l’atelier', async ({ reques
   expect((await request.get('/atelier')).headers()['cache-control']).toBe('no-store')
 })
 
+test('une page demandée sans rendu serveur n’est jamais gardée', async ({ request }) => {
+  for (const path of ['/', '/pignan', '/en/menu']) {
+    const headers = (await request.get(path, { headers: { 'x-nuxt-no-ssr': '1' } })).headers()
+    expect(headers['vercel-cdn-cache-control'], path).toBe('no-store')
+    expect(headers['cache-control'], path).toBe('no-store')
+  }
+})
+
 test('une personne connectée reçoit la même page publique que tout le monde', async ({ page, request }) => {
   await loginOwner(page, request)
   for (const path of ['/', '/la-carte', '/en/menu']) {

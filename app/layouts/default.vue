@@ -3,7 +3,7 @@ import { isContestFeatureEnabled } from '~~/shared/domain/contest'
 
 const head = useLocaleHead()
 const contestEnabled = isContestFeatureEnabled(useRuntimeConfig().public.features?.contest)
-await useJsonLd('restaurant')
+await Promise.all([useSite(), useJsonLd('restaurant')])
 useHead(() => ({
   htmlAttrs: { lang: head.value.htmlAttrs.lang },
   link: head.value.link,

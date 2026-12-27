@@ -9,6 +9,7 @@ const FRESH_S = 60
 const MAX_AGE_S = 3600
 /** Marge avant minuit : une page commencée la veille peut finir après */
 const RENDER_MARGIN_S = 10
+const PURGE_RETRY_MS = 3000
 
 const PAGES = new Set(['/', '/la-carte', '/nous-trouver', '/pignan', '/vic-la-gardiole', '/villeneuve-les-maguelone', '/faq', '/savoir-faire', '/montpellier-et-alentours', '/mentions-legales'])
 const TRANSLATED_PAGE = new RegExp(`^/(?:${TRANSLATED_LOCALES.join('|')})(?:/[^/]+)?$`)
@@ -36,12 +37,24 @@ export function publicCacheHeaders(now = new Date()) {
   }
 }
 
+/** À appeler avant de lire les données : une durée calculée après minuit ne doit pas couvrir un contenu de la veille */
 export function setPublicCache(event: H3Event) {
+  // Cet en-tête fait rendre à Nuxt une page vide, à ne jamais servir aux autres visiteurs
+  if (getRequestHeader(event, 'x-nuxt-no-ssr')) return setNoStore(event)
   setResponseHeaders(event, publicCacheHeaders())
 }
 
-/** Vide le cache public après une publication, sans la retarder ni la faire échouer. Sans effet hors de Vercel. */
+export function setNoStore(event: H3Event) {
+  setResponseHeaders(event, { 'Cache-Control': 'no-store', 'Vercel-CDN-Cache-Control': 'no-store' })
+}
+
+/** Vide le cache public après une publication, sans la retarder ni la faire échouer ; un second essai en cas d'échec. Sans effet hors de Vercel. */
 export function purgePublicCache() {
-  waitUntil((async () => dangerouslyDeleteByTag(TAG))()
+  const purge = async () => dangerouslyDeleteByTag(TAG)
+  waitUntil(purge()
+    .catch(async () => {
+      await new Promise(resolve => setTimeout(resolve, PURGE_RETRY_MS))
+      await purge()
+    })
     .catch(error => console.error('[cache] pages publiques non vidées', error)))
 }
