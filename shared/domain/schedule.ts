@@ -224,6 +224,37 @@ export function typicalWeek(data: ScheduleData, date: string): TypicalWeek {
   }
 }
 
+/** Période où les horaires diffèrent de la semaine type ; `opensAt` null = fermé */
+export interface SpecialHours {
+  startsOn: string
+  endsOn: string
+  opensAt: string | null
+  note: string | null
+}
+
+/**
+ * Écarts entre les jours à venir et la semaine type, pour un emplacement ou, sans `locationId`, pour le camion.
+ * Les jours d'une même fermeture forment une seule période, jusqu'à sa vraie fin même au-delà de `week`.
+ */
+export function specialHours(week: ResolvedDay[], usual: TypicalWeek, locationId?: string): SpecialHours[] {
+  const periods: SpecialHours[] = []
+  let running: ScheduleException | null = null
+  for (const day of week) {
+    const here = (id: string | undefined) => !locationId || id === locationId
+    const usualOpening = usual.days.find(d => d.weekday === day.weekday && here(d.location.id))?.opensAt ?? null
+    const opensAt = day.open && here(day.location?.id) ? day.opensAt : null
+    const closure = day.exception?.kind === 'closed' ? day.exception : null
+
+    if (closure && closure.id === running?.id) periods.at(-1)!.endsOn = day.date
+    else if (closure || opensAt !== usualOpening) {
+      periods.push({ startsOn: day.date, endsOn: day.date, opensAt, note: day.exception?.note?.trim() || null })
+    }
+    running = closure
+  }
+  if (running) periods.at(-1)!.endsOn = running.endsOn
+  return periods
+}
+
 /** Fermeture exceptionnelle active aujourd'hui (congés, événement…) */
 export interface ActiveClosure {
   startsOn: string

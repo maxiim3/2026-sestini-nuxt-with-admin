@@ -1,0 +1,110 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { locations } from '../../server/database/schema'
+import { loadPublicSnapshot } from '../../server/services/catalog'
+import { commitOperations } from '../../server/services/operations'
+import { restaurantJsonLd } from '../../server/services/seo'
+import { freshDb, type TestDb } from './helpers/mcp'
+
+const URL = 'https://exemple.test'
+const ACTOR = { type: 'user' as const, id: null, label: 'Maxime' }
+/** Semaine type du jeu d'essai : mar. Villeneuve, mer. Pignan, jeu. Vic, ven. Pignan, sam. Villeneuve */
+const MARDI = new Date('2026-10-20T10:00:00Z')
+
+interface Hours { dayOfWeek?: string, opens: string, closes?: string, validFrom?: string, validThrough?: string, description?: string }
+interface Place { '@id': string, '@type': unknown, 'address'?: { addressLocality: string }, 'openingHoursSpecification'?: Hours[], 'specialOpeningHoursSpecification'?: Hours[] }
+
+let db: TestDb
+beforeEach(async () => {
+  db = await freshDb()
+})
+
+const publish = (entity: string, data: Record<string, unknown>) => commitOperations(db, 'Essai', [{ op: 'create', entity, data }], ACTOR)
+const exception = (data: Record<string, unknown>) => publish('scheduleException', data)
+const placeId = async (city: string) => (await db.select().from(locations)).find(l => l.city === city)!.id
+
+async function places(now = MARDI) {
+  const graph = restaurantJsonLd(await loadPublicSnapshot(db, now), URL)['@graph'] as unknown as Place[]
+  const restaurants = graph.filter(n => n['@type'] === 'Restaurant')
+  const at = (city: string) => restaurants.find(r => r.address!.addressLocality === city)!
+  return { org: graph[0]!, pignan: at('Pignan'), vic: at('Vic-la-Gardiole'), villeneuve: at('Villeneuve-lès-Maguelone'), at, restaurants }
+}
+const special = (place: Place) => (place.specialOpeningHoursSpecification ?? []).map(({ opens, closes, validFrom, validThrough }) => ({ opens, closes, validFrom, validThrough }))
+const closed = (validFrom: string, validThrough = validFrom) => ({ opens: '00:00', closes: '00:00', validFrom, validThrough })
+const open = (day: string, opens = '18:00') => ({ opens, closes: undefined, validFrom: day, validThrough: day })
+
+describe('horaires exceptionnels dans le JSON-LD', () => {
+  it('sans exception : semaine type seule, pour l’entreprise comme pour chaque lieu', async () => {
+    const { org, pignan, restaurants } = await places()
+    for (const place of [org, ...restaurants]) expect(place).not.toHaveProperty('specialOpeningHoursSpecification')
+    expect(org.openingHoursSpecification).toHaveLength(5)
+    expect(pignan.openingHoursSpecification!.map(h => h.dayOfWeek)).toEqual(['https://schema.org/Wednesday', 'https://schema.org/Friday'])
+  })
+
+  it('publie une fermeture partout, sous les deux propriétés, avec sa note', async () => {
+    await exception({ kind: 'closed', startsOn: '2026-10-20', endsOn: '2026-10-28', note: 'Congés' })
+    const { org, restaurants } = await places()
+    for (const place of [org, ...restaurants]) {
+      expect(special(place)).toEqual([closed('2026-10-20', '2026-10-28')])
+      expect(place.specialOpeningHoursSpecification![0]!.description).toBe('Congés')
+      expect(place.openingHoursSpecification).toContainEqual(place.specialOpeningHoursSpecification![0])
+    }
+  })
+
+  it('annonce la vraie date de fin d’une fermeture plus longue que les 14 jours publiés', async () => {
+    await exception({ kind: 'closed', startsOn: '2026-11-01', endsOn: '2026-12-15' })
+    expect(special((await places()).vic)).toEqual([closed('2026-11-01', '2026-12-15')])
+  })
+
+  it('n’annonce une fermeture qu’une fois dans les 14 jours', async () => {
+    await exception({ kind: 'closed', startsOn: '2026-11-03', endsOn: '2026-11-04' })
+    expect(special((await places()).org)).toEqual([])
+    expect(special((await places(new Date('2026-10-21T10:00:00Z'))).org)).toEqual([closed('2026-11-03', '2026-11-04')])
+  })
+
+  it('« fermé ce soir » vaut jusqu’à minuit, heure de Paris', async () => {
+    await exception({ kind: 'closed', startsOn: '2026-10-20', endsOn: '2026-10-20' })
+    // 23:59 puis 00:00 à Paris (UTC+2)
+    expect(special((await places(new Date('2026-10-20T21:59:00Z'))).villeneuve)).toEqual([closed('2026-10-20')])
+    expect(special((await places(new Date('2026-10-20T22:00:00Z'))).villeneuve)).toEqual([])
+  })
+
+  it('une réouverture coupe la fermeture en deux', async () => {
+    const pignan = await placeId('Pignan')
+    await exception({ kind: 'closed', startsOn: '2026-10-20', endsOn: '2026-10-25' })
+    await exception({ kind: 'extra', startsOn: '2026-10-22', endsOn: '2026-10-22', locationId: pignan })
+    const seen = await places()
+    expect(special(seen.org)).toEqual([closed('2026-10-20', '2026-10-21'), closed('2026-10-23', '2026-10-25')])
+    expect(special(seen.pignan)).toEqual([closed('2026-10-20', '2026-10-21'), open('2026-10-22'), closed('2026-10-23', '2026-10-25')])
+    expect(special(seen.vic)).toEqual([closed('2026-10-20', '2026-10-21'), closed('2026-10-22'), closed('2026-10-23', '2026-10-25')])
+  })
+
+  it('horaires spéciaux : seul le lieu du jour change, sans heure de fermeture', async () => {
+    await exception({ kind: 'hours', startsOn: '2026-10-21', endsOn: '2026-10-21', opensAt: '19:30', closesAt: '21:00' })
+    const seen = await places()
+    expect(special(seen.org)).toEqual([open('2026-10-21', '19:30')])
+    expect(special(seen.pignan)).toEqual([open('2026-10-21', '19:30')])
+    expect(special(seen.vic)).toEqual([])
+    expect(JSON.stringify(seen)).not.toContain('21:00')
+  })
+
+  it('camion déplacé : fermé au lieu habituel, ouvert à l’autre', async () => {
+    await exception({ kind: 'relocated', startsOn: '2026-10-21', endsOn: '2026-10-21', locationId: await placeId('Vic-la-Gardiole') })
+    const seen = await places()
+    expect(special(seen.pignan)).toEqual([closed('2026-10-21')])
+    expect(special(seen.vic)).toEqual([open('2026-10-21')])
+    expect(special(seen.org)).toEqual([])
+  })
+
+  it('service en plus dans un lieu ponctuel : une fiche datée, sans page dédiée', async () => {
+    await publish('location', { slug: 'laverune-mairie', name: 'Place de la Mairie', address: '1 place de la Mairie', city: 'Lavérune', zip: '34880', lat: 43.585, lng: 3.805 })
+    await exception({ kind: 'extra', startsOn: '2026-10-25', endsOn: '2026-10-25', locationId: await placeId('Lavérune'), opensAt: '17:00' })
+    const seen = await places()
+    const once = seen.at('Lavérune')
+    expect(once).toMatchObject({ '@id': `${URL}/nous-trouver#laverune-mairie`, 'url': `${URL}/nous-trouver` })
+    expect(once.openingHoursSpecification).toEqual(once.specialOpeningHoursSpecification)
+    expect(special(once)).toEqual([open('2026-10-25', '17:00')])
+    expect(special(seen.org)).toEqual([open('2026-10-25', '17:00')])
+    expect(special(seen.pignan)).toEqual([])
+    expect((await places(new Date('2026-10-26T10:00:00Z'))).at('Lavérune')).toBeUndefined()
+  })
+})
