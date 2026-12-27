@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getCityPageBySlug, getCityPages } from '~~/shared/domain/city'
 
-defineI18nRoute({ locales: ['fr'] })
+definePageMeta({ i18n: { locales: ['fr'] } })
 
 const route = useRoute()
 const slug = computed(() => String(route.params.city ?? ''))

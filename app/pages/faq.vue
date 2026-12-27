@@ -3,7 +3,7 @@ import { getCityPages } from '~~/shared/domain/city'
 import { faqPageJsonLd, getFaqCategories } from '~~/shared/domain/faq'
 import { priceRange } from '~~/shared/domain/money'
 
-defineI18nRoute({ locales: ['fr'] })
+definePageMeta({ i18n: { locales: ['fr'] } })
 
 const { data } = await useSite()
 const { brand, contact } = useSiteSettings()

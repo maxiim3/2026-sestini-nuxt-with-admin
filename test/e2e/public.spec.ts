@@ -161,6 +161,29 @@ test('pages locales, redirections 301 et SEO', async ({ page, request }) => {
   expect(manifest.shortcuts).toHaveLength(3)
 })
 
+test('pages en français seulement : redirections, hreflang et liens', async ({ page, request }) => {
+  const frenchOnly = ['/pignan', '/vic-la-gardiole', '/villeneuve-les-maguelone', '/faq', '/savoir-faire', '/montpellier-et-alentours']
+  const removed = ['en', 'es', 'it'].flatMap(locale => frenchOnly.map(path => ({ path, url: `/${locale}${path}` })))
+  for (const { path, url } of removed) {
+    const res = await request.get(`${url}?utm_source=x&a=1`, { maxRedirects: 0 })
+    expect(res.status(), url).toBe(301)
+    expect(res.headers().location, url).toBe(`${path}?utm_source=x&a=1`)
+  }
+
+  const links = () => page.locator('a[href], link[href]').evaluateAll(els => els.map(el => new URL(el.getAttribute('href')!, location.href).pathname))
+  const removedUrls = removed.map(({ url }) => url)
+  for (const path of [...frenchOnly, '/', '/en', '/es/carta', '/it/dove-siamo']) {
+    await page.goto(path)
+    expect((await links()).filter(href => removedUrls.includes(href)), path).toEqual([])
+  }
+
+  await page.goto('/faq', { waitUntil: 'networkidle' })
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/faq$/)
+  expect(await page.locator('link[hreflang]').evaluateAll(els => els.map(el => el.getAttribute('hreflang')).sort())).toEqual(['fr', 'fr-FR', 'x-default'])
+  await page.locator('footer select').selectOption('en')
+  await expect(page).toHaveURL(/\/en$/)
+})
+
 test('impression : la carte A4 est prête à imprimer', async ({ page }) => {
   await page.goto('/print/carte?format=A4')
   await expect(page.locator('[data-print-ready="1"]')).toHaveCount(1, { timeout: 15_000 })

@@ -11,7 +11,8 @@ const currentYear = new Date().getFullYear()
 
 function changeLocale(event: Event) {
   const value = (event.target as HTMLSelectElement).value as typeof locale.value
-  navigateTo(switchLocalePath(value))
+  // Page en français seulement : l'autre langue commence à son accueil
+  navigateTo(switchLocalePath(value) || localePath('index', value))
 }
 </script>
 
