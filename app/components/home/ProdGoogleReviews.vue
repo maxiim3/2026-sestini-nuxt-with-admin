@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { GoogleReview } from '~~/server/services/reviews'
+import type { GoogleReviews } from '~~/shared/types/reviews'
 import { GOOGLE_REVIEW_URL } from '~~/shared/domain/constants'
 
 const { features } = useSiteSettings()
-const { data } = await useFetch<{ reviews: GoogleReview[] }>('/api/public/reviews', {
+const { data } = await useFetch<GoogleReviews>('/api/public/reviews', {
   key: 'reviews',
   dedupe: 'defer',
 })
