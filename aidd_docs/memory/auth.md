@@ -15,4 +15,5 @@
 ## Sessions
 
 - Admin sessions live in encrypted cookies managed by `nuxt-auth-utils` (`NUXT_SESSION_PASSWORD`, required in production).
+- Sessions last 30 days from login (`runtimeConfig.session.maxAge` in `nuxt.config.ts`), without sliding renewal; after that the user requests a new magic link. `server/api/auth/verify.get.ts` resets the start date, which an earlier anonymous cookie would otherwise set.
 - Magic-link tokens and MCP personal tokens are stored as SHA-256 hashes in `magic_links` and `api_tokens` (`server/database/schema.ts`); MCP tokens support revocation and expiration.
