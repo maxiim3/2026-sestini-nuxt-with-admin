@@ -43,7 +43,7 @@ watch(() => [open.value, props.pizza] as const, ([isOpen]) => {
   euros.value = form.value.priceCents / 100
   slugTouched.value = Boolean(props.pizza)
 }, { immediate: true })
-useUnsavedForm(open, () => [form.value, euros.value])
+const panelOpen = useUnsavedForm(open, () => [form.value, euros.value])
 
 watch(() => form.value.name, (name) => {
   if (!slugTouched.value) form.value.slug = slugify(name)
@@ -86,7 +86,7 @@ async function save(mode: 'publish' | 'draft') {
 
 <template>
   <USlideover
-    v-model:open="open"
+    v-model:open="panelOpen"
     :title="isNew ? 'Nouvelle pizza' : `Modifier ${form.name}`"
     description="Les allergènes sont calculés depuis les ingrédients ; ajoutez ici ceux qui manqueraient."
     :ui="{ content: 'sm:max-w-xl' }"

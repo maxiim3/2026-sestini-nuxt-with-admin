@@ -96,6 +96,12 @@ async function removeFromMenu(pizzaId: string, name: string) {
 }
 
 const addExisting = ref<{ section: MenuSection, pizzaId?: string } | null>(null)
+const addPanelOpen = useUnsavedForm(computed({
+  get: () => Boolean(addExisting.value),
+  set: (v) => {
+    if (!v) addExisting.value = null
+  },
+}), () => addExisting.value)
 const addCandidates = computed(() => {
   const inMenu = new Set(menu.value?.items.map(i => i.pizzaId))
   return (pizzas.value ?? []).filter(p => !inMenu.has(p.id)).map(p => ({
@@ -117,7 +123,11 @@ async function confirmAddExisting() {
 // ─── Cartes ───
 const newMenuOpen = ref(false)
 const newMenuName = ref('')
-useUnsavedChanges(() => Boolean(addExisting.value?.pizzaId) || (newMenuOpen.value && Boolean(newMenuName.value.trim())))
+const newMenuPanelOpen = useUnsavedForm(newMenuOpen, () => newMenuName.value)
+function openNewMenu() {
+  newMenuName.value = ''
+  newMenuOpen.value = true
+}
 async function duplicateMenu() {
   if (!menu.value || !newMenuName.value.trim()) return
   const name = newMenuName.value.trim()
@@ -129,7 +139,6 @@ async function duplicateMenu() {
   await refreshNuxtData('admin-menus')
   selectedId.value = menus.value?.find(m => m.slug === slug)?.id ?? selectedId.value
   newMenuOpen.value = false
-  newMenuName.value = ''
 }
 
 async function activate(mode: 'publish' | 'draft') {
@@ -148,9 +157,10 @@ async function activate(mode: 'publish' | 'draft') {
         icon="i-lucide-copy-plus"
         color="neutral"
         variant="outline"
-        @click="newMenuOpen = true"
+        aria-label="Préparer une nouvelle carte"
+        @click="openNewMenu"
       >
-        <span class="sm:hidden">Nouvelle carte</span>
+        <span class="sm:hidden">Nouvelle</span>
         <span class="hidden sm:inline">Préparer une nouvelle carte</span>
       </UButton>
     </template>
@@ -301,10 +311,9 @@ async function activate(mode: 'publish' | 'draft') {
     />
 
     <UModal
-      :open="Boolean(addExisting)"
+      v-model:open="addPanelOpen"
       title="Ajouter une pizza existante"
       description="Les pizzas archivées (anciennes cartes) peuvent être remises à la carte."
-      @update:open="v => !v && (addExisting = null)"
     >
       <template #body>
         <USelectMenu
@@ -327,7 +336,7 @@ async function activate(mode: 'publish' | 'draft') {
     </UModal>
 
     <UModal
-      v-model:open="newMenuOpen"
+      v-model:open="newMenuPanelOpen"
       title="Préparer une nouvelle carte"
       :description="`Copie de « ${menu?.name} », en préparation. Elle ne sera visible qu'une fois mise en ligne.`"
     >

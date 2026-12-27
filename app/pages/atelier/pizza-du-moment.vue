@@ -82,7 +82,7 @@ function blank(): Form {
 
 const open = ref(false)
 const form = ref<Form>(blank())
-useUnsavedForm(open, () => form.value)
+const panelOpen = useUnsavedForm(open, () => form.value)
 
 function openNew() {
   form.value = blank()
@@ -431,7 +431,7 @@ async function endNow(f: Featured) {
     </section>
 
     <USlideover
-      v-model:open="open"
+      v-model:open="panelOpen"
       :title="form.id ? 'Modifier la pizza du moment' : 'Nouvelle pizza du moment'"
       description="Choisissez la pizza, le texte et les dates. Sans dates, elle reste en avant jusqu'à ce que vous l'archiviez."
       :ui="{ content: 'sm:max-w-xl' }"

@@ -65,7 +65,7 @@ interface Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank('drink'))
-useUnsavedForm(open, () => form.value)
+const panelOpen = useUnsavedForm(open, () => form.value)
 
 function blank(kind: Kind): Form {
   return { kind, name: '', volume: '', category: 'soft', description: '', euros: kind === 'supplement' ? 1 : 3, allergens: [], i18n: null }
@@ -494,7 +494,7 @@ async function restore(kind: Kind, id: string, name: string) {
     </div>
 
     <USlideover
-      v-model:open="open"
+      v-model:open="panelOpen"
       :title="TITLES[form.kind][form.id ? 1 : 0]"
       :ui="{ content: 'sm:max-w-md' }"
     >

@@ -3,10 +3,10 @@ defineProps<{ title: string, description?: string }>()
 
 /** Brouillons chargés par la mise en page admin */
 const { data: drafts } = useNuxtData<unknown[]>('admin-drafts')
-const count = computed(() => drafts.value?.length ?? 0)
+const count = computed(() => drafts.value?.length ? changesetCount(drafts.value) : null)
 const draftsLabel = computed(() => {
   if (!drafts.value) return 'Brouillons'
-  return count.value ? `${count.value} brouillon${count.value > 1 ? 's' : ''} en attente` : 'Aucun brouillon'
+  return count.value ? `${count.value} brouillon${count.value === '1' ? '' : 's'} en attente` : 'Aucun brouillon'
 })
 </script>
 
@@ -27,6 +27,7 @@ const draftsLabel = computed(() => {
             icon="i-lucide-file-pen"
             :color="count ? 'warning' : 'neutral'"
             :variant="count ? 'subtle' : 'ghost'"
+            class="max-sm:px-2"
             :class="count && 'text-amber-800'"
             :aria-label="draftsLabel"
           >

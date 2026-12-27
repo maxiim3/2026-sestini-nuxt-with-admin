@@ -15,7 +15,7 @@ const advancedOpen = ref(!isHome.value)
 watch(isHome, home => home || (advancedOpen.value = true))
 
 const items = computed(() => {
-  const badge = drafts.value?.length ? String(drafts.value.length) : undefined
+  const badge = drafts.value?.length ? changesetCount(drafts.value) : undefined
   return [
     { ...ADMIN_HOME, exact: true, badge },
     {
@@ -126,7 +126,7 @@ useHead({ htmlAttrs: { lang: 'fr' }, bodyAttrs: { class: 'atelier' }, meta: [{ n
         v-model:open="asking"
         :ui="{ overlay: 'z-50', content: 'z-50' }"
         title="Quitter sans enregistrer ?"
-        description="Vos modifications sur cette page ne sont pas enregistrées : elles seront perdues."
+        description="Ce que vous n'avez pas enregistré ou copié sera perdu."
         confirm-label="Quitter sans enregistrer"
         cancel-label="Rester sur la page"
         @confirm="leave"

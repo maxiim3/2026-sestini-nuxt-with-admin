@@ -215,7 +215,7 @@ const editForm = ref({
   prizeValidUntil: '',
   status: 'active' as ContestStatus,
 })
-useUnsavedForm(editOpen, () => editForm.value)
+const editPanelOpen = useUnsavedForm(editOpen, () => editForm.value)
 
 function openEdit(c: AdminContest) {
   editForm.value = {
@@ -593,7 +593,7 @@ async function saveEdit() {
 
     <!-- Panneau d'édition -->
     <USlideover
-      v-model:open="editOpen"
+      v-model:open="editPanelOpen"
       title="Modifier le jeu concours"
       description="Ajustez le titre, les dates (heure de Paris) ou le statut."
     >

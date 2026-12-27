@@ -80,7 +80,7 @@ interface Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank())
-useUnsavedForm(open, () => form.value)
+const panelOpen = useUnsavedForm(open, () => form.value)
 const slugTouched = ref(false)
 
 function blank(): Form {
@@ -380,7 +380,7 @@ async function restore(i: Ingredient) {
     </ul>
 
     <USlideover
-      v-model:open="open"
+      v-model:open="panelOpen"
       :title="form.id ? `Modifier ${form.name}` : 'Nouvel ingrédient'"
       description="Cochez tous les allergènes présents dans l'ingrédient tel qu'il est acheté."
       :ui="{ content: 'sm:max-w-lg' }"

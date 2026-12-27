@@ -122,7 +122,7 @@ function blank(): Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank())
-useUnsavedForm(open, () => form.value)
+const panelOpen = useUnsavedForm(open, () => form.value)
 
 function openNew(template?: Partial<Form>) {
   form.value = { ...blank(), ...structuredClone(template ?? {}) }
@@ -397,7 +397,7 @@ async function restore(m: Message) {
     </UCollapsible>
 
     <USlideover
-      v-model:open="open"
+      v-model:open="panelOpen"
       :title="form.id ? 'Modifier le message' : 'Nouveau message'"
       description="L'aperçu montre le bandeau tel que vos visiteurs le verront."
       :ui="{ content: 'sm:max-w-5xl' }"
