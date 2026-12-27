@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { locations } from '../../server/database/schema'
 import { loadPublicSnapshot } from '../../server/services/catalog'
 import { commitOperations } from '../../server/services/operations'
-import { restaurantJsonLd } from '../../server/services/seo'
+import { llmsTxt, restaurantJsonLd } from '../../server/services/seo'
 import { freshDb, type TestDb } from './helpers/mcp'
 
 const URL = 'https://exemple.test'
@@ -106,5 +106,16 @@ describe('horaires exceptionnels dans le JSON-LD', () => {
     expect(special(seen.org)).toEqual([open('2026-10-25', '17:00')])
     expect(special(seen.pignan)).toEqual([])
     expect((await places(new Date('2026-10-26T10:00:00Z'))).at('Lavérune')).toBeUndefined()
+  })
+})
+
+describe('date de mise à jour de llms.txt', () => {
+  it('est celle de la dernière publication, jamais celle de la requête', async () => {
+    const before = llmsTxt(await loadPublicSnapshot(db, MARDI), URL)
+    expect(before).not.toContain('Last-Updated')
+    await exception({ kind: 'closed', startsOn: '2026-10-20', endsOn: '2026-10-20' })
+    const snap = await loadPublicSnapshot(db, MARDI)
+    expect(llmsTxt({ ...snap, publishedAt: '2026-10-19T22:30:00.000Z' }, URL)).toContain('Last-Updated: 2026-10-20')
+    expect(Date.now() - Date.parse(snap.publishedAt!)).toBeLessThan(60_000)
   })
 })

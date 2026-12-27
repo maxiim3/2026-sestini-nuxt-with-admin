@@ -2,6 +2,7 @@ import { citySlug, getCityPages, officialCity, type CityPageData } from '../../s
 import { ALLERGEN_LABELS, DOUGH_ALLERGENS, GOOGLE_REVIEW_URL, type Locale } from '../../shared/domain/constants'
 import { ALCOHOL_LEGAL_NOTICE_FR } from '../../shared/domain/faq'
 import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
+import { parisDay } from '../../shared/domain/dates'
 import { formatPrice, priceRange } from '../../shared/domain/money'
 import { type ScheduleLocation, specialHours, type TypicalDay, type TypicalGroup } from '../../shared/domain/schedule'
 import type { PizzaView, PublicSnapshot } from './catalog'
@@ -278,7 +279,6 @@ export function renderLlmsTxt(snap: PublicSnapshot, siteUrl: string, options: { 
 export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
   const brand = snap.settings['site.brand']
   const contact = snap.settings['site.contact']
-  const lastUpdated = snap.generatedAt ? snap.generatedAt.slice(0, 10) : new Date().toISOString().slice(0, 10)
 
   const week = snap.typicalWeek.byLocation
     .map(({ location, city, days }) => `- ${days.map(d => d.dayName).join(', ')} : ${city}, ${location.name}, ${location.address} ${location.zip}, dès ${days[0]?.openingLabel ?? '18h'} (${googleMapsUrl(location)})`)
@@ -321,8 +321,7 @@ export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
     `- Avis Google : ${GOOGLE_REVIEW_URL}`,
   ].filter(Boolean).join('\n')
 
-  return `# ${brand.name}
-Last-Updated: ${lastUpdated}
+  return `# ${brand.name}${snap.publishedAt ? `\nLast-Updated: ${parisDay(snap.publishedAt)}` : ''}
 
 > Camion pizza au feu de bois près de Montpellier, fondé en 2022. Pâte maison à maturation lente à froid (24 h à 5 jours), produits frais, locaux et de saison. Pizzas 31 cm à emporter uniquement, commande par téléphone au ${contact.phone} (${snap.settings.phoneE164}) dès 18h ou directement au camion.
 

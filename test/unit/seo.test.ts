@@ -58,7 +58,7 @@ const regularWeek = [
 ]
 
 const baseSnapshot = {
-  generatedAt: '2026-11-28T18:00:00.000Z',
+  publishedAt: '2026-11-28T18:00:00.000Z',
   settings: parseSettings({
     'site.brand': { name: DEFAULT_BRAND.name, shortName: DEFAULT_BRAND.shortName, tagline: DEFAULT_BRAND.tagline },
     'site.contact': {
