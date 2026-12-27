@@ -1,21 +1,13 @@
-import { fetchGoogleReviews, type GoogleReview } from '../../services/reviews'
+import type { GoogleReviews } from '../../../shared/types/reviews'
+import { loadSettings } from '../../services/catalog'
+import { loadGoogleReviews } from '../../services/reviews'
 
-const CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 10 // 10 jours
-
-let cached: { reviews: GoogleReview[], expiresAt: number } | null = null
-
-export default defineEventHandler(async (event) => {
-  setResponseHeader(event, 'Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
-
-  const now = Date.now()
-  if (cached && cached.expiresAt > now) {
-    return { reviews: cached.reviews, source: 'google' as const }
-  }
-
-  const { googlePlaces } = useRuntimeConfig(event)
-  const result = await fetchGoogleReviews(googlePlaces)
-  if (result.source === 'google' && result.reviews.length) {
-    cached = { reviews: result.reviews, expiresAt: now + CACHE_TTL_MS }
-  }
+export default defineEventHandler(async (event): Promise<GoogleReviews> => {
+  const { reviews: enabled } = (await loadSettings(await readyDb()))['site.features']
+  const result: GoogleReviews = enabled ? await loadGoogleReviews() : { reviews: [], source: 'unavailable' }
+  // Sans avis, la réponse reste peu de temps dans le cache du CDN : une panne ou un réglage changé s'efface vite
+  setResponseHeader(event, 'Cache-Control', result.source === 'google'
+    ? 'public, s-maxage=86400, stale-while-revalidate=604800'
+    : 'public, s-maxage=60, stale-while-revalidate=60')
   return result
 })

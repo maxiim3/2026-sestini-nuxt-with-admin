@@ -12,6 +12,7 @@
 - A public page or component that adds a call or directions link hides it with `useClosure()`; add new public pages to the list in `test/e2e/closure.spec.ts`.
 - Unit tests run in Node (`vitest.config.ts`) and test real domain functions and SQLite/libSQL operations without mocking core domain logic.
 - `testMail()` (`test/unit/helpers/mail.ts`) gives services an in-memory outbox and can simulate a failed send; read tokens from the received link. `test/unit/magic-link.test.ts` pins the login e-mail to the character: change it only on purpose.
+- External reads are tested with a fake reader and a controlled clock (`test/unit/reviews.test.ts`, `analytics.test.ts`); never call Google or PostHog.
 - Place unit tests in `test/unit/*.test.ts` and browser specs in `test/e2e/*.spec.ts`.
 - Narrowest run: `pnpm exec vitest run test/unit/<file>.test.ts` or `pnpm exec playwright test test/e2e/<file>.spec.ts`.
 
