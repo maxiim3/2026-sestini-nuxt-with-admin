@@ -5,6 +5,7 @@ const { data } = useSite()
 const { tr } = useLocalized()
 const { introPlayedThisVisit, hasPlayedIntroThisVisit } = useIntroGate()
 const localePath = useLocalePath()
+const localizedHref = useLocalizedHref()
 const route = useRoute()
 
 const modal = computed(() => data.value?.modal ?? null)
@@ -394,7 +395,7 @@ const bodyParagraphs = computed(() => {
               <NuxtLink
                 v-for="cta in modal.ctas"
                 :key="cta.href + cta.label"
-                :to="cta.href.startsWith('/') ? localePath(cta.href) : cta.href"
+                :to="localizedHref(cta.href)"
                 class="flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wide transition hover:scale-105 hover:shadow-lg sm:w-52"
                 :class="cta.variant === 'primary' ? 'bg-prod-accent text-prod-primary' : 'border border-prod-neutral bg-prod-primary text-prod-primary-content'"
                 @click="close"

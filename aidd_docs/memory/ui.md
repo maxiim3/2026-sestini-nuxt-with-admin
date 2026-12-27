@@ -14,6 +14,7 @@ Before designing or redesigning a public page, read [`docs/design-brief.md`](../
 
 - File-based Nuxt routing under `app/pages/` with `@nuxtjs/i18n` (`prefix_except_default`, default `fr`, localized slugs via page meta).
 - Page en français seulement : `definePageMeta({ i18n: { locales: ['fr'] } })`, car `customRoutes: 'meta'` ignore `defineI18nRoute`. Les anciennes copies `/en`, `/es`, `/it` redirigent via `FRENCH_ONLY_PAGES` dans `nuxt.config.ts`.
+- Lien interne venu des données ou d'une prop : `useLocalizedHref()`, car `localePath()` rend une chaîne vide pour une page en français seulement.
 - `/atelier/**` routes are protected by `app/middleware/admin.ts` and rendered client-only (`ssr: false`); `/print/[modele]` serves `@page` print templates.
 
 ## Print (flyers, posters, visit cards)
