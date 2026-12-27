@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, isNull, or } from 'drizzle-orm'
-import { addDays, isoDateInParis, isoWeekday, isWithin } from '../../shared/domain/dates'
+import { addDays, isoDateInParis, isoWeekday, isWithin, parseParisTimestamp } from '../../shared/domain/dates'
 import type { PrintModel } from '../../shared/domain/print'
 import { nextOpenDay, resolveRange, type ScheduleData, typicalWeek } from '../../shared/domain/schedule'
 import * as s from '../database/schema'
@@ -34,7 +34,10 @@ async function findMessage(db: Database, id: string | undefined, kind: MessageRo
   const rows = await db.select().from(s.modalMessages)
     .where(and(eq(s.modalMessages.kind, kind), isNull(s.modalMessages.archivedAt), eq(s.modalMessages.enabled, true)))
     .orderBy(desc(s.modalMessages.priority), desc(s.modalMessages.updatedAt))
-  return messageView(rows.find(m => (!m.startsAt || m.startsAt.slice(0, 10) <= to) && (!m.endsAt || m.endsAt.slice(0, 10) >= from)))
+  // Fin exclue des deux côtés : un message qui s'arrête à minuit ne couvre pas le jour qui commence
+  const start = parseParisTimestamp(from)
+  const end = parseParisTimestamp(addDays(to, 1))
+  return messageView(rows.find(m => (!m.startsAt || parseParisTimestamp(m.startsAt) < end) && (!m.endsAt || parseParisTimestamp(m.endsAt) > start)))
 }
 
 async function loadCommon(db: Database, today: string) {
