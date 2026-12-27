@@ -158,12 +158,14 @@ async function restore(i: Ingredient) {
           v-model="search"
           icon="i-lucide-search"
           placeholder="Rechercher un ingrédient"
+          aria-label="Rechercher un ingrédient"
           class="w-full"
         />
       </div>
       <div class="w-full sm:w-48">
         <USelect
           v-model="kindFilter"
+          aria-label="Filtrer par type"
           :items="[{ label: 'Tous les types', value: 'all' }, ...KIND_ITEMS]"
           class="w-full"
         />

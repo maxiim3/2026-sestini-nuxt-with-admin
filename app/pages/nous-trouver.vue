@@ -69,7 +69,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
     <aside
       v-if="closure"
       :aria-label="t('tonight.closure')"
-      class="w-full max-w-2xl border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-4 text-left text-prod-primary"
+      class="w-full max-w-2xl [--focus-ring:var(--color-coconut-300)] border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-4 text-left text-prod-primary"
     >
       <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#e0aa3e]">
         {{ t('tonight.closure') }}

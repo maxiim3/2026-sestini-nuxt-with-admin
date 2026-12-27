@@ -55,7 +55,19 @@ function showAllFilters() {
 // liens sociaux, police). Classes top-* = repli SSR avant mesure.
 const headerOffset = ref<number | null>(null)
 let headerObserver: ResizeObserver | null = null
+
+// Le bandeau d'annonce, sous le header, disparaît quand les filtres arrivent à sa place
+const BANNER_HEIGHT = 64
+const filtersRef = useTemplateRef<HTMLElement>('filtersRef')
+const bannerCovered = useState('notice-banner-covered', () => false)
+function updateBannerCovered() {
+  const top = filtersRef.value?.getBoundingClientRect().top
+  bannerCovered.value = top !== undefined && top < (headerOffset.value ?? BANNER_HEIGHT) + BANNER_HEIGHT
+}
+watch([filtersRef, headerOffset], updateBannerCovered, { flush: 'post' })
+
 onMounted(() => {
+  window.addEventListener('scroll', updateBannerCovered, { passive: true })
   const header = document.querySelector<HTMLElement>('body header.fixed')
   if (!header) return
   const update = () => {
@@ -65,7 +77,11 @@ onMounted(() => {
   headerObserver = new ResizeObserver(update)
   headerObserver.observe(header)
 })
-onBeforeUnmount(() => headerObserver?.disconnect())
+onBeforeUnmount(() => {
+  headerObserver?.disconnect()
+  window.removeEventListener('scroll', updateBannerCovered)
+  bannerCovered.value = false
+})
 </script>
 
 <template>
@@ -127,6 +143,7 @@ onBeforeUnmount(() => headerObserver?.disconnect())
 
     <nav
       v-if="selectedCategory === 'pizzas'"
+      ref="filtersRef"
       :aria-label="t('menu.filtersAria')"
       class="sticky top-[51px] z-30 w-full border-y border-coconut-300/20 bg-prod-base-100/95 shadow-md backdrop-blur-md xs:top-[56px] md:top-[64px]"
       :style="headerOffset !== null ? { top: `${headerOffset}px` } : undefined"

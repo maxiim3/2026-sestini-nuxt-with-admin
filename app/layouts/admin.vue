@@ -32,12 +32,16 @@ async function logout() {
   await navigateTo('/atelier/connexion')
 }
 
-useHead({ htmlAttrs: { lang: 'fr' }, meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
+useHead({ htmlAttrs: { lang: 'fr' }, bodyAttrs: { class: 'atelier' }, meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 </script>
 
 <template>
   <UApp>
     <UDashboardGroup class="bg-white font-sans text-stone-900">
+      <a
+        href="#contenu"
+        class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2"
+      >Aller au contenu</a>
       <UDashboardSidebar
         collapsible
         resizable
@@ -104,7 +108,13 @@ useHead({ htmlAttrs: { lang: 'fr' }, meta: [{ name: 'robots', content: 'noindex,
         </template>
       </UDashboardSidebar>
 
-      <slot />
+      <main
+        id="contenu"
+        tabindex="-1"
+        class="flex min-w-0 flex-1 outline-none"
+      >
+        <slot />
+      </main>
     </UDashboardGroup>
   </UApp>
 </template>

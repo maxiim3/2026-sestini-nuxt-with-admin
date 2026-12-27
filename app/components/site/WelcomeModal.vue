@@ -28,6 +28,8 @@ const open = ref(false)
 const expandedId = ref<string | null>(null)
 const dialogRef = useTemplateRef<HTMLDivElement>('dialogRef')
 const closeBtn = useTemplateRef<HTMLButtonElement>('closeBtn')
+// Sur la carte, les filtres collés passent devant le bandeau
+const bannerCovered = useState('notice-banner-covered', () => false)
 let previousFocus: HTMLElement | null = null
 
 const bannerSummary = computed(() => {
@@ -193,7 +195,7 @@ const bodyParagraphs = computed(() => {
   <!-- Bandeau non intrusif sous l'en-tête fixe -->
   <div
     v-if="hasContent && bannerVisible"
-    v-show="!open"
+    v-show="!open && !bannerCovered"
     role="region"
     :aria-label="t('notice.current')"
     class="pointer-events-none fixed inset-x-0 top-14 z-30 px-3 pt-2 md:top-16"
@@ -244,7 +246,7 @@ const bodyParagraphs = computed(() => {
         class="fixed inset-0 z-50 h-screen w-screen overflow-auto bg-prod-base-100/65 font-inter backdrop-blur-xl before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_20%_20%,rgba(148,84,7,0.22),transparent_30%),radial-gradient(circle_at_80%_85%,rgba(98,73,43,0.18),transparent_35%)]"
         @click.self="close"
       >
-        <section class="relative mx-auto my-4 flex min-h-[92vh] w-[92%] max-w-4xl flex-col items-center justify-between overflow-hidden rounded-lg bg-prod-primary/[0.97] px-3 py-4 text-sm text-prod-base-100 shadow-[0_20px_60px_-25px_rgba(0,0,0,0.75)] ring-2 ring-prod-primary ring-offset-2 ring-offset-prod-accent xs:w-[85%] xs:rounded-xl sm:space-y-6 sm:rounded-3xl sm:p-7 sm:text-base md:my-8">
+        <section class="on-cream relative mx-auto my-4 flex min-h-[92vh] w-[92%] max-w-4xl flex-col items-center justify-between overflow-hidden rounded-lg bg-prod-primary/[0.97] px-3 py-4 text-sm text-prod-base-100 shadow-[0_20px_60px_-25px_rgba(0,0,0,0.75)] ring-2 ring-prod-primary ring-offset-2 ring-offset-prod-accent xs:w-[85%] xs:rounded-xl sm:space-y-6 sm:rounded-3xl sm:p-7 sm:text-base md:my-8">
           <span
             aria-hidden="true"
             class="pointer-events-none absolute inset-0 opacity-70 [background-image:linear-gradient(120deg,rgba(255,255,255,0.08)_0%,transparent_30%,rgba(255,255,255,0.04)_60%,transparent_100%)]"
@@ -376,7 +378,7 @@ const bodyParagraphs = computed(() => {
                 <img
                   v-if="modal.imageUrl"
                   :src="modal.imageUrl"
-                  :alt="tr(modal, 'title')"
+                  alt=""
                   width="640"
                   height="360"
                   loading="lazy"

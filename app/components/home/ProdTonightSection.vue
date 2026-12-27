@@ -31,7 +31,7 @@ const closedDaysText = computed(() => {
 
       <div
         v-if="closure"
-        class="w-full max-w-2xl border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-6 text-center text-prod-primary"
+        class="[--focus-ring:var(--color-coconut-300)] w-full max-w-2xl border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-6 text-center text-prod-primary"
       >
         <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#e0aa3e]">
           {{ t('tonight.closure') }}
