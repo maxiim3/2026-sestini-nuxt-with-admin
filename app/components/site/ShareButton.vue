@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const brand = useBrand()
+const { t } = useI18n()
+const { brand } = useSiteSettings()
 const site = useSiteConfig()
 const supported = ref(false)
 
@@ -17,7 +18,7 @@ async function share() {
     await navigator.share({
       url: shareUrl,
       title: `${brand.value.name}, ${brand.value.tagline}.`,
-      text: 'Des produits frais, locaux et de saison',
+      text: t('footer.shareText'),
     })
   }
   catch { /* partage annulé */ }
@@ -39,7 +40,7 @@ async function share() {
         name="i-lucide-send"
         class="size-4"
       />
-      Partager
+      {{ t('footer.share') }}
     </button>
   </div>
 </template>

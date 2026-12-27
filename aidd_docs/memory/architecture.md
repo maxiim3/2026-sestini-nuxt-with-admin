@@ -12,8 +12,10 @@
 
 ## Decisions
 
-- Port/adapter fallbacks let the app run zero-config locally: SQLite file vs Turso, console outbox vs Resend, local disk vs Vercel Blob, mock vs PostHog/Google Places.
-- `DEFAULT_BRAND` in `shared/domain/brand.ts` centralizes brand defaults without hard-coding nominative legal fields (`docs/adr/0001-migration-mich-pizza-et-garde-fous-lancement.md`).
+- Port/adapter fallbacks let the app run zero-config locally: SQLite file vs Turso, console outbox vs Resend, local disk vs Vercel Blob, flagged demo data vs PostHog, no reviews vs Google Places.
+- `shared/domain/settings.ts` owns every site setting: defaults, types, tolerant read, strict write (`docs/adr/0002-reglages-types.md`). `DEFAULT_BRAND` in `shared/domain/brand.ts` feeds it and the build config; legal fields have no nominative default.
+- Services send e-mails through the injected `Mailer` (`server/utils/mailer.ts`: Resend or in-memory outbox) and return neither tokens nor winners (`docs/adr/0003-seam-mailer.md`). Public links use `publicMailContext`; the magic link keeps the request origin on purpose.
+- External reads (`server/services/reviews.ts`, `analytics.ts`) take an injected reader and clock, set a timeout, and never throw: visitors get the previous reviews or none, the atelier gets demo data. Log only the `status` of a Google Places refusal, never the error: its URL holds the key.
 - The seasonal contest feature is archived behind `runtimeConfig.public.features.contest` rather than deleted (`app/middleware/contest.global.ts`).
 - `IntroRebrand.client.vue` renders strictly client-side to protect hero LCP and avoid indexing transition copy.
 
@@ -25,9 +27,10 @@
 
 ## Placement
 
-- `shared/domain/` holds pure, framework-free business logic (schedule resolution, brand, indexation, intro, legal, money, print).
+- `shared/domain/` holds pure, framework-free business logic (schedule resolution, Paris clock, settings, brand, indexation, intro, legal, money, print).
 - `server/services/` owns database reads, transactional writes (`server/services/operations.ts`), backups, analytics, reviews, and SEO payloads.
-- `server/utils/` holds infrastructure adapters (`db.ts`, `mailer.ts`, `storage.ts`, `crypto.ts`, `admin.ts`, `mcp-auth.ts`).
+- `/llms.txt` et `/en|es|it/llms.txt` : `llmsTxt()` (`server/services/seo.ts`) assemble les textes de `llms-text.ts` ; une phrase changée se change dans les quatre langues. Le serveur lit `i18n/locales/` par `SITE_MESSAGES` (`seo-text.ts`).
+- `server/utils/` holds infrastructure adapters (`db.ts`, `mailer.ts`, `public-form.ts`, `storage.ts`, `crypto.ts`, `admin.ts`, `mcp-auth.ts`).
 
 ## Dependencies
 
@@ -39,6 +42,7 @@
 
 - Internal keys (`sestini:*` storage keys, `.data/sestini.db`, `package.json` name, `.claude/skills/sestini-atelier`) remain unrenamed intentionally to avoid breaking existing sessions and data.
 - Production does not run `server/database/seed.ts` automatically on populated databases; data transitions happen through `/atelier`.
+- Horloge de Paris : l'heure sautée en mars est décalée d'une heure (02:30 → 03:30) ; l'heure doublée en octobre désigne la seconde (heure d'hiver), car un champ `datetime-local` ne distingue pas les deux.
 
 ## Flow
 

@@ -6,6 +6,7 @@ import { getCityPages } from '../../shared/domain/city'
 import { faqPageJsonLd, getAllFaqItems } from '../../shared/domain/faq'
 import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
 import { typicalWeek } from '../../shared/domain/schedule'
+import { parseSettings } from '../../shared/domain/settings'
 
 const SITE_URL = DEFAULT_BRAND.siteUrl
 
@@ -57,8 +58,8 @@ const regularWeek = [
 ]
 
 const baseSnapshot = {
-  generatedAt: '2026-11-28T18:00:00.000Z',
-  settings: {
+  publishedAt: '2026-11-28T18:00:00.000Z',
+  settings: parseSettings({
     'site.brand': { name: DEFAULT_BRAND.name, shortName: DEFAULT_BRAND.shortName, tagline: DEFAULT_BRAND.tagline },
     'site.contact': {
       phone: '07 88 52 91 78',
@@ -66,9 +67,10 @@ const baseSnapshot = {
       instagram: 'https://www.instagram.com/mich.pizza',
       facebook: 'https://www.facebook.com/mich.pizza',
     },
-  },
+  }),
   typicalWeek: regularTypicalWeek,
   week: regularWeek,
+  ahead: regularWeek,
   locations: [pignan, vic, villeneuve, eventLoc],
   menu: {
     id: 'm1',
@@ -154,16 +156,14 @@ const baseSnapshot = {
 
 describe('SEO & GEO services', () => {
   it('conserve les 3 emplacements dans le JSON-LD et /llms.txt pendant une semaine 100 % fermée', () => {
-    const closedHolidaySnap = {
-      ...baseSnapshot,
-      week: regularWeek.map(day => ({
-        ...day,
-        open: false,
-        location: null,
-        opensAt: null,
-        exception: { id: 'vac', kind: 'closed', startsOn: '2026-11-25', endsOn: '2026-12-01', locationId: null, opensAt: null, closesAt: null, note: 'Congés d\'hiver' },
-      })),
-    } as unknown as PublicSnapshot
+    const closedWeek = regularWeek.map(day => ({
+      ...day,
+      open: false,
+      location: null,
+      opensAt: null,
+      exception: { id: 'vac', kind: 'closed', startsOn: '2026-11-25', endsOn: '2026-12-01', locationId: null, opensAt: null, closesAt: null, note: 'Congés d\'hiver' },
+    }))
+    const closedHolidaySnap = { ...baseSnapshot, week: closedWeek, ahead: closedWeek } as unknown as PublicSnapshot
 
     const ld = restaurantJsonLd(closedHolidaySnap, SITE_URL)
     const graph = ld['@graph'] as Array<Record<string, unknown>>
@@ -208,12 +208,32 @@ describe('SEO & GEO services', () => {
     expect(txt).toContain(`${SITE_URL}/montpellier-et-alentours`)
   })
 
+  it('traduit /llms.txt et relie ses versions entre elles', () => {
+    const txt = llmsTxt(baseSnapshot, SITE_URL, 'en')
+    expect(txt).toContain('Last-Updated: 2026-11-28')
+    expect(txt).toContain('Tuesday, Saturday: Villeneuve-lès-Maguelone')
+    expect(txt).toContain('from 18:00')
+    expect(txt).toContain('do contain gluten')
+    expect(txt).toContain('[vegetarian · other allergens: Tree nuts]')
+    expect(txt).toContain(`${SITE_URL}/en/find-us`)
+    expect(txt).toContain(`[Français](${SITE_URL}/llms.txt), [Español](${SITE_URL}/es/llms.txt)`)
+    expect(txt).not.toMatch(/ :|dès|après cuisson|Boissons/)
+    expect(llmsTxt(baseSnapshot, SITE_URL)).toContain(`[English](${SITE_URL}/en/llms.txt)`)
+
+    const headings = (locale: 'fr' | 'en' | 'es' | 'it') => llmsTxt(baseSnapshot, SITE_URL, locale).match(/^(?:#+|- )/gm)
+    for (const locale of ['en', 'es', 'it'] as const) expect(headings(locale)).toEqual(headings('fr'))
+  })
+
   it('enrichit menuJsonLd avec Pizza du moment, suppléments, VegetarianDiet et inLanguage dynamique', () => {
     const frMenu = menuJsonLd(baseSnapshot, SITE_URL, 'fr')
     expect(frMenu.inLanguage).toBe('fr-FR')
 
     const enMenu = menuJsonLd(baseSnapshot, SITE_URL, 'en')
     expect(enMenu.inLanguage).toBe('en-GB')
+
+    expect(frMenu.url).toBe(`${SITE_URL}/la-carte`)
+    expect(enMenu.url).toBe(`${SITE_URL}/en/menu`)
+    expect(enMenu.hasMenuSection.map(s => s.name)).toEqual(['Pizza of the moment', 'Tomato-base pizzas', 'Extras', 'Drinks'])
 
     const sectionNames = frMenu.hasMenuSection.map(s => s.name)
     expect(sectionNames).toContain('Pizza du moment')
@@ -285,7 +305,7 @@ describe('SEO & GEO services', () => {
   it('utilise les fallbacks Mich Pizza quand site.brand est absent', () => {
     const emptySettingsSnap = {
       ...baseSnapshot,
-      settings: {},
+      settings: parseSettings({}),
       menu: null,
     } as unknown as PublicSnapshot
 

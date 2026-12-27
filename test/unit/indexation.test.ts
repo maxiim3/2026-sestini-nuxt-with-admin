@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BRAND, resolveBrand, resolveMailFrom, resolveSiteUrl } from '../../shared/domain/brand'
+import { DEFAULT_BRAND, resolveMailFrom, resolveSiteUrl } from '../../shared/domain/brand'
 import { isSiteLive, NOINDEX_ROBOTS_HEADER, resolveSiteIndexation } from '../../shared/domain/indexation'
 
 describe('garde d\'indexation MICH_SITE_LIVE', () => {
@@ -56,18 +56,5 @@ describe('domaine canonique et identité de marque centralisée', () => {
     expect(resolveMailFrom()).toBe('Mich Pizza <atelier@mich-pizza.fr>')
     expect(resolveMailFrom({ NUXT_RESEND_FROM: '  ' })).toBe('Mich Pizza <atelier@mich-pizza.fr>')
     expect(resolveMailFrom({ NUXT_RESEND_FROM: 'Test <test@mich-pizza.fr>' })).toBe('Test <test@mich-pizza.fr>')
-  })
-
-  it('résout la marque depuis site.brand avec repli sur DEFAULT_BRAND', () => {
-    expect(resolveBrand()).toEqual({
-      name: 'Mich Pizza',
-      shortName: 'Mich',
-      tagline: 'La pizza au feu de bois',
-    })
-    expect(resolveBrand({ 'site.brand': { name: 'Autre Enseigne' } })).toEqual({
-      name: 'Autre Enseigne',
-      shortName: 'Mich',
-      tagline: 'La pizza au feu de bois',
-    })
   })
 })

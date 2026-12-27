@@ -1,20 +1,15 @@
-import { resolveBrand } from '../../shared/domain/brand'
-import { getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
-import { ALLERGEN_LABELS, DOUGH_ALLERGENS, type Locale } from '../../shared/domain/constants'
-import { ALCOHOL_LEGAL_NOTICE_FR, GOOGLE_REVIEW_URL } from '../../shared/domain/faq'
+import { citySlug, getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
+import { DEFAULT_LOCALE, DOUGH_ALLERGENS, GOOGLE_REVIEW_URL, LANGUAGE_TAGS, type Locale, LOCALES } from '../../shared/domain/constants'
 import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
-import { formatPrice } from '../../shared/domain/money'
-import type { ScheduleLocation, TypicalGroup } from '../../shared/domain/schedule'
+import { formatHour, parisDay, weekdayName } from '../../shared/domain/dates'
+import { formatPrice, priceRange } from '../../shared/domain/money'
+import { type ScheduleLocation, specialHours, type TypicalDay, type TypicalGroup } from '../../shared/domain/schedule'
+import { translated } from '../../shared/domain/i18n'
 import type { PizzaView, PublicSnapshot } from './catalog'
+import { LLMS_TEXT } from './llms-text'
+import { menuText, PAGE_PATHS } from './seo-text'
 
 const SCHEMA_DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-const LOCALE_LANGUAGE_TAGS: Record<Locale, string> = {
-  fr: 'fr-FR',
-  en: 'en-GB',
-  es: 'es-ES',
-  it: 'it-IT',
-}
 
 const NEIGHBORING_AREA_SERVED = [
   'Montpellier',
@@ -31,50 +26,63 @@ const NEIGHBORING_AREA_SERVED = [
   'Frontignan',
 ]
 
-function brandInfo(snap: PublicSnapshot) {
-  return resolveBrand(snap.settings)
-}
-
-function phoneRaw(snap: PublicSnapshot) {
-  const contact = (snap.settings['site.contact'] ?? {}) as { phone?: string }
-  return contact.phone ?? '07 88 52 91 78'
-}
-
-function phoneE164(snap: PublicSnapshot) {
-  return phoneRaw(snap).replace(/\D/g, '').replace(/^0/, '+33')
-}
-
 function googleMapsUrl(location: Pick<ScheduleLocation, 'lat' | 'lng'>) {
   return `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}`
 }
 
-function allPrices(snap: PublicSnapshot) {
-  return [
-    ...(snap.menu?.sections.flatMap(s => s.pizzas.map(p => p.priceCents)) ?? []),
-    ...snap.featured.map(f => f.pizza.priceCents),
-  ]
+/**
+ * Semaine type, puis fermetures et horaires exceptionnels datés, pour un emplacement ou pour le camion.
+ * Google ne documente que les entrées datées de `openingHoursSpecification` (fermé = 00:00-00:00) ;
+ * schema.org prévoit `specialOpeningHoursSpecification` : on publie les deux.
+ */
+function openingHours(snap: PublicSnapshot, days: TypicalDay[], locationId?: string) {
+  const special = specialHours(snap.ahead, snap.typicalWeek, locationId).map(({ startsOn, endsOn, opensAt, note }) => ({
+    '@type': 'OpeningHoursSpecification',
+    'opens': opensAt ?? '00:00',
+    ...(opensAt ? {} : { closes: '00:00' }),
+    'validFrom': startsOn,
+    'validThrough': endsOn,
+    ...(note ? { description: note } : {}),
+  }))
+  return {
+    openingHoursSpecification: [
+      ...days.map(d => ({ '@type': 'OpeningHoursSpecification', 'dayOfWeek': `https://schema.org/${SCHEMA_DAYS[d.weekday]}`, 'opens': d.opensAt })),
+      ...special,
+    ],
+    ...(special.length ? { specialOpeningHoursSpecification: special } : {}),
+  }
 }
 
-/** Un restaurant par emplacement de la semaine type (jamais vidé par une fermeture exceptionnelle) */
+/** Lieux hors semaine type où une exception envoie le camion (marché, soirée…) ; ceux d'une prochaine saison attendent leur date */
+function oneOffLocations(snap: PublicSnapshot): ScheduleLocation[] {
+  const known = new Set(snap.typicalWeek.byLocation.map(group => group.location.id))
+  const upcoming = snap.ahead.flatMap(({ open, location, exception }) =>
+    (open && location && exception?.locationId === location.id && !known.has(location.id) ? [location] : []))
+  return [...new Map(upcoming.map(location => [location.id, location])).values()]
+}
+
+/** Un restaurant par emplacement : ceux de la semaine type, jamais vidés par une fermeture, et les lieux ponctuels (`days` vide) */
 function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, { location, city, citySlug: slug, days }: TypicalGroup) {
-  const brand = brandInfo(snap)
+  const brand = snap.settings['site.brand']
   const id = `${siteUrl}/#restaurant`
-  const prices = allPrices(snap)
-  const priceRange = prices.length ? `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}` : '€€'
-  const telephone = phoneE164(snap)
   const opensLabel = days[0]?.openingLabel ?? '18h'
+  // Un lieu ponctuel n'a pas de page commune
+  const page = days.length ? `${siteUrl}/${slug}` : `${siteUrl}/nous-trouver`
+  const service = days.length
+    ? `à emporter le ${days.map(d => d.dayName).join(' et le ')} dès ${opensLabel}`
+    : 'à emporter, service exceptionnel'
 
   return {
     '@type': 'Restaurant',
-    '@id': `${siteUrl}/${slug}#restaurant`,
+    '@id': `${page}#${days.length ? 'restaurant' : location.slug}`,
     'name': `${brand.name} ${city}`,
-    'description': `Camion pizza au feu de bois ${brand.name} à ${city} (${location.name}), pizzas artisanales 31 cm à emporter le ${days.map(d => d.dayName).join(' et le ')} dès ${opensLabel} (fin de service vers 20h30–21h selon l'affluence). Pâte maison maturée 24 h à 5 jours, pas de livraison.`,
-    'url': `${siteUrl}/${slug}`,
-    telephone,
+    'description': `Camion pizza au feu de bois ${brand.name} à ${city} (${location.name}), pizzas artisanales 31 cm ${service} (fin de service vers 20h30–21h selon l'affluence). Pâte maison maturée 24 h à 5 jours, pas de livraison.`,
+    'url': page,
+    'telephone': snap.settings.phoneE164,
     'image': `${siteUrl}/og/home-fr.jpg`,
     'foundingDate': '2022',
     'servesCuisine': ['Pizza', 'Italienne'],
-    priceRange,
+    'priceRange': priceRange(snap) ?? '€€',
     'paymentAccepted': 'Cash, Credit Card',
     'currenciesAccepted': 'EUR',
     'hasMap': googleMapsUrl(location),
@@ -83,19 +91,19 @@ function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, { locatio
     'parentOrganization': { '@id': id },
     'address': { '@type': 'PostalAddress', 'streetAddress': location.address, 'addressLocality': city, 'postalCode': location.zip, 'addressRegion': 'Occitanie', 'addressCountry': 'FR' },
     'geo': { '@type': 'GeoCoordinates', 'latitude': location.lat, 'longitude': location.lng },
-    'openingHoursSpecification': days.map(d => ({ '@type': 'OpeningHoursSpecification', 'dayOfWeek': `https://schema.org/${SCHEMA_DAYS[d.weekday]}`, 'opens': d.opensAt })),
+    ...openingHours(snap, days, location.id),
   }
 }
 
 export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
-  const brand = brandInfo(snap)
+  const brand = snap.settings['site.brand']
   const id = `${siteUrl}/#restaurant`
-  const prices = allPrices(snap)
-  const priceRange = prices.length ? `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}` : '€€'
-  const contact = (snap.settings['site.contact'] ?? {}) as { email?: string, instagram?: string, facebook?: string }
-  const telephone = phoneE164(snap)
+  const contact = snap.settings['site.contact']
 
-  const places = snap.typicalWeek.byLocation.map(group => locationRestaurantNode(snap, siteUrl, group))
+  const places = [
+    ...snap.typicalWeek.byLocation,
+    ...oneOffLocations(snap).map(location => ({ location, city: officialCity(location.city), citySlug: citySlug(location.city), days: [] })),
+  ].map(group => locationRestaurantNode(snap, siteUrl, group))
   const areaNames = [...new Set([...NEIGHBORING_AREA_SERVED, ...places.map(p => p.address.addressLocality)])]
 
   return {
@@ -112,16 +120,17 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
         'image': `${siteUrl}/og/home-fr.jpg`,
         'slogan': brand.tagline,
         'foundingDate': '2022',
-        telephone,
+        'telephone': snap.settings.phoneE164,
         'email': contact.email,
         'sameAs': [contact.facebook, contact.instagram].filter(Boolean),
         'servesCuisine': ['Pizza', 'Italienne'],
-        priceRange,
+        'priceRange': priceRange(snap) ?? '€€',
         'paymentAccepted': 'Cash, Credit Card',
         'currenciesAccepted': 'EUR',
         'hasMenu': `${siteUrl}/la-carte`,
         'acceptsReservations': false,
         'areaServed': areaNames.map(name => ({ '@type': 'City', name })),
+        ...openingHours(snap, snap.typicalWeek.days),
         'subOrganization': places.map(p => ({ '@id': p['@id'] })),
       },
       { '@type': 'WebSite', '@id': `${siteUrl}/#website`, 'url': siteUrl, 'name': brand.name, 'inLanguage': ['fr-FR', 'en-GB', 'es-ES', 'it-IT'], 'publisher': { '@id': id } },
@@ -177,16 +186,16 @@ export function cityPageJsonLd(page: CityPageData, _snap: PublicSnapshot, siteUr
   }
 }
 
-function pizzaMenuItem(pizza: PizzaView) {
+function pizzaMenuItem(pizza: PizzaView, locale: Locale) {
   const description = [
-    pizza.baseLabel,
-    ...pizza.avant.map(i => i.name),
-    ...pizza.apres.map(i => i.name),
+    translated(pizza, 'baseLabel', locale),
+    ...pizza.avant.map(i => translated(i, 'name', locale)),
+    ...pizza.apres.map(i => translated(i, 'name', locale)),
   ].filter(Boolean).join(', ')
 
   return {
     '@type': 'MenuItem',
-    'name': pizza.name,
+    'name': translated(pizza, 'name', locale),
     ...(description ? { description } : {}),
     ...(pizza.tags.vegetarian ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}),
     'offers': { '@type': 'Offer', 'price': (pizza.priceCents / 100).toFixed(2), 'priceCurrency': 'EUR' },
@@ -201,163 +210,137 @@ export function menuJsonLd(snap: PublicSnapshot, siteUrl: string, locale: Locale
     'offers': { '@type': 'Offer', 'price': (cents / 100).toFixed(2), 'priceCurrency': 'EUR' },
   })
 
-  const sectionNames: Record<'rouges' | 'blanches' | 'speciales', string> = {
-    rouges: 'Pizzas rouges',
-    blanches: 'Pizzas blanches',
-    speciales: 'Pizzas spéciales',
-  }
-
+  const text = menuText(locale)
   const sections = [
     ...(snap.featured.length
       ? [{
-          name: snap.featured.length > 1 ? 'Pizzas du moment' : 'Pizza du moment',
-          items: snap.featured.map(f => pizzaMenuItem(f.pizza)),
+          name: snap.featured.length > 1 ? text.featuredMany : text.featured,
+          items: snap.featured.map(f => pizzaMenuItem(f.pizza, locale)),
         }]
       : []),
     ...(snap.menu?.sections ?? []).map(s => ({
-      name: sectionNames[s.section],
-      items: s.pizzas.map(pizzaMenuItem),
+      name: text.sections[s.section],
+      items: s.pizzas.map(p => pizzaMenuItem(p, locale)),
     })),
     ...(snap.supplements.length
       ? [{
-          name: 'Suppléments',
-          items: snap.supplements.map(supp => simpleItem(supp.label, supp.priceCents)),
+          name: text.supplements,
+          items: snap.supplements.map(supp => simpleItem(translated(supp, 'label', locale), supp.priceCents)),
         }]
       : []),
     {
-      name: 'Boissons',
-      items: snap.drinks.map(d => simpleItem(`${d.name}${d.volume ? ` ${d.volume}` : ''}`, d.priceCents)),
+      name: text.drinks,
+      items: snap.drinks.map(d => simpleItem(`${translated(d, 'name', locale)}${d.volume ? ` ${d.volume}` : ''}`, d.priceCents)),
     },
   ].filter(s => s.items.length)
 
-  const brand = brandInfo(snap)
+  const url = `${siteUrl}${PAGE_PATHS[locale].menu}`
   return {
     '@context': 'https://schema.org',
     '@type': 'Menu',
-    '@id': `${siteUrl}/la-carte#menu`,
-    'name': snap.menu ? `La carte ${snap.menu.name}` : `La carte ${brand.name}`,
-    'url': `${siteUrl}/la-carte`,
-    'inLanguage': LOCALE_LANGUAGE_TAGS[locale] ?? 'fr-FR',
+    '@id': `${url}#menu`,
+    'name': `${text.title} ${snap.menu ? translated(snap.menu, 'name', locale) : snap.settings['site.brand'].name}`,
+    'url': url,
+    'inLanguage': LANGUAGE_TAGS[locale],
     'offeredBy': { '@id': `${siteUrl}/#restaurant` },
     'hasMenuSection': sections.map(s => ({ '@type': 'MenuSection', 'name': s.name, 'hasMenuItem': s.items })),
   }
 }
 
-function formatPizzaLine(p: PizzaView) {
-  const before = [p.baseLabel, ...p.avant.map(i => i.name)].filter(Boolean).join(', ')
-  const after = p.apres.length ? ` ; après cuisson : ${p.apres.map(i => i.name).join(', ')}` : ''
-  const extraAllergens = p.allergens
-    .filter(a => !DOUGH_ALLERGENS.includes(a))
-    .map(a => ALLERGEN_LABELS[a])
-  const tags = [
-    p.tags.vegetarian ? 'végétarienne' : '',
-    extraAllergens.length ? `allergènes en plus : ${extraAllergens.join(', ')}` : '',
-  ].filter(Boolean)
-  const suffix = tags.length ? ` [${tags.join(' · ')}]` : ''
-  return `- ${p.name} (${formatPrice(p.priceCents)}) : ${before}${after}${suffix}`
-}
+const bullets = (lines: string[]) => lines.map(line => `- ${line}`).join('\n')
+const LANGUAGE_NAMES: Record<Locale, string> = { fr: 'Français', en: 'English', es: 'Español', it: 'Italiano' }
 
 /** Fiche complète et citable du site pour les assistants IA (https://llmstxt.org) */
-export function renderLlmsTxt(snap: PublicSnapshot, siteUrl: string, options: { indexable: boolean }): string {
+export function renderLlmsTxt(snap: PublicSnapshot, siteUrl: string, options: { indexable: boolean, locale?: Locale }): string {
   if (!options.indexable) return LLMS_TXT_DISABLED
-  return llmsTxt(snap, siteUrl)
+  return llmsTxt(snap, siteUrl, options.locale)
 }
 
-export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
-  const brand = brandInfo(snap)
-  const contact = (snap.settings['site.contact'] ?? {}) as { instagram?: string, facebook?: string }
-  const lastUpdated = snap.generatedAt ? snap.generatedAt.slice(0, 10) : new Date().toISOString().slice(0, 10)
+export function llmsTxt(snap: PublicSnapshot, siteUrl: string, locale: Locale = DEFAULT_LOCALE) {
+  const brand = snap.settings['site.brand']
+  const contact = snap.settings['site.contact']
+  const text = LLMS_TEXT[locale]
+  const { colon, pages } = text
+  const paths = PAGE_PATHS[locale]
+  const hour = (hhmm = '18:00') => (locale === DEFAULT_LOCALE ? formatHour(hhmm) : hhmm)
+  const price = (cents: number) => formatPrice(cents, LANGUAGE_TAGS[locale])
+  const others = LOCALES.filter(l => l !== locale)
 
-  const week = snap.typicalWeek.byLocation
-    .map(({ location, city, days }) => `- ${days.map(d => d.dayName).join(', ')} : ${city}, ${location.name}, ${location.address} ${location.zip}, dès ${days[0]?.openingLabel ?? '18h'} (${googleMapsUrl(location)})`)
-    .join('\n')
-
-  const upcoming = snap.week
-    .filter(d => d.exception)
-    .map(d => `- ${d.date} : ${d.open ? `${d.location ? officialCity(d.location.city) : 'ouvert'} (exceptionnel)` : 'fermé'}${d.exception?.note ? ` — ${d.exception.note}` : ''}`)
-    .join('\n')
-
-  const sectionLabels: Record<'rouges' | 'blanches' | 'speciales', string> = {
-    rouges: 'Base tomate',
-    blanches: 'Base crème fraîche',
-    speciales: 'Pizzas spéciales',
+  const pizzaLine = (p: PizzaView) => {
+    const names = (items: PizzaView['avant']) => items.map(i => translated(i, 'name', locale))
+    const before = [translated(p, 'baseLabel', locale), ...names(p.avant)].filter(Boolean).join(', ')
+    const after = p.apres.length ? `${locale === DEFAULT_LOCALE ? ' ;' : ';'} ${text.afterBaking}${colon} ${names(p.apres).join(', ')}` : ''
+    const extraAllergens = p.allergens.filter(a => !DOUGH_ALLERGENS.includes(a)).map(a => text.allergens.labels[a])
+    const tags = [
+      p.tags.vegetarian ? text.vegetarian : '',
+      extraAllergens.length ? `${text.allergens.extra}${colon} ${extraAllergens.join(', ')}` : '',
+    ].filter(Boolean)
+    return `${translated(p, 'name', locale)} (${price(p.priceCents)})${colon} ${before}${after}${tags.length ? ` [${tags.join(' · ')}]` : ''}`
   }
 
+  const week = bullets(snap.typicalWeek.byLocation.map(({ location, city, days }) =>
+    `${days.map(d => weekdayName(d.weekday, locale)).join(', ')}${colon} ${city}, ${location.name}, ${location.address} ${location.zip}, ${text.from(hour(days[0]?.opensAt))} (${googleMapsUrl(location)})`))
+
+  const upcoming = bullets(snap.week.flatMap(({ date, open, location, exception }) => {
+    if (!exception) return []
+    const state = open ? `${location ? officialCity(location.city) : text.open} (${text.exceptional})` : text.closed
+    return [`${date}${colon} ${state}${exception.note ? ` — ${translated(exception, 'note', locale)}` : ''}`]
+  }))
+
   const menuSections = (snap.menu?.sections ?? [])
-    .map(s => `### ${sectionLabels[s.section]}\n${s.pizzas.map(formatPizzaLine).join('\n')}`)
+    .map(s => `### ${text.sections[s.section]}\n${bullets(s.pizzas.map(pizzaLine))}`)
     .join('\n\n')
+  const featured = bullets(snap.featured.map(f => `${translated(f, 'title', locale)} — ${pizzaLine(f.pizza)}`))
+  const supplements = bullets(snap.supplements.map(s => `${translated(s, 'label', locale)}${colon} ${price(s.priceCents)}`))
+  const drinks = bullets(snap.drinks.map(d => `${translated(d, 'name', locale)}${d.volume ? ` (${d.volume})` : ''}${colon} ${price(d.priceCents)}`))
 
-  const featured = snap.featured
-    .map(f => `- ${f.title} — ${formatPizzaLine(f.pizza).slice(2)}`)
-    .join('\n')
+  const links = bullets([
+    `[${pages.home}](${siteUrl}${paths.home})`,
+    `[${pages.menu}](${siteUrl}${paths.menu})`,
+    `[${pages.findUs}](${siteUrl}${paths.findUs})`,
+    `[${pages.surroundings}](${siteUrl}/montpellier-et-alentours)`,
+    `[${pages.craft}](${siteUrl}/savoir-faire)`,
+    `[${pages.faq}](${siteUrl}/faq)`,
+    ...getCityPages(snap).map(p => `[${pages.city(p.city)}](${siteUrl}/${p.slug})`),
+    `${pages.versions}${colon} ${others.map(l => `[${LANGUAGE_NAMES[l]}](${siteUrl}${PAGE_PATHS[l].home})`).join(', ')}`,
+    `${pages.thisFile}${colon} ${others.map(l => `[${LANGUAGE_NAMES[l]}](${siteUrl}${l === DEFAULT_LOCALE ? '' : `/${l}`}/llms.txt)`).join(', ')}`,
+  ])
 
-  const supplements = snap.supplements
-    .map(s => `- ${s.label} : ${formatPrice(s.priceCents)}`)
-    .join('\n')
+  const socials = bullets([
+    contact.instagram ? `Instagram${colon} ${contact.instagram}` : '',
+    contact.facebook ? `Facebook${colon} ${contact.facebook}` : '',
+    `${text.reviews}${colon} ${GOOGLE_REVIEW_URL}`,
+  ].filter(Boolean))
 
-  const drinks = snap.drinks
-    .map(d => `- ${d.name}${d.volume ? ` (${d.volume})` : ''} : ${formatPrice(d.priceCents)}`)
-    .join('\n')
+  return `# ${brand.name}${snap.publishedAt ? `\nLast-Updated: ${parisDay(snap.publishedAt)}` : ''}
 
-  const cityLinks = getCityPages(snap)
-    .map(p => `- [Pizza au feu de bois à ${p.city}](${siteUrl}/${p.slug})`)
-    .join('\n')
+> ${text.intro(contact.phone, snap.settings.phoneE164)}
 
-  const socials = [
-    contact.instagram ? `- Instagram : ${contact.instagram}` : '',
-    contact.facebook ? `- Facebook : ${contact.facebook}` : '',
-    `- Avis Google : ${GOOGLE_REVIEW_URL}`,
-  ].filter(Boolean).join('\n')
-
-  return `# ${brand.name}
-Last-Updated: ${lastUpdated}
-
-> Camion pizza au feu de bois près de Montpellier, fondé en 2022. Pâte maison à maturation lente à froid (24 h à 5 jours), produits frais, locaux et de saison. Pizzas 31 cm à emporter uniquement, commande par téléphone au ${phoneRaw(snap)} (${phoneE164(snap)}) dès 18h ou directement au camion.
-
-## Où et quand (semaine type, ouverture dès 18h)
+## ${text.week}
 ${week}
-${upcoming ? `\n## Exceptions à venir\n${upcoming}\n` : ''}
-## Temps de trajet réels depuis Montpellier et alentours
-- Montpellier sud et ouest (Ovalie, Croix d'Argent, Près d'Arènes), Saint-Jean-de-Védas, Lattes : 10–15 min en voiture.
-- Montpellier centre (Place de la Comédie) : 15–25 min en voiture selon l'emplacement du soir.
-- Communes limitrophes directes (Lavérune, Saussan, Cournonterral, Fabrègues, Mireval, Frontignan, Maurin) : 5–10 min en voiture.
+${upcoming ? `\n## ${text.exceptions}\n${upcoming}\n` : ''}
+## ${text.travel.title}
+${bullets(text.travel.lines)}
 
-## Savoir-faire et caractéristiques produit
-- **Taille unique** : environ 31 cm. Pas de petite pizza / format enfant, pas de vente à la part, pas de pizza moitié-moitié (personnalisation via les suppléments).
-- **Bases** : 3 familles — base tomate, base crème fraîche et pizzas spéciales (base mozzarella/bufalina ou crèmes de saison)${featured ? ', plus la Pizza du moment' : ''}.
-- **Pâte maison & digestibilité** : maturation lente à froid de 24 h minimum, souvent 48 à 72 h et jusqu'à 5 jours. La fermentation longue dégrade une partie des fructanes (FODMAPs) et assouplit la pâte, ce qui la rend plus légère et digeste. **Attention allergènes** : la maturation ne supprime pas le gluten — nos pizzas sont faites avec de la farine de blé et **contiennent bien du gluten** (ne convient pas aux personnes cœliaques ou allergiques au blé).
-- **Cuisson au feu de bois** : four chauffé autour de 450–500 °C (~90 secondes).
-- **Cuisson à 80 % sur demande** : disponible à la commande pour finir la cuisson chez soi (idéal pour un trajet plus long ou pour manger plus tard).
-- **Découpe à la demande** : pizzas non prédécoupées par défaut afin de préserver la chaleur et le croustillant pendant le transport ; découpe gratuite sur demande.
+## ${text.product.title}
+${bullets(text.product.lines(snap.featured.length > 0))}
 
-## Conservation et réchauffage à la maison
-- **Réfrigérateur** : 2 à 3 jours (≤ 4 °C, bien emballée) — 24 h maximum pour les recettes avec œuf coulant, burrata fraîche ou mâche.
-- **Congélation** : possible en parts séparées par du papier cuisson dans un sac hermétique (hors salade fraîche).
-- **Réchauffage / finition cuisson 80 %** : préchauffer le four domestique au maximum (220–250 °C) pendant 15 à 20 minutes, puis enfourner 2 à 3 minutes maximum (éviter le micro-ondes ; retirer mâche, burrata fraîche ou jaune d'œuf coulant avant d'enfourner).
+## ${text.storage.title}
+${bullets(text.storage.lines)}
 
-## Commande, paiement et boissons
-- **Commande** : par téléphone au ${phoneRaw(snap)} dès 18h (jusqu'à ~20h30–21h selon l'affluence et les pâtons du soir) en donnant son nom et en vérifiant l'emplacement du soir, ou directement au camion.
-- **Retrait uniquement** : pas de livraison, pas d'Uber Eats ni Deliveroo, pas de salle.
-- **Paiement sur place** : espèces et carte bancaire uniquement (ni chèques ni tickets restaurant).
-- **Alcool (bières et vins)** : ${ALCOHOL_LEGAL_NOTICE_FR}
+## ${text.order.title}
+${bullets(text.order.lines(contact.phone))}
 
-## Allergènes
-Toutes nos pizzas contiennent du gluten, du lait et du soja. Les autres allergènes (œufs, poissons, fruits à coque, sulfites, etc.) sont précisés pizza par pizza ci-dessous et sur ${siteUrl}/la-carte.
-${featured ? `\n## Pizza du moment\n${featured}\n` : ''}
-## Carte ${snap.menu?.name ?? ''}
+## ${text.allergens.title}
+${text.allergens.text(`${siteUrl}${paths.menu}`)}
+${featured ? `\n## ${text.featured}\n${featured}\n` : ''}
+## ${text.menu} ${snap.menu ? translated(snap.menu, 'name', locale) : ''}
 ${menuSections}
-${supplements ? `\n## Suppléments\n${supplements}\n` : ''}${drinks ? `\n## Boissons (à emporter uniquement)\n${drinks}\n` : ''}
-## Pages clés
-- [Accueil](${siteUrl}/)
-- [La carte complète](${siteUrl}/la-carte)
-- [Nous trouver et planning](${siteUrl}/nous-trouver)
-- [Montpellier et alentours (accès et temps de trajet)](${siteUrl}/montpellier-et-alentours)
-- [Notre savoir-faire (pâte maturée, feu de bois, réchauffage)](${siteUrl}/savoir-faire)
-- [Foire aux questions (FAQ)](${siteUrl}/faq)
-${cityLinks}
-- Versions multilingues : [English](${siteUrl}/en), [Español](${siteUrl}/es), [Italiano](${siteUrl}/it)
+${supplements ? `\n## ${text.supplements}\n${supplements}\n` : ''}${drinks ? `\n## ${text.drinks}\n${drinks}\n` : ''}
+## ${pages.title}
+${links}
 
-## Liens officiels
+## ${text.links}
 ${socials}
 `
 }

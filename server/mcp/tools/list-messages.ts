@@ -1,5 +1,8 @@
 import { desc } from 'drizzle-orm'
+import { modalWindow } from '../../../shared/domain/modal'
 import * as s from '../../database/schema'
+
+const WINDOW_LABELS = { scheduled: 'programmé', active: 'actif', expired: 'expiré' }
 
 export default defineMcpTool({
   name: 'list_modal_messages',
@@ -11,7 +14,7 @@ export default defineMcpTool({
     const rows = await db.select().from(s.modalMessages).orderBy(desc(s.modalMessages.updatedAt))
     return rows.map(m => ({
       ...m,
-      state: m.archivedAt ? 'archivé' : !m.enabled ? 'désactivé' : m.endsAt && m.endsAt <= now ? 'expiré' : m.startsAt && m.startsAt > now ? 'programmé' : 'actif',
+      state: m.archivedAt ? 'archivé' : !m.enabled ? 'désactivé' : WINDOW_LABELS[modalWindow(m, now)],
     }))
   }),
 })

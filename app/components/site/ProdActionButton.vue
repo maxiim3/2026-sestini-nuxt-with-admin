@@ -17,9 +17,8 @@ const props = withDefaults(defineProps<{
   city: undefined,
 })
 
-const localePath = useLocalePath()
+const localizedHref = useLocalizedHref()
 const isInternal = computed(() => props.href.startsWith('/') && !props.external)
-const targetTo = computed(() => (isInternal.value ? localePath(props.href) : props.href))
 const trackSource = computed(() => props.source ?? props.placement)
 
 const buttonClasses = computed(() => [
@@ -33,7 +32,7 @@ const buttonClasses = computed(() => [
 <template>
   <NuxtLink
     v-if="isInternal"
-    :to="targetTo"
+    :to="localizedHref(href)"
     :class="buttonClasses"
     :data-track="track"
     :data-track-placement="placement"

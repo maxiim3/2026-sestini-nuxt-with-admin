@@ -1,4 +1,4 @@
-import { DEFAULT_BRAND } from './brand'
+import { DEFAULT_SETTINGS } from './settings'
 
 export type FaqCategoryId = 'commande' | 'pate-cuisson' | 'conservation' | 'boissons-paiement'
 
@@ -26,12 +26,10 @@ export interface FaqContext {
 
 export const ALCOHOL_LEGAL_NOTICE_FR = 'Vente à emporter uniquement — consommation d\'alcool sur place interdite (petite licence à emporter, art. L3331-3 CSP). Vente d\'alcool interdite aux mineurs (art. L3342-1). L\'abus d\'alcool est dangereux pour la santé, à consommer avec modération (art. L3323-4).'
 
-export const GOOGLE_REVIEW_URL = 'https://g.page/r/CStzPiF6WEp3EAE/review'
-
 /** Catégories et questions/réponses fact-checkées (pâte, FODMAPs/gluten, cuisson 80 %, réchauffage, CSP) */
 export function getFaqCategories(ctx: FaqContext = {}): FaqCategory[] {
-  const brand = ctx.brandName || DEFAULT_BRAND.name
-  const phone = ctx.phone || '07 88 52 91 78'
+  const brand = ctx.brandName || DEFAULT_SETTINGS['site.brand'].name
+  const phone = ctx.phone || DEFAULT_SETTINGS['site.contact'].phone
   const priceNote = ctx.priceRange
     ? ` Les pizzas de la carte actuelle sont proposées de ${ctx.priceRange}.`
     : ''

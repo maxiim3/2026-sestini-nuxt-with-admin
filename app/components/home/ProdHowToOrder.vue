@@ -1,23 +1,12 @@
 <script setup lang="ts">
-const contact = useContact()
+const { t } = useI18n()
+const { contact } = useSiteSettings()
 const closure = useClosure()
 
 const steps = [
-  {
-    icon: 'i-lucide-utensils',
-    title: 'Choisissez vos pizzas',
-    text: 'Rouges, blanches ou spéciales : toute la carte de saison est en ligne.',
-  },
-  {
-    icon: 'i-lucide-phone',
-    title: 'Commandez',
-    text: 'Par téléphone pour gagner du temps, ou directement sur place.',
-  },
-  {
-    icon: 'i-lucide-map-pin',
-    title: 'Récupérez-les sur place',
-    text: 'Venez les chercher à notre emplacement du jour, tout juste sorties du four à bois.',
-  },
+  { key: 'choose', icon: 'i-lucide-utensils' },
+  { key: 'order', icon: 'i-lucide-phone' },
+  { key: 'collect', icon: 'i-lucide-map-pin' },
 ]
 </script>
 
@@ -28,13 +17,13 @@ const steps = [
   >
     <div class="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
       <SiteProdSectionTitle id="commander-title">
-        Commander, c'est simple
+        {{ t('home.steps.title') }}
       </SiteProdSectionTitle>
 
       <ol class="grid w-full gap-4 md:grid-cols-3">
         <li
           v-for="(step, index) in steps"
-          :key="step.title"
+          :key="step.key"
           class="prod-fade-up flex flex-col items-center gap-3 rounded-lg border border-prod-primary p-6 text-center"
           :style="{ animationDelay: `${index * 80}ms` }"
         >
@@ -48,10 +37,10 @@ const steps = [
             />
           </span>
           <h3 class="font-cinzel text-base font-semibold uppercase md:text-lg">
-            {{ index + 1 }}. {{ step.title }}
+            {{ index + 1 }}. {{ t(`home.steps.${step.key}.title`) }}
           </h3>
           <p class="text-sm md:text-base">
-            {{ step.text }}
+            {{ t(`home.steps.${step.key}.text`) }}
           </p>
         </li>
       </ol>
@@ -65,7 +54,7 @@ const steps = [
           track="call_clicked"
           placement="comment-commander"
         >
-          Appeler
+          {{ t('nav.call') }}
           <br>
           {{ contact.phone }}
         </SiteProdActionButton>
@@ -77,9 +66,9 @@ const steps = [
           track="home_menu_clicked"
           placement="comment-commander"
         >
-          Voir
+          {{ t('nav.seeMenu.top') }}
           <br>
-          la carte
+          {{ t('nav.seeMenu.bottom') }}
         </SiteProdActionButton>
       </div>
     </div>

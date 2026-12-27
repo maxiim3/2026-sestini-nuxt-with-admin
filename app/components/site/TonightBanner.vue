@@ -6,19 +6,15 @@ const props = withDefaults(defineProps<{
   showCityLink: false,
 })
 
-const { data } = useSite()
-const brand = useBrand()
-const contact = useContact()
-
-/** Ce soir s'il reste du service, sinon le prochain jour ouvert */
-const nextOpening = computed(() => data.value?.nextOpening ?? null)
-const closure = computed(() => data.value?.closure ?? null)
+const { t } = useI18n()
+const { brand, contact } = useSiteSettings()
+const { closure, nextOpening } = useSchedule()
 </script>
 
 <template>
   <aside
     v-if="closure || nextOpening"
-    :aria-label="closure ? 'Fermeture exceptionnelle' : 'Emplacement du camion ce soir'"
+    :aria-label="closure ? t('tonight.closure') : t('tonight.location')"
     class="flex w-full max-w-2xl flex-col gap-3.5 border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718]/85 px-4 py-3.5 text-left text-prod-primary backdrop-blur-sm sm:px-5 md:flex-row md:items-center md:justify-between md:gap-5"
   >
     <div class="min-w-0 flex-1">
@@ -36,23 +32,23 @@ const closure = computed(() => data.value?.closure ?? null)
           v-if="nextOpening"
           class="mt-1 text-xs leading-relaxed text-prod-primary/80 sm:text-sm"
         >
-          Réouverture {{ nextOpening.label.toLowerCase() }} dès {{ nextOpening.openingLabel }} à {{ nextOpening.city }}
+          {{ t('tonight.reopeningOn', { day: nextOpening.labelInSentence, time: nextOpening.openingLabel, city: nextOpening.city }) }}
         </p>
         <NuxtLink
           v-if="showCityLink && nextOpening"
           :to="`/${nextOpening.citySlug}`"
           class="mt-1.5 inline-block text-xs font-medium text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 transition hover:text-coconut-100 hover:decoration-coconut-100"
         >
-          Infos et horaires à {{ nextOpening.city }}
+          {{ t('tonight.cityInfo', { city: nextOpening.city }) }}
         </NuxtLink>
       </template>
 
       <template v-else-if="nextOpening">
         <p class="font-cinzel text-sm font-semibold uppercase tracking-[0.06em] text-coconut-200 sm:text-base">
-          {{ nextOpening.label }}, le camion est à {{ nextOpening.city }}
+          {{ t('tonight.truckAt', { day: nextOpening.label, city: nextOpening.city }) }}
         </p>
         <p class="mt-1 text-xs leading-relaxed text-prod-primary/85 sm:text-sm">
-          <span class="font-semibold capitalize text-prod-primary">{{ nextOpening.dayName }}</span> dès {{ nextOpening.openingLabel }}
+          <span class="font-semibold capitalize text-prod-primary">{{ nextOpening.dayName }}</span> {{ t('tonight.from', { time: nextOpening.openingLabel }) }}
           <template v-if="nextOpening.location.name">
             · {{ nextOpening.location.name }}
           </template>,
@@ -63,7 +59,7 @@ const closure = computed(() => data.value?.closure ?? null)
           :to="`/${nextOpening.citySlug}`"
           class="mt-1.5 inline-block text-xs font-medium text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 transition hover:text-coconut-100 hover:decoration-coconut-100"
         >
-          Infos et horaires à {{ nextOpening.city }}
+          {{ t('tonight.cityInfo', { city: nextOpening.city }) }}
         </NuxtLink>
       </template>
     </div>
@@ -76,7 +72,7 @@ const closure = computed(() => data.value?.closure ?? null)
         :href="directionsUrl(nextOpening.location)"
         target="_blank"
         rel="noopener noreferrer"
-        :aria-label="`Itinéraire Google Maps vers ${nextOpening.city}`"
+        :aria-label="t('tonight.directionsTo', { city: nextOpening.city })"
         class="inline-flex min-h-[44px] flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-full border border-prod-primary/40 bg-prod-base-100 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary transition hover:border-prod-primary hover:bg-prod-base-300 active:scale-95 md:flex-initial"
         data-track="maps_clicked"
         :data-track-placement="props.placement"
@@ -87,11 +83,11 @@ const closure = computed(() => data.value?.closure ?? null)
           aria-hidden="true"
           class="size-4 shrink-0"
         />
-        <span>Itinéraire</span>
+        <span>{{ t('tonight.itinerary') }}</span>
       </a>
       <a
         :href="contact.phoneHref"
-        :aria-label="`Appeler ${brand.name} au ${contact.phone}`"
+        :aria-label="t('nav.callBrand', { brand: brand.name, phone: contact.phone })"
         class="inline-flex min-h-[44px] flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-full bg-prod-warning px-4 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary transition hover:brightness-110 active:scale-95 md:flex-initial"
         data-track="call_clicked"
         :data-track-source="props.placement"
@@ -101,7 +97,7 @@ const closure = computed(() => data.value?.closure ?? null)
           aria-hidden="true"
           class="size-4 shrink-0"
         />
-        <span>Appeler</span>
+        <span>{{ t('nav.call') }}</span>
       </a>
     </div>
   </aside>

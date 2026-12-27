@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import { getCityPageBySlug, getCityPages } from '~~/shared/domain/city'
+import { getCityPageBySlug, getCityPages, missingCityPageError } from '~~/shared/domain/city'
 
-defineI18nRoute({ locales: ['fr'] })
+definePageMeta({ i18n: { locales: ['fr'] } })
 
 const route = useRoute()
 const slug = computed(() => String(route.params.city ?? ''))
 const { data } = await useSite()
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 const closure = useClosure()
 
 const page = computed(() => (data.value ? getCityPageBySlug(slug.value, data.value) : undefined))
 
 if (!page.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Commune introuvable' })
+  throw createError(missingCityPageError(Boolean(data.value)))
 }
 
 usePageSeo({

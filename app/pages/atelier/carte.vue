@@ -85,11 +85,23 @@ async function move(pizzaId: string, delta: -1 | 1) {
 }
 
 async function removeFromMenu(pizzaId: string, name: string) {
+  const { section, items: siblings } = sections.value.find(s => s.items.some(i => i.pizzaId === pizzaId))!
+  const index = siblings.findIndex(i => i.pizzaId === pizzaId)
+  const neighbour = siblings[index + 1] ?? siblings[index - 1]
   const items = itemsPayload(list => list.splice(list.findIndex(i => i.pizzaId === pizzaId), 1))
   await apply(`${name} retirée de la carte`, [{ op: 'setMenuItems', menuId: menu.value!.id, items }])
+  // Le bouton cliqué a disparu avec sa ligne : le focus passe à la pizza voisine
+  await nextTick()
+  if (document.activeElement === document.body) document.getElementById(neighbour ? `modifier-${neighbour.pizzaId}` : `section-${section}`)?.focus()
 }
 
 const addExisting = ref<{ section: MenuSection, pizzaId?: string } | null>(null)
+const addPanelOpen = useUnsavedForm(computed({
+  get: () => Boolean(addExisting.value),
+  set: (v) => {
+    if (!v) addExisting.value = null
+  },
+}), () => addExisting.value)
 const addCandidates = computed(() => {
   const inMenu = new Set(menu.value?.items.map(i => i.pizzaId))
   return (pizzas.value ?? []).filter(p => !inMenu.has(p.id)).map(p => ({
@@ -111,6 +123,11 @@ async function confirmAddExisting() {
 // ─── Cartes ───
 const newMenuOpen = ref(false)
 const newMenuName = ref('')
+const newMenuPanelOpen = useUnsavedForm(newMenuOpen, () => newMenuName.value)
+function openNewMenu() {
+  newMenuName.value = ''
+  newMenuOpen.value = true
+}
 async function duplicateMenu() {
   if (!menu.value || !newMenuName.value.trim()) return
   const name = newMenuName.value.trim()
@@ -122,7 +139,6 @@ async function duplicateMenu() {
   await refreshNuxtData('admin-menus')
   selectedId.value = menus.value?.find(m => m.slug === slug)?.id ?? selectedId.value
   newMenuOpen.value = false
-  newMenuName.value = ''
 }
 
 async function activate(mode: 'publish' | 'draft') {
@@ -141,14 +157,18 @@ async function activate(mode: 'publish' | 'draft') {
         icon="i-lucide-copy-plus"
         color="neutral"
         variant="outline"
-        label="Préparer une nouvelle carte"
-        @click="newMenuOpen = true"
-      />
+        aria-label="Préparer une nouvelle carte"
+        @click="openNewMenu"
+      >
+        <span class="sm:hidden">Nouvelle</span>
+        <span class="hidden sm:inline">Préparer une nouvelle carte</span>
+      </UButton>
     </template>
 
     <div class="flex flex-wrap items-center gap-3">
       <USelect
         v-model="selectedId"
+        aria-label="Carte affichée"
         :items="(menus ?? []).map(m => ({ label: `${m.name} · ${STATUS[m.status]?.label}`, value: m.id }))"
         class="min-w-72"
       />
@@ -172,12 +192,16 @@ async function activate(mode: 'publish' | 'draft') {
       :key="s.section"
       class="space-y-3"
     >
-      <div class="flex items-center justify-between">
-        <h2 class="font-display text-lg font-semibold tracking-wide">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2
+          :id="`section-${s.section}`"
+          tabindex="-1"
+          class="font-display text-lg font-semibold tracking-wide"
+        >
           {{ SECTION_LABELS[s.section] }}
           <span class="ml-1 font-sans text-sm font-normal text-stone-500">{{ s.items.length }}</span>
         </h2>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <UButton
             size="sm"
             color="neutral"
@@ -208,7 +232,7 @@ async function activate(mode: 'publish' | 'draft') {
               color="neutral"
               variant="ghost"
               icon="i-lucide-chevron-up"
-              aria-label="Monter"
+              :aria-label="`Monter ${item.pizza.name}`"
               :disabled="idx === 0"
               @click="move(item.pizzaId, -1)"
             />
@@ -217,7 +241,7 @@ async function activate(mode: 'publish' | 'draft') {
               color="neutral"
               variant="ghost"
               icon="i-lucide-chevron-down"
-              aria-label="Descendre"
+              :aria-label="`Descendre ${item.pizza.name}`"
               :disabled="idx === s.items.length - 1"
               @click="move(item.pizzaId, 1)"
             />
@@ -251,11 +275,13 @@ async function activate(mode: 'publish' | 'draft') {
           </div>
           <div class="flex shrink-0 gap-1">
             <UButton
+              :id="`modifier-${item.pizzaId}`"
               size="sm"
               color="neutral"
               variant="outline"
               icon="i-lucide-pencil"
               label="Modifier"
+              :aria-label="`Modifier ${item.pizza.name}`"
               @click="edit(item.pizza)"
             />
             <UButton
@@ -263,7 +289,7 @@ async function activate(mode: 'publish' | 'draft') {
               color="neutral"
               variant="ghost"
               icon="i-lucide-x"
-              aria-label="Retirer de la carte"
+              :aria-label="`Retirer ${item.pizza.name} de la carte`"
               @click="removeFromMenu(item.pizzaId, item.pizza.name)"
             />
           </div>
@@ -285,10 +311,9 @@ async function activate(mode: 'publish' | 'draft') {
     />
 
     <UModal
-      :open="Boolean(addExisting)"
+      v-model:open="addPanelOpen"
       title="Ajouter une pizza existante"
       description="Les pizzas archivées (anciennes cartes) peuvent être remises à la carte."
-      @update:open="v => !v && (addExisting = null)"
     >
       <template #body>
         <USelectMenu
@@ -311,7 +336,7 @@ async function activate(mode: 'publish' | 'draft') {
     </UModal>
 
     <UModal
-      v-model:open="newMenuOpen"
+      v-model:open="newMenuPanelOpen"
       title="Préparer une nouvelle carte"
       :description="`Copie de « ${menu?.name} », en préparation. Elle ne sera visible qu'une fois mise en ligne.`"
     >

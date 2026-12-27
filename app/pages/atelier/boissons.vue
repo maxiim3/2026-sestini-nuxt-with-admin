@@ -13,11 +13,11 @@ type Row = { id: string, position: number, priceCents: number, archivedAt: strin
 const { data: drinks, status: drinksStatus } = await useAdminEntity('drink')
 const { data: supplements } = await useAdminEntity('supplement')
 const { data: desserts } = await useAdminEntity('dessert')
-const { data: settings } = await useFetch<Record<string, unknown>>('/api/admin/settings', { key: 'admin-settings' })
+const { data: settings } = await useFetch('/api/admin/settings', { key: 'admin-settings' })
 const { apply, pending } = useAdminWrite()
 
 const showArchived = ref(false)
-const dessertsEnabled = computed(() => Boolean((settings.value?.['site.features'] as { desserts?: boolean } | undefined)?.desserts))
+const dessertsEnabled = computed(() => settings.value?.['site.features'].desserts ?? false)
 
 const CATEGORY_LABELS: Record<DrinkCategory, string> = { soft: 'Soft', eau: 'Eau', biere: 'Bière', vin: 'Vin' }
 const CATEGORY_ITEMS = DRINK_CATEGORIES.map(c => ({ label: CATEGORY_LABELS[c], value: c }))
@@ -65,6 +65,7 @@ interface Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank('drink'))
+const panelOpen = useUnsavedForm(open, () => form.value)
 
 function blank(kind: Kind): Form {
   return { kind, name: '', volume: '', category: 'soft', description: '', euros: kind === 'supplement' ? 1 : 3, allergens: [], i18n: null }
@@ -493,7 +494,7 @@ async function restore(kind: Kind, id: string, name: string) {
     </div>
 
     <USlideover
-      v-model:open="open"
+      v-model:open="panelOpen"
       :title="TITLES[form.kind][form.id ? 1 : 0]"
       :ui="{ content: 'sm:max-w-md' }"
     >

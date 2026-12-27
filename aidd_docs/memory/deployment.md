@@ -2,13 +2,14 @@
 
 ## Pipeline
 
-- GitHub Actions (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main` and `preprod`: `commitlint` (PRs), `quality` (`lint`, `typecheck`, `test`, `build`), then `e2e` (Playwright Chromium with trace upload on failure).
+- GitHub Actions (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main` and `preprod`: `commitlint` (PRs), `quality` (`lint`, `check:vue`, `typecheck`, `test`, `build`), then `e2e` (Playwright Chromium with trace upload on failure).
 - Vercel deploys every branch as a preview URL and deploys `main` to production.
 
 ## Environments
 
 - **Local**: `pnpm dev` with `.data/sestini.db` and in-memory `devOutbox` for magic links.
 - **Preview**: Vercel per-branch deployments (`preprod` and feature branches).
+  Les tests sur une preview restent en lecture seule : ne rien enregistrer dans l'admin, n'envoyer aucun e-mail.
 - **Production**: Vercel from `main`, using Turso, Vercel Blob, Resend, and PostHog; public pages use ISR.
 
 ## Release

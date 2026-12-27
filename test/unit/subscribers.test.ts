@@ -1,16 +1,19 @@
 import { readFile } from 'node:fs/promises'
 import { createClient } from '@libsql/client'
 import { drizzle } from 'drizzle-orm/libsql'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runMigrations } from '../../server/database/migrate'
 import * as schema from '../../server/database/schema'
 import {
+  joinNewsletter,
   listSubscribers,
   subscribeEmail,
   subscribeSchema,
   subscribersToCsv,
   unsubscribeByToken,
 } from '../../server/services/subscribers'
+import { publicMailContext } from '../../server/utils/mailer'
+import { testMail } from './helpers/mail'
 
 async function freshDb() {
   const client = createClient({ url: ':memory:' })
@@ -21,7 +24,11 @@ async function freshDb() {
 describe('collecte d’emails', () => {
   let db: Awaited<ReturnType<typeof freshDb>>
   beforeEach(async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
     db = await freshDb()
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
   })
 
   it('inscrit une nouvelle adresse normalisée avec sa ville préférée', async () => {
@@ -53,21 +60,35 @@ describe('collecte d’emails', () => {
     expect(rows[0]?.preferredCity).toBe('vic-la-gardiole')
   })
 
-  it('désinscrit par jeton et permet la réinscription', async () => {
-    const first = await subscribeEmail(db, { email: 'client@example.com' })
-    if (first.status === 'already_subscribed') throw new Error('expected token')
+  it('envoie la bienvenue, dont le lien désinscrit, puis accepte la réinscription', async () => {
+    const mail = testMail()
+    const join = (source?: string) => joinNewsletter(db, { email: 'client@example.com', source }, mail.context)
+
+    expect(await join()).toBe('subscribed')
+    expect(mail.outbox).toHaveLength(1)
+    expect(mail.outbox[0]!.subject).toBe('Bienvenue dans le Club du Camion · Mich Pizza')
+    const token = mail.received('client@example.com', '/api/public/unsubscribe\\?token=')
+    expect(mail.outbox[0]!.html).toContain(`<a href="https://www.mich-pizza.fr/api/public/unsubscribe?token=${token}">`)
+
+    expect(await join()).toBe('already_subscribed')
+    expect(mail.outbox).toHaveLength(1)
 
     expect(await unsubscribeByToken(db, 'jeton-inconnu')).toBe(false)
-    expect(await unsubscribeByToken(db, first.unsubscribeToken)).toBe(true)
+    expect(await unsubscribeByToken(db, token)).toBe(true)
+    expect((await listSubscribers(db))[0]?.status).toBe('unsubscribed')
 
-    let rows = await listSubscribers(db)
-    expect(rows[0]?.status).toBe('unsubscribed')
+    expect(await join('modal')).toBe('reactivated')
+    expect(mail.outbox).toHaveLength(2)
+    expect((await listSubscribers(db))[0]).toMatchObject({ status: 'active', source: 'modal' })
+  })
 
-    const again = await subscribeEmail(db, { email: 'client@example.com', source: 'modal' })
-    expect(again.status).toBe('reactivated')
-    rows = await listSubscribers(db)
-    expect(rows[0]?.status).toBe('active')
-    expect(rows[0]?.source).toBe('modal')
+  it('garde l’inscription quand l’envoi de la bienvenue échoue', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const mail = testMail()
+    mail.failing.add('client@example.com')
+    expect(await joinNewsletter(db, { email: 'client@example.com' }, mail.context)).toBe('subscribed')
+    expect(await listSubscribers(db)).toHaveLength(1)
+    expect(warn).toHaveBeenCalledOnce()
   })
 
   it('rejette une adresse invalide et neutralise les cellules CSV dangereuses', async () => {
@@ -76,5 +97,22 @@ describe('collecte d’emails', () => {
     const csv = subscribersToCsv(await listSubscribers(db))
     expect(csv).toContain('"\'=SUM(A1)"')
     expect(csv.split('\n')).toHaveLength(2)
+  })
+})
+
+describe('origine des liens dans les e-mails publics', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
+
+  it('suit NUXT_SITE_URL en production et la requête ailleurs', () => {
+    vi.stubGlobal('useRuntimeConfig', () => ({ resend: { apiKey: '' } }))
+    vi.stubGlobal('getSiteConfig', () => ({ url: 'https://www.mich-pizza.fr/' }))
+    vi.stubGlobal('getRequestURL', () => new URL('https://apercu.vercel.app/api/public/subscribe'))
+    for (const [env, origin] of [['production', 'https://www.mich-pizza.fr'], ['preview', 'https://apercu.vercel.app'], ['', 'https://apercu.vercel.app']] as const) {
+      vi.stubEnv('VERCEL_ENV', env)
+      expect(publicMailContext({} as never).origin).toBe(origin)
+    }
   })
 })

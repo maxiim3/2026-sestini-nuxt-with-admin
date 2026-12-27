@@ -147,7 +147,7 @@ async function run() {
               id="a-valider"
               class="mb-3 text-lg font-semibold"
             >
-              {{ data.drafts.length ? `À valider (${data.drafts.length})` : 'À valider' }}
+              {{ data.drafts.length ? `À valider (${changesetCount(data.drafts)})` : 'À valider' }}
             </h2>
             <div class="space-y-4">
               <AdminChangesetCard

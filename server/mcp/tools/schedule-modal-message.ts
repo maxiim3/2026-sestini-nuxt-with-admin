@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { MODAL_KINDS } from '../../../shared/domain/constants'
+import { parseParisTimestamp } from '../../../shared/domain/dates'
 import { modalCtaInput, translationsSchema } from '../../../shared/schemas'
 
 export default defineMcpTool({
@@ -10,15 +11,15 @@ export default defineMcpTool({
     title: z.string(),
     body: z.string().describe('Markdown léger : paragraphes séparés par une ligne vide, **gras**'),
     ctas: z.array(modalCtaInput).default([]).describe('ex. [{ label: "Voir la carte", href: "/la-carte", variant: "primary" }, { label: "Appeler", href: "tel:" }]'),
-    startsAt: z.string().optional().describe('ISO 8601, ex. 2026-12-20T00:00:00+01:00'),
-    endsAt: z.string().optional().describe('ISO 8601'),
+    startsAt: z.string().optional().describe('ISO 8601, ex. 2026-12-20T00:00:00+01:00 ; sans décalage : heure de Paris'),
+    endsAt: z.string().optional().describe('ISO 8601 ; sans décalage : heure de Paris'),
     priority: z.number().int().default(50),
     imageUrl: z.string().optional(),
     i18n: translationsSchema.describe('{ en: { title, body }, es: {…}, it: {…} }'),
     publish: z.boolean().default(false).describe(publishFlag.describe),
   }),
   handler: async input => mcpCall('schedule_modal_message', input, 'write', async (ctx) => {
-    const iso = (v?: string) => (v ? new Date(v).toISOString() : null)
+    const iso = (v?: string) => (v ? new Date(parseParisTimestamp(v)).toISOString() : null)
     return mcpWrite(ctx, `Message du bandeau : ${input.title}`, [{
       op: 'create',
       entity: 'modalMessage',
