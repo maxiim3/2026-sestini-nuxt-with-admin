@@ -1,3 +1,4 @@
+import { CHANGESETS_LIMIT } from '~~/shared/domain/constants'
 import { formatParis, parisDay } from '~~/shared/domain/dates'
 import type { Operation } from '~~/shared/schemas'
 
@@ -61,6 +62,11 @@ export function adminErrorText(error: unknown) {
   const err = error as { data?: { data?: { message?: string }, statusMessage?: string }, message?: string }
   const text = err?.data?.data?.message ?? err?.data?.statusMessage ?? err?.message ?? String(error)
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** Nombre affiché pour une liste de changements : « 30+ » quand elle atteint la limite de chargement */
+export function changesetCount(list: unknown[]) {
+  return list.length < CHANGESETS_LIMIT ? String(list.length) : `${CHANGESETS_LIMIT}+`
 }
 
 /** Nom français de chaque type de fiche */

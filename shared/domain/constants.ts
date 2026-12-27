@@ -7,6 +7,9 @@ export const LANGUAGE_TAGS: Record<Locale, string> = { fr: 'fr-FR', en: 'en-GB',
 
 export const TIMEZONE = 'Europe/Paris'
 
+/** Nombre de changements chargés au plus dans une liste de l'atelier */
+export const CHANGESETS_LIMIT = 30
+
 /** Jours ISO : 1 = lundi … 7 = dimanche */
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
 export type Weekday = (typeof WEEKDAYS)[number]

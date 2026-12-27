@@ -122,6 +122,7 @@ function blank(): Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank())
+const panelOpen = useUnsavedForm(open, () => form.value)
 
 function openNew(template?: Partial<Form>) {
   form.value = { ...blank(), ...structuredClone(template ?? {}) }
@@ -232,9 +233,12 @@ async function restore(m: Message) {
     <template #actions>
       <UButton
         icon="i-lucide-plus"
-        label="Nouveau message"
+        aria-label="Nouveau message"
         @click="openNew()"
-      />
+      >
+        <span class="sm:hidden">Nouveau</span>
+        <span class="hidden sm:inline">Nouveau message</span>
+      </UButton>
     </template>
 
     <section class="space-y-3">
@@ -393,7 +397,7 @@ async function restore(m: Message) {
     </UCollapsible>
 
     <USlideover
-      v-model:open="open"
+      v-model:open="panelOpen"
       :title="form.id ? 'Modifier le message' : 'Nouveau message'"
       description="L'aperçu montre le bandeau tel que vos visiteurs le verront."
       :ui="{ content: 'sm:max-w-5xl' }"

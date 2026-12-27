@@ -12,13 +12,16 @@ const endpoint = `${origin}/mcp`
 
 const form = reactive({ name: '', scopes: ['read', 'write'] as ('read' | 'write' | 'publish')[], expiresInDays: 90 })
 const created = ref<string | null>(null)
+const copied = ref(false)
 const creating = ref(false)
+useUnsavedChanges(() => Boolean(form.name.trim() || (created.value && !copied.value)))
 
 async function create() {
   creating.value = true
   try {
     const res = await $fetch('/api/admin/tokens', { method: 'POST', body: form })
     created.value = res.token
+    copied.value = false
     form.name = ''
     await refresh()
   }
@@ -43,6 +46,7 @@ async function revoke(id: string) {
 
 async function copy(text: string) {
   await navigator.clipboard.writeText(text)
+  if (created.value && text.includes(created.value)) copied.value = true
   toast.add({ title: 'Copié', color: 'success', icon: 'i-lucide-clipboard-check' })
 }
 
