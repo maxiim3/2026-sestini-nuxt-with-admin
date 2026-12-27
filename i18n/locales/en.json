@@ -203,7 +203,7 @@
     "rest": "Closed",
     "seoTitle": "{brand}, wood-fired pizza to take away near Montpellier",
     "seoDescription": "Wood-fired pizza truck near Montpellier, fresh, local produce. Takeaway Tuesday–Saturday evenings in Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
-    "heroTitle": "Pizza fired over wood",
+    "heroTitle": "Wood-fired pizza to take away",
     "locations": {
       "top": "Our",
       "bottom": "locations"
@@ -303,7 +303,7 @@
   },
   "newsletter": {
     "title": "Follow the truck’s news",
-    "text": "Hear about our one-off locations, seasonal menus and news of the handover.",
+    "text": "Hear about our one-off locations, seasonal menus and news of the change of ownership.",
     "label": "Your email address",
     "placeholder": "you{'@'}email.com",
     "sending": "Sending…",

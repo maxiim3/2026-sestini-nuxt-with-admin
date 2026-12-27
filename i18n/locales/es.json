@@ -25,7 +25,7 @@
       "bottom": "la carta"
     },
     "locations": "Nuestras ubicaciones",
-    "whereTonight": "¿Dónde esta noche?"
+    "whereTonight": "¿Dónde estamos esta noche?"
   },
   "tonight": {
     "from": "desde las {time}",
@@ -203,7 +203,7 @@
     "rest": "Descanso",
     "seoTitle": "{brand}, pizzas al horno de leña para llevar cerca de Montpellier",
     "seoDescription": "Camión de pizzas al horno de leña cerca de Montpellier. Para llevar, martes–sábado por la noche, en Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
-    "heroTitle": "La pizza al horno de leña",
+    "heroTitle": "La pizza al horno de leña para llevar",
     "locations": {
       "top": "Nuestras",
       "bottom": "ubicaciones"
@@ -244,7 +244,7 @@
       },
       "fire": {
         "title": "Cocida al horno de leña",
-        "text": "Formada a mano en la más pura tradición italiana, cocida en horno de leña."
+        "text": "Estirada a mano en la más pura tradición italiana, cocida en horno de leña."
       },
       "produce": {
         "title": "Productos frescos y locales",
@@ -303,7 +303,7 @@
   },
   "newsletter": {
     "title": "Siga las novedades del camión",
-    "text": "Reciba nuestras ubicaciones excepcionales, las cartas de temporada y las noticias del relevo.",
+    "text": "Reciba nuestras ubicaciones excepcionales, las cartas de temporada y las noticias sobre el traspaso del negocio.",
     "label": "Su dirección de correo electrónico",
     "placeholder": "nombre{'@'}email.com",
     "sending": "Enviando…",

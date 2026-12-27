@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { formatPrice } from '~~/shared/domain/money'
-
 const { data } = useSite()
 const { t } = useI18n()
-const { tr } = useLocalized()
+const { tr, price } = useLocalized()
 const { introPlayedThisVisit, hasPlayedIntroThisVisit } = useIntroGate()
 const localePath = useLocalePath()
 const localizedHref = useLocalizedHref()
@@ -38,7 +36,7 @@ const bannerSummary = computed(() => {
     if (featured.value.length > 1) {
       return t('notice.featuredMany', { name: firstName, count: featured.value.length - 1 })
     }
-    return t('notice.featured', { name: firstName, price: formatPrice(featured.value[0].pizza.priceCents) })
+    return t('notice.featured', { name: firstName, price: price(featured.value[0].pizza.priceCents) })
   }
   if (modal.value) {
     return tr(modal.value, 'title')
@@ -308,7 +306,7 @@ const bodyParagraphs = computed(() => {
                       <span>
                         {{ tr(item.pizza, 'name') }}
                         <span class="pl-3 font-cinzel-deco text-sm font-medium opacity-80 lg:text-lg">
-                          {{ formatPrice(item.pizza.priceCents) }}
+                          {{ price(item.pizza.priceCents) }}
                         </span>
                       </span>
                       <Icon

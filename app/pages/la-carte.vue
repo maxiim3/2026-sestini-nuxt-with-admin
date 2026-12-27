@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { formatPrice } from '~~/shared/domain/money'
-
 definePageMeta({
   i18n: { paths: { fr: '/la-carte', en: '/menu', es: '/carta', it: '/menu' } },
 })
 
 const { t, locale } = useI18n()
-const { tr } = useLocalized()
+const { tr, price } = useLocalized()
 const { data } = await useSite()
 await useJsonLd('menu')
 
@@ -359,7 +357,7 @@ onBeforeUnmount(() => headerObserver?.disconnect())
                 class="invisible mx-2 flex-grow border border-dashed border-prod-base-100/60 md:visible"
               />
               <span class="whitespace-nowrap font-sans font-semibold tabular-nums">
-                {{ formatPrice(supp.priceCents) }}
+                {{ price(supp.priceCents) }}
               </span>
             </header>
           </li>
@@ -393,7 +391,7 @@ onBeforeUnmount(() => headerObserver?.disconnect())
                 class="mx-2 flex-grow border border-dashed border-prod-base-100/60"
               />
               <span class="whitespace-nowrap font-inter font-semibold tabular-nums">
-                {{ formatPrice(drink.priceCents) }}
+                {{ price(drink.priceCents) }}
               </span>
             </header>
           </li>

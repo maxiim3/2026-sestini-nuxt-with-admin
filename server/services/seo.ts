@@ -263,6 +263,7 @@ export function llmsTxt(snap: PublicSnapshot, siteUrl: string, locale: Locale = 
   const { colon, pages } = text
   const paths = PAGE_PATHS[locale]
   const hour = (hhmm = '18:00') => (locale === DEFAULT_LOCALE ? formatHour(hhmm) : hhmm)
+  const price = (cents: number) => formatPrice(cents, LANGUAGE_TAGS[locale])
   const others = LOCALES.filter(l => l !== locale)
 
   const pizzaLine = (p: PizzaView) => {
@@ -274,7 +275,7 @@ export function llmsTxt(snap: PublicSnapshot, siteUrl: string, locale: Locale = 
       p.tags.vegetarian ? text.vegetarian : '',
       extraAllergens.length ? `${text.allergens.extra}${colon} ${extraAllergens.join(', ')}` : '',
     ].filter(Boolean)
-    return `${translated(p, 'name', locale)} (${formatPrice(p.priceCents)})${colon} ${before}${after}${tags.length ? ` [${tags.join(' · ')}]` : ''}`
+    return `${translated(p, 'name', locale)} (${price(p.priceCents)})${colon} ${before}${after}${tags.length ? ` [${tags.join(' · ')}]` : ''}`
   }
 
   const week = bullets(snap.typicalWeek.byLocation.map(({ location, city, days }) =>
@@ -290,8 +291,8 @@ export function llmsTxt(snap: PublicSnapshot, siteUrl: string, locale: Locale = 
     .map(s => `### ${text.sections[s.section]}\n${bullets(s.pizzas.map(pizzaLine))}`)
     .join('\n\n')
   const featured = bullets(snap.featured.map(f => `${translated(f, 'title', locale)} — ${pizzaLine(f.pizza)}`))
-  const supplements = bullets(snap.supplements.map(s => `${translated(s, 'label', locale)}${colon} ${formatPrice(s.priceCents)}`))
-  const drinks = bullets(snap.drinks.map(d => `${translated(d, 'name', locale)}${d.volume ? ` (${d.volume})` : ''}${colon} ${formatPrice(d.priceCents)}`))
+  const supplements = bullets(snap.supplements.map(s => `${translated(s, 'label', locale)}${colon} ${price(s.priceCents)}`))
+  const drinks = bullets(snap.drinks.map(d => `${translated(d, 'name', locale)}${d.volume ? ` (${d.volume})` : ''}${colon} ${price(d.priceCents)}`))
 
   const links = bullets([
     `[${pages.home}](${siteUrl}${paths.home})`,

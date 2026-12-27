@@ -188,3 +188,10 @@ export function getCityPages(snap: CitySnapshotInput): CityPageData[] {
 export function getCityPageBySlug(slug: string, snap: CitySnapshotInput): CityPageData | undefined {
   return getCityPages(snap).find(page => page.slug === slug)
 }
+
+/** Erreur d'une page commune absente : des données non chargées donnent un 500, pour que la page ne soit pas désindexée */
+export function missingCityPageError(dataLoaded: boolean) {
+  return dataLoaded
+    ? { statusCode: 404, statusMessage: 'Commune introuvable' }
+    : { statusCode: 500, statusMessage: 'Données du site indisponibles' }
+}

@@ -24,8 +24,8 @@
       "top": "Vedi",
       "bottom": "il menù"
     },
-    "locations": "I nostri posti",
-    "whereTonight": "Dove stasera?"
+    "locations": "Le nostre tappe",
+    "whereTonight": "Dove siamo stasera?"
   },
   "tonight": {
     "from": "dalle {time}",
@@ -132,7 +132,7 @@
     "seoTitle": "Dove siamo · {brand}",
     "seoDescription": "Dove trovare il furgone {brand} vicino a Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, martedì–sabato dalle 18:00. Tel. {phone}.",
     "intro": "Siamo aperti dal martedì al sabato. Selezionate un giorno per vedere il posto e gli orari. L'orario di chiusura varia a seconda delle sere.",
-    "selectDay": "Selezionate un giorno per vedere i nostri posti sulla mappa",
+    "selectDay": "Selezionate un giorno per vedere le nostre tappe sulla mappa",
     "openDays": "Giorni di apertura",
     "daySelected": "Avete selezionato {day}",
     "dayChoice": "Dove siamo: {day}",
@@ -203,10 +203,10 @@
     "rest": "Riposo",
     "seoTitle": "{brand}, pizze al forno a legna da asporto vicino a Montpellier",
     "seoDescription": "Furgone delle pizze al forno a legna vicino a Montpellier. Da asporto, martedì–sabato sera, a Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
-    "heroTitle": "La pizza cotta a legna",
+    "heroTitle": "La pizza cotta a legna da asporto",
     "locations": {
-      "top": "I nostri",
-      "bottom": "posti"
+      "top": "Le nostre",
+      "bottom": "tappe"
     },
     "findTonight": {
       "top": "Dove siamo",
@@ -214,7 +214,7 @@
     },
     "whereTitle": "Dove trovarci?",
     "takeaway": "Solo da asporto, con ritiro sul posto.",
-    "weekLocations": "I nostri posti della settimana",
+    "weekLocations": "Le nostre tappe della settimana",
     "steps": {
       "title": "Ordinare è semplice",
       "choose": {
@@ -293,17 +293,17 @@
   "intro": {
     "eyebrow": "NUOVO NOME · STESSO FORNO A LEGNA",
     "title": "Sestini Pizza diventa Mich Pizza",
-    "block1": "Ritrova le tue pizze preferite di sempre, nei tuoi posti abituali.",
+    "block1": "Ritrova le tue pizze preferite di sempre, nelle tue tappe abituali.",
     "block2": "Unico cambiamento a Villeneuve-lès-Maguelone: ora il martedì e il sabato (chiuso la domenica e il lunedì).",
     "block3": "Riapertura a inizio gennaio — non vediamo l'ora di rivedervi!",
     "cta": "Scopri Mich Pizza",
     "skip": "Salta l'animazione",
     "close": "Chiudi l'annuncio",
-    "srSummary": "Nuovo nome, stesso forno a legna. Sestini Pizza diventa Mich Pizza. Ritrova le tue pizze preferite di sempre, nei tuoi posti abituali. Unico cambiamento a Villeneuve-lès-Maguelone: ora il martedì e il sabato (chiuso la domenica e il lunedì). Riapertura a inizio gennaio — non vediamo l'ora di rivedervi!"
+    "srSummary": "Nuovo nome, stesso forno a legna. Sestini Pizza diventa Mich Pizza. Ritrova le tue pizze preferite di sempre, nelle tue tappe abituali. Unico cambiamento a Villeneuve-lès-Maguelone: ora il martedì e il sabato (chiuso la domenica e il lunedì). Riapertura a inizio gennaio — non vediamo l'ora di rivedervi!"
   },
   "newsletter": {
     "title": "Seguite le novità del furgone",
-    "text": "Ricevete i nostri posti straordinari, i menù di stagione e le notizie sul passaggio di gestione.",
+    "text": "Ricevete le nostre tappe straordinarie, i menù di stagione e le notizie sul passaggio di gestione.",
     "label": "Il vostro indirizzo e-mail",
     "placeholder": "nome{'@'}email.com",
     "sending": "Invio…",
