@@ -5,8 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runMigrations } from '../../server/database/migrate'
 import * as schema from '../../server/database/schema'
 import { seedDatabase } from '../../server/database/seed'
+import { loadPublicSnapshot } from '../../server/services/catalog'
 import { type Actor, commitOperations, previewOperations, proposeChangeset, publishChangeset, undoChangeset } from '../../server/services/operations'
-import { isPublicPage, publicCacheHeaders } from '../../server/utils/public-cache'
+import { sendLlmsTxt } from '../../server/utils/llms'
+import { isPublicPage, publicCacheHeaders, setNoStore, setPublicCache } from '../../server/utils/public-cache'
 
 function directives(now: string) {
   const value = publicCacheHeaders(new Date(now))['Vercel-CDN-Cache-Control']
@@ -52,6 +54,48 @@ describe('pages concernées', () => {
   })
   it.each(['/atelier', '/atelier/carte', '/api/public/site', '/print/carte', '/gain/ABC', '/en/gain/ABC', '/inconnue', '/english'])('ne garde pas %s', (path) => {
     expect(isPublicPage(path)).toBe(false)
+  })
+})
+
+describe('/en/llms.txt', () => {
+  const event = {} as Parameters<typeof sendLlmsTxt>[0]
+  let headers: Record<string, string>
+
+  beforeEach(async () => {
+    headers = {}
+    const client = createClient({ url: ':memory:' })
+    await runMigrations(client, name => readFile(new URL(`../../server/database/migrations/${name}`, import.meta.url), 'utf8'))
+    const db = drizzle(client, { schema })
+    await seedDatabase(db)
+    const globals = {
+      getRequestHeader: () => undefined,
+      setResponseHeader: (_event: unknown, name: string, value: string) => { headers[name] = value },
+      setResponseHeaders: (_event: unknown, values: Record<string, string>) => Object.assign(headers, values),
+      getSiteConfig: () => ({ indexable: true, url: 'https://exemple.test' }),
+      readPublicSnapshot: () => loadPublicSnapshot(db),
+      setNoStore,
+      setPublicCache,
+    }
+    for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
+    // Le middleware des pages publiques passe avant : l’adresse a la forme d’une page traduite
+    expect(isPublicPage('/en/llms.txt')).toBe(true)
+    setPublicCache(event)
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
+  it('site ouvert : gardé en cache et vidé comme les pages', async () => {
+    vi.stubEnv('MICH_SITE_LIVE', 'true')
+    expect(await sendLlmsTxt(event, 'en')).toContain('Wood-fired pizza truck')
+    expect(headers).toMatchObject({ 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-Cache-Tag': 'site-public' })
+  })
+
+  it('site fermé : jamais gardé, pour apparaître dès l’ouverture', async () => {
+    vi.stubEnv('MICH_SITE_LIVE', 'false')
+    await sendLlmsTxt(event, 'en')
+    expect(headers).toMatchObject({ 'Cache-Control': 'no-store', 'Vercel-CDN-Cache-Control': 'no-store' })
   })
 })
 

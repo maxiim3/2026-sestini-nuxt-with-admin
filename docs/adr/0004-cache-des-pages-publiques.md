@@ -14,6 +14,7 @@ Avec `isr: 60`, Vercel sert une page expirée au premier visiteur, quel que soit
 - Aucune durée ne dépasse minuit à Paris, moins 10 s de marge pour le rendu.
 - Chaque publication supprime l'étiquette `site-public` avec `@vercel/functions`, en arrière-plan. Un échec est retenté une fois après 3 s, puis journalisé ; il ne touche pas la publication.
 - Si la base échoue ou ne répond pas en 5 s, la page répond 503 en `no-store`. Le CDN sert alors la dernière bonne version du jour, s'il l'a encore.
+- Aucune erreur n'est gardée, 404 comprise : une adresse créée plus tard répond aussitôt.
 - `auth.loadStrategy: 'none'` : le HTML public ne contient plus la session. Elle y était écrite pour une personne connectée, donc pouvait finir dans le cache commun.
 
 ## Écarté

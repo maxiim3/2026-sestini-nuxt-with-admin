@@ -38,7 +38,7 @@ async function expectUnavailable(path: string) {
   return Date.now() - start
 }
 
-const PATHS = ['/', '/pignan', '/la-carte', '/en/menu', '/api/public/site', '/api/public/seo', '/api/public/widget']
+const PATHS = ['/', '/pignan', '/la-carte', '/en/menu', '/faq', '/api/public/site', '/api/public/seo', '/api/public/widget']
 
 test('base injoignable : 503 jamais gardée en cache', async () => {
   await startSite('http://127.0.0.1:1')
