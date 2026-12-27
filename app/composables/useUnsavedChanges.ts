@@ -67,7 +67,9 @@ export function useLeaveGuard() {
   // Départ en échec : la page reste affichée, sa saisie est de nouveau protégée
   onScopeDispose(router.onError(() => guardSources(true)))
   // « Précédent » répété pendant la question : le routeur annule la première demande en avançant d'un cran dans l'historique
-  onScopeDispose(router.afterEach((to, _from, failure) => {
+  onScopeDispose(router.afterEach((to, from, failure) => {
+    // Départ accepté puis annulé en restant sur la page : sa saisie est de nouveau protégée
+    if (to.path === from.path) guardSources(true)
     const { history } = router.options
     if (!failure && history.location !== to.fullPath) history.replace(to.fullPath)
   }))
