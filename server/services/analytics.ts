@@ -1,8 +1,8 @@
-/**
- * Résumé d'audience. Branché sur l'API PostHog si NUXT_POSTHOG_PERSONAL_API_KEY
- * et NUXT_POSTHOG_PROJECT_ID sont définis, sinon données de démonstration
- * clairement marquées comme telles.
- */
+import { addDays, isoDateInParis, isoWeekday } from '../../shared/domain/dates'
+
+const DEFAULT_DAYS = 7
+const MAX_DAYS = 90
+
 export interface AnalyticsSummary {
   source: 'posthog' | 'demo'
   days: number
@@ -14,37 +14,53 @@ export interface AnalyticsSummary {
   daily: { date: string, pageviews: number, callClicks: number }[]
 }
 
-export async function analyticsSummary(days = 7): Promise<AnalyticsSummary> {
-  const config = useRuntimeConfig()
-  const { personalApiKey, projectId, host } = config.posthog
-  if (personalApiKey && projectId) {
+/** Exécute une requête HogQL et rend ses lignes ; échoue si PostHog ne répond pas. */
+export type AnalyticsQuery = (hogql: string) => Promise<unknown[][]>
+
+/** `null` tant que NUXT_POSTHOG_PERSONAL_API_KEY et NUXT_POSTHOG_PROJECT_ID ne sont pas définis */
+export function posthogQuery({ personalApiKey, projectId, host }: { personalApiKey: string, projectId: string | number, host: string }): AnalyticsQuery | null {
+  if (!personalApiKey || !projectId) return null
+  return async (hogql) => {
+    const { results } = await $fetch<{ results: unknown[][] }>(`${host}/api/projects/${projectId}/query/`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${personalApiKey}` },
+      body: { query: { kind: 'HogQLQuery', query: hogql } },
+      timeout: 8000,
+    })
+    return results
+  }
+}
+
+/** Audience des derniers jours (1 à 90). PostHog absent ou en panne : démonstration, marquée comme telle. */
+export async function analyticsSummary(
+  days = DEFAULT_DAYS,
+  { query = posthogQuery(useRuntimeConfig().posthog), now = Date.now }: { query?: AnalyticsQuery | null, now?: () => number } = {},
+): Promise<AnalyticsSummary> {
+  const safeDays = boundedDays(days)
+  if (query) {
     try {
-      return await fromPosthog(host, projectId, personalApiKey, days)
+      return await fromPosthog(query, safeDays)
     }
     catch (error) {
       console.error('[analytics] PostHog indisponible, données de démo', error)
     }
   }
-  return demo(days)
+  return demo(safeDays, isoDateInParis(new Date(now())))
 }
 
-async function hogql<T>(host: string, projectId: string, key: string, query: string): Promise<T[][]> {
-  const res = await $fetch<{ results: T[][] }>(`${host}/api/projects/${projectId}/query/`, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}` },
-    body: { query: { kind: 'HogQLQuery', query } },
-  })
-  return res.results
+/** Entier sûr : la valeur entre telle quelle dans les requêtes */
+function boundedDays(days: number): number {
+  return Number.isFinite(days) ? Math.min(MAX_DAYS, Math.max(1, Math.trunc(days))) : DEFAULT_DAYS
 }
 
-async function fromPosthog(host: string, projectId: string, key: string, days: number): Promise<AnalyticsSummary> {
+async function fromPosthog(query: AnalyticsQuery, days: number): Promise<AnalyticsSummary> {
   const since = `now() - interval ${days} day`
   const [totals, top, daily] = await Promise.all([
-    hogql<number>(host, projectId, key, `select countIf(event = '$pageview'), count(distinct if(event = '$pageview', distinct_id, null)), countIf(event = 'call_clicked'), countIf(event = '$pageview' and properties.$pathname like '%/la-carte%') from events where timestamp > ${since}`),
-    hogql<string | number>(host, projectId, key, `select properties.$pathname as path, count() as views from events where event = '$pageview' and timestamp > ${since} group by path order by views desc limit 6`),
-    hogql<string | number>(host, projectId, key, `select toDate(timestamp) as d, countIf(event = '$pageview'), countIf(event = 'call_clicked') from events where timestamp > ${since} group by d order by d`),
+    query(`select countIf(event = '$pageview'), count(distinct if(event = '$pageview', distinct_id, null)), countIf(event = 'call_clicked'), countIf(event = '$pageview' and properties.$pathname like '%/la-carte%') from events where timestamp > ${since}`),
+    query(`select properties.$pathname as path, count() as views from events where event = '$pageview' and timestamp > ${since} group by path order by views desc limit 6`),
+    query(`select toDate(timestamp) as d, countIf(event = '$pageview'), countIf(event = 'call_clicked') from events where timestamp > ${since} group by d order by d`),
   ])
-  const [pageviews = 0, visitors = 0, callClicks = 0, menuViews = 0] = totals[0] ?? []
+  const [pageviews = 0, visitors = 0, callClicks = 0, menuViews = 0] = (totals[0] ?? []).map(Number)
   return {
     source: 'posthog',
     days,
@@ -57,11 +73,11 @@ async function fromPosthog(host: string, projectId: string, key: string, days: n
   }
 }
 
-function demo(days: number): AnalyticsSummary {
+function demo(days: number, today: string): AnalyticsSummary {
   const daily = Array.from({ length: days }, (_, i) => {
-    const d = new Date(Date.now() - (days - 1 - i) * 86_400_000)
-    const weekend = [0, 5, 6].includes(d.getDay())
-    return { date: d.toISOString().slice(0, 10), pageviews: weekend ? 140 + i * 3 : 70 + i * 2, callClicks: weekend ? 18 : 7 }
+    const date = addDays(today, i - days + 1)
+    const weekend = isoWeekday(date) >= 5
+    return { date, pageviews: weekend ? 140 + i * 3 : 70 + i * 2, callClicks: weekend ? 18 : 7 }
   })
   const pageviews = daily.reduce((n, d) => n + d.pageviews, 0)
   return {
