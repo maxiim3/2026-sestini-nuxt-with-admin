@@ -21,6 +21,7 @@ import {
 } from '../../server/services/contests'
 import { listSubscribers } from '../../server/services/subscribers'
 import { outboxMailer } from '../../server/utils/mailer'
+import { DEFAULT_BRAND } from '../../shared/domain/brand'
 import { GOOGLE_REVIEW_URL } from '../../shared/domain/constants'
 import {
   CONTEST_VILLAGES,
@@ -458,16 +459,26 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
 
     mail.failing.add(email)
     expect(await enter(email)).toEqual(failed)
-    expect(await db.select().from(schema.contestEntries)).toHaveLength(0)
     mail.failing.clear()
-    expect(await enter(email, { firstName: 'Camille' })).toEqual({ ok: true, status: 'created' })
+    expect(await enter(email, { firstName: 'Camille' })).toEqual({ ok: true, status: 'resent' })
+    expect((await confirmContestParticipation(db, confirmToken(email), DURING_CONTEST)).status).toBe('confirmed')
+  })
 
-    // Un renvoi raté laisse la participation d'origine et son premier lien
+  it('garde valide le lien d’un e-mail parti dont la réponse s’est perdue, neuf ou renvoyé', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const email = 'camille@example.com'
+    const { mailer } = mail.context
+    const lost = { ...mail.context, mailer: { send: async (m: Parameters<typeof mailer.send>[0]) => {
+      await mailer.send(m)
+      throw new Error('réponse perdue')
+    } } }
+    const input = { email, village: 'pignan' as const, newsletterOptIn: false }
     const later = new Date(DURING_CONTEST.getTime() + 11 * 60_000)
-    const before = await db.select().from(schema.contestEntries)
-    mail.failing.add(email)
-    expect(await enter(email, { firstName: 'Autre' }, later)).toEqual(failed)
-    expect(await db.select().from(schema.contestEntries)).toEqual(before)
+
+    for (const now of [DURING_CONTEST, later]) {
+      expect(await participateInContest(db, 'noel-2026', input, lost, now)).toMatchObject({ code: 'mail_failed' })
+      expect((await previewContestConfirmation(db, confirmToken(email))).status).toBe('pending')
+    }
   })
 
   it('refuse d’annoncer un envoi quand Resend n’est pas configuré en ligne', async () => {
@@ -479,7 +490,7 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
     expect(warn).toHaveBeenCalled()
 
     vi.stubEnv('VERCEL', '')
-    expect(await participateInContest(db, 'noel-2026', input, context, DURING_CONTEST)).toEqual({ ok: true, status: 'created' })
+    expect(await participateInContest(db, 'noel-2026', input, context, DURING_CONTEST)).toEqual({ ok: true, status: 'resent' })
   })
 
   it('compte les gains non envoyés sans arrêter les autres', async () => {
@@ -503,6 +514,10 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
       const combined = `${m.subject} ${m.text} ${m.html}`
       expect(combined.toLowerCase()).not.toContain('tombola')
       expect(combined).toContain('sans obligation')
+      for (const part of [m.subject, m.text, m.html]) {
+        expect(part).toContain(DEFAULT_BRAND.name)
+        expect(part).not.toContain('Sestini')
+      }
       expect(combined).not.toContain(GOOGLE_REVIEW_URL)
     }
   })

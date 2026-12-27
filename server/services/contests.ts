@@ -20,6 +20,7 @@ import {
   type PrizeKind,
   type PrizePlan,
 } from '../../shared/domain/contest'
+import { DEFAULT_BRAND } from '../../shared/domain/brand'
 import { formatParisDate, parseParisTimestamp } from '../../shared/domain/dates'
 import * as s from '../database/schema'
 import { randomToken, sha256 } from '../utils/crypto'
@@ -208,10 +209,10 @@ export async function participateInContest(
   )
   if (sent) return { ok: true, status: existing ? 'resent' : 'created' }
 
-  // Sans ce retour en arrière, un nouvel essai tomberait dans le délai et annoncerait un e-mail jamais parti
-  const unconfirmed = and(eq(s.contestEntries.confirmTokenHash, confirmTokenHash), isNull(s.contestEntries.confirmedAt))
-  if (existing) await db.update(s.contestEntries).set(existing).where(unconfirmed)
-  else await db.delete(s.contestEntries).where(unconfirmed)
+  // L'e-mail a pu partir : on garde son lien, et on antidate l'envoi pour permettre de réessayer aussitôt
+  await db.update(s.contestEntries)
+    .set({ consentAt: new Date(now.getTime() - RESEND_COOLDOWN_MS).toISOString() })
+    .where(and(eq(s.contestEntries.confirmTokenHash, confirmTokenHash), isNull(s.contestEntries.confirmedAt)))
   return {
     ok: false,
     code: 'mail_failed',
@@ -877,7 +878,7 @@ function confirmationEmail(params: {
 }): Mail {
   const greeting = params.firstName ? `Bonjour ${params.firstName},` : 'Bonjour,'
   const endDate = formatParisDate(params.endsAt)
-  const subject = `Confirmez votre participation · ${params.contestTitle} · Sestini Pizza`
+  const subject = `Confirmez votre participation · ${params.contestTitle} · ${DEFAULT_BRAND.name}`
 
   const text = [
     greeting,
@@ -890,7 +891,7 @@ function confirmationEmail(params: {
     `Clôture des participations le ${endDate} (heure de Paris).`,
     '',
     'À très vite devant le four à bois !',
-    'L’équipe Sestini Pizza',
+    `L’équipe ${DEFAULT_BRAND.name}`,
   ].join('\n')
 
   const html = [
@@ -900,7 +901,7 @@ function confirmationEmail(params: {
     '<p>Pour valider définitivement votre participation, ouvrez cette page et cliquez sur le bouton de confirmation :</p>',
     `<p style="margin:24px 0;"><a href="${escapeHtml(params.confirmUrl)}" style="display:inline-block;background:#803920;color:#fcf7ee;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px;">Confirmer ma participation</a></p>`,
     `<p style="font-size:13px;color:#57534e;">Clôture des participations le ${escapeHtml(endDate)} (heure de Paris). Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : <a href="${escapeHtml(params.confirmUrl)}">${escapeHtml(params.confirmUrl)}</a></p>`,
-    '<p>À très vite devant le four à bois !<br>L’équipe Sestini Pizza</p>',
+    `<p>À très vite devant le four à bois !<br>L’équipe ${escapeHtml(DEFAULT_BRAND.name)}</p>`,
     '</div>',
   ].join('')
 
@@ -919,7 +920,7 @@ function winnerEmail(params: {
 }): Mail {
   const greeting = params.firstName ? `Bonjour ${params.firstName},` : 'Bonjour,'
   const validUntil = formatParisDate(params.prizeValidUntil)
-  const subject = `Votre cadeau Sestini Pizza · ${params.contestTitle}`
+  const subject = `Votre cadeau ${DEFAULT_BRAND.name} · ${params.contestTitle}`
 
   const text = [
     greeting,
@@ -935,7 +936,7 @@ function winnerEmail(params: {
     'Attention : ce code est à usage unique. Une horloge en direct s’affiche sur votre page de gain (les captures d’écran ne sont pas acceptées).',
     '',
     'À très vite devant le four à bois !',
-    'L’équipe Sestini Pizza',
+    `L’équipe ${DEFAULT_BRAND.name}`,
   ].join('\n')
 
   const html = [
@@ -949,7 +950,7 @@ function winnerEmail(params: {
     '</div>',
     `<p style="margin:24px 0;"><a href="${escapeHtml(params.gainUrl)}" style="display:inline-block;background:#803920;color:#fcf7ee;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px;">Afficher ma carte de gain</a></p>`,
     `<p style="font-size:13px;color:#57534e;">Valable au camion jusqu’au <strong>${escapeHtml(validUntil)}</strong> (usage unique, présentation de la page en direct — captures d’écran non acceptées).</p>`,
-    '<p>À très vite devant le four à bois !<br>L’équipe Sestini Pizza</p>',
+    `<p>À très vite devant le four à bois !<br>L’équipe ${escapeHtml(DEFAULT_BRAND.name)}</p>`,
     '</div>',
   ].join('')
 
