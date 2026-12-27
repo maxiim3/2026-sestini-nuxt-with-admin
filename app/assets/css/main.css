@@ -193,7 +193,7 @@
 }
 
 /* Atelier, fenêtres comprises. Hors couche pour passer devant le contour à 25 % de Nuxt UI */
-.atelier :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+.atelier :is(a, button, input, select, textarea, summary, [tabindex="0"], h2[tabindex]):focus-visible {
   outline: 2px solid var(--color-braise-700);
   outline-offset: 2px;
 }

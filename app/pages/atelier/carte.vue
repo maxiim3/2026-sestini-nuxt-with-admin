@@ -92,7 +92,7 @@ async function removeFromMenu(pizzaId: string, name: string) {
   await apply(`${name} retirée de la carte`, [{ op: 'setMenuItems', menuId: menu.value!.id, items }])
   // Le bouton cliqué a disparu avec sa ligne : le focus passe à la pizza voisine
   await nextTick()
-  document.getElementById(neighbour ? `modifier-${neighbour.pizzaId}` : `section-${section}`)?.focus()
+  if (document.activeElement === document.body) document.getElementById(neighbour ? `modifier-${neighbour.pizzaId}` : `section-${section}`)?.focus()
 }
 
 const addExisting = ref<{ section: MenuSection, pizzaId?: string } | null>(null)
