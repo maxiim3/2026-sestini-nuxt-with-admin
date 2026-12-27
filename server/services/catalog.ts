@@ -25,7 +25,7 @@ export async function loadScheduleData(db: Database): Promise<ScheduleData> {
       isDefault: season.isDefault,
       slots: slots.filter(sl => sl.seasonId === season.id).map(sl => ({ weekday: sl.weekday, locationId: sl.locationId, opensAt: sl.opensAt, closesAt: sl.closesAt })),
     })),
-    exceptions: exceptions.map(e => ({ id: e.id, kind: e.kind, startsOn: e.startsOn, endsOn: e.endsOn, locationId: e.locationId, opensAt: e.opensAt, closesAt: e.closesAt, note: e.note })),
+    exceptions: exceptions.map(e => ({ id: e.id, kind: e.kind, startsOn: e.startsOn, endsOn: e.endsOn, locationId: e.locationId, opensAt: e.opensAt, closesAt: e.closesAt, note: e.note, i18n: e.i18n })),
   }
 }
 

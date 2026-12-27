@@ -5,27 +5,59 @@
     "call": "Chiama",
     "callFull": "Chiama per ordinare",
     "language": "Lingua",
-    "skip": "Vai al contenuto"
-  },
-  "brand": {
-    "tagline": "La pizza al forno a legna",
-    "pitch": "Impasto artigianale riposato per giorni, ingredienti freschi, locali e di stagione, cotta nel forno a legna davanti a voi.",
-    "area": "Pignan · Vic-la-Gardiole · Villeneuve-lès-Maguelone"
+    "skip": "Vai al contenuto",
+    "main": "Navigazione principale",
+    "callBrand": "Chiama {brand} al {phone}",
+    "home": {
+      "top": "Pagina",
+      "bottom": "iniziale"
+    },
+    "where": {
+      "top": "Dove",
+      "bottom": "siamo"
+    },
+    "ourMenu": {
+      "top": "Il nostro",
+      "bottom": "menù"
+    },
+    "seeMenu": {
+      "top": "Vedi",
+      "bottom": "il menù"
+    },
+    "locations": "Le nostre tappe",
+    "whereTonight": "Dove siamo stasera?"
   },
   "tonight": {
     "from": "dalle {time}",
     "itinerary": "Indicazioni",
-    "orderByPhone": "Ordini al telefono o direttamente sul posto",
     "openShort": "Aperto",
     "openNowLong": "Aperto ora",
     "tonightFrom": "Stasera dalle {time}",
     "closedTonight": "Chiuso stasera",
     "closedShort": "Chiuso",
-    "backOn": "di nuovo {day} a {place}"
+    "backOn": "di nuovo {day} a {place}",
+    "fromStart": "Dalle {time}",
+    "closure": "Chiusura straordinaria",
+    "location": "Posizione del furgone stasera",
+    "truckAt": "{day}, il furgone è a {city}",
+    "reopening": "Riapertura",
+    "reopeningOn": "Riapertura {day} dalle {time} a {city}",
+    "cityInfo": "Informazioni e orari a {city}",
+    "directionsTo": "Indicazioni Google Maps per {city}",
+    "closedOn": "Chiuso {days}."
   },
   "days": {
     "today": "Oggi",
-    "tomorrow": "Domani"
+    "tomorrow": "Domani",
+    "regular": {
+      "1": "il lunedì",
+      "2": "il martedì",
+      "3": "il mercoledì",
+      "4": "il giovedì",
+      "5": "il venerdì",
+      "6": "il sabato",
+      "7": "la domenica"
+    }
   },
   "menu": {
     "title": "Il menù",
@@ -96,7 +128,17 @@
     "rest": "il forno riposa",
     "more": "Vedi le due settimane successive",
     "less": "Nascondi",
-    "fromTime": "dalle {time}"
+    "fromTime": "dalle {time}",
+    "seoTitle": "Dove siamo · {brand}",
+    "seoDescription": "Dove trovare il furgone {brand} vicino a Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, martedì–sabato dalle 18:00. Tel. {phone}.",
+    "intro": "Siamo aperti dal martedì al sabato. Selezionate un giorno per vedere il posto e gli orari. L'orario di chiusura varia a seconda delle sere.",
+    "selectDay": "Selezionate un giorno per vedere le nostre tappe sulla mappa",
+    "openDays": "Giorni di apertura",
+    "daySelected": "Avete selezionato {day}",
+    "dayChoice": "Dove siamo: {day}",
+    "mapsHint": "Cliccate sulle indicazioni qui sopra per aprirle in Google Maps",
+    "weekHours": "Orari della settimana",
+    "dayFrom": "dalle {time}:"
   },
   "allergens": {
     "gluten": "Glutine",
@@ -126,15 +168,20 @@
     "orderText": "Al telefono o direttamente sul posto. Pagamento in contanti o con carta.",
     "findUs": "Dove siamo",
     "planning": "Vedi il calendario",
-    "design": "Design e sviluppo"
+    "design": "Design e sviluppo",
+    "rights": "Tutti i diritti riservati.",
+    "announcement": "Vedi l'annuncio",
+    "craft": "Il nostro saper fare",
+    "faq": "Domande frequenti",
+    "surroundings": "Montpellier e dintorni",
+    "profile": "{network} di {name}",
+    "share": "Condividi",
+    "shareText": "Prodotti freschi, locali e di stagione"
   },
   "home": {
-    "heroLead": "Prodotti freschi, locali e di stagione, su un impasto fatto in casa maturato da 24 a 72 ore.",
+    "heroLead": "Dal martedì al sabato dalle 18:00 vicino a Montpellier: Pignan, Vic-la-Gardiole e Villeneuve-lès-Maguelone.",
     "seeMenu": "Vedi il menù",
     "heroKicker": "Pizza al forno a legna · vicino a Montpellier",
-    "heroTitleStart": "La pizza",
-    "heroTitleMiddle": "cotta a",
-    "heroTitleEnd": "legna",
     "seasonTitle": "In carta questa stagione",
     "allPizzas": "Tutto il menù",
     "allPizzasHint": "Base pomodoro, panna e speciali",
@@ -153,23 +200,125 @@
     "compoOven": "In forno",
     "compoAfter": "Dopo la cottura",
     "tonight": "stasera",
-    "rest": "Riposo"
+    "rest": "Riposo",
+    "seoTitle": "{brand}, pizze al forno a legna da asporto vicino a Montpellier",
+    "seoDescription": "Furgone delle pizze al forno a legna vicino a Montpellier. Da asporto, martedì–sabato sera, a Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
+    "heroTitle": "La pizza cotta a legna da asporto",
+    "locations": {
+      "top": "Le nostre",
+      "bottom": "tappe"
+    },
+    "findTonight": {
+      "top": "Dove siamo",
+      "bottom": "stasera"
+    },
+    "whereTitle": "Dove trovarci?",
+    "takeaway": "Solo da asporto, con ritiro sul posto.",
+    "weekLocations": "Le nostre tappe della settimana",
+    "steps": {
+      "title": "Ordinare è semplice",
+      "choose": {
+        "title": "Scegliete le vostre pizze",
+        "text": "Al pomodoro, alla panna o speciali: tutto il menù di stagione è online."
+      },
+      "order": {
+        "title": "Ordinate",
+        "text": "Al telefono per risparmiare tempo, o direttamente sul posto."
+      },
+      "collect": {
+        "title": "Ritiratele sul posto",
+        "text": "Venite a prenderle nel nostro posto del giorno, appena uscite dal forno a legna."
+      }
+    },
+    "reviews": {
+      "title": "Si sono leccati i baffi",
+      "rating": "{rating} stelle su 5",
+      "see": "Vedi la recensione",
+      "leave": "Lascia una recensione su Google"
+    },
+    "why": {
+      "title": "Il vero gusto della pizza italiana",
+      "dough": {
+        "title": "Un impasto che si prende il suo tempo",
+        "text": "Lievita per diversi giorni per una consistenza morbida, ariosa e croccante."
+      },
+      "fire": {
+        "title": "Cotta nel forno a legna",
+        "text": "Stesa a mano nella più pura tradizione italiana, cotta nel forno a legna."
+      },
+      "produce": {
+        "title": "Prodotti freschi e locali",
+        "text": "Ingredienti di stagione e produttori locali per ogni farcitura."
+      }
+    },
+    "cta": {
+      "title": "Voglia di pizza stasera?",
+      "closedTitle": "Ci rivediamo presto",
+      "text": "Chiamateci per ordinare in anticipo, o passate direttamente sul posto."
+    }
   },
   "legal": {
-    "title": "Note legali"
+    "title": "Note legali",
+    "publisher": "Editore",
+    "phone": "Telefono:",
+    "email": "E-mail:",
+    "address": "Sede legale: {address}.",
+    "hosting": "Hosting",
+    "host": "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, Stati Uniti.",
+    "credits": "Crediti",
+    "creditsText": "Design e sviluppo: Maxime Tamburrini, Digital Solution Studio.",
+    "privacy": "Dati personali",
+    "privacyText": "Questo sito non installa alcun cookie pubblicitario. La misurazione del pubblico (PostHog) funziona senza cookie e senza identificativo persistente."
   },
   "notice": {
-    "close": "Chiudi il messaggio"
+    "close": "Chiudi il messaggio",
+    "current": "Annuncio in corso",
+    "more": "Scopri di più",
+    "closeBanner": "Chiudi il banner",
+    "closeShort": "Chiudi",
+    "featured": "Pizza del momento: {name} ({price})",
+    "featuredMany": "Pizze del momento: {name} (+{count})",
+    "featuredTitle": "La nostra Pizza del momento",
+    "featuredTitleMany": "Le nostre pizze del momento",
+    "base": "Base: {name}",
+    "baked": "Ingredienti cotti",
+    "afterBaking": "Ingredienti dopo la cottura",
+    "photo": "Foto di {name}",
+    "where": {
+      "top": "Dove",
+      "bottom": "siamo"
+    },
+    "menu": "Il menù"
   },
   "intro": {
     "eyebrow": "NUOVO NOME · STESSO FORNO A LEGNA",
     "title": "Sestini Pizza diventa Mich Pizza",
-    "block1": "Ritrova le tue pizze preferite di sempre, nei tuoi posti abituali.",
+    "block1": "Ritrova le tue pizze preferite di sempre, nelle tue tappe abituali.",
     "block2": "Unico cambiamento a Villeneuve-lès-Maguelone: ora il martedì e il sabato (chiuso la domenica e il lunedì).",
     "block3": "Riapertura a inizio gennaio — non vediamo l'ora di rivedervi!",
     "cta": "Scopri Mich Pizza",
     "skip": "Salta l'animazione",
     "close": "Chiudi l'annuncio",
-    "srSummary": "Nuovo nome, stesso forno a legna. Sestini Pizza diventa Mich Pizza. Ritrova le tue pizze preferite di sempre, nei tuoi posti abituali. Unico cambiamento a Villeneuve-lès-Maguelone: ora il martedì e il sabato (chiuso la domenica e il lunedì). Riapertura a inizio gennaio — non vediamo l'ora di rivedervi!"
+    "srSummary": "Nuovo nome, stesso forno a legna. Sestini Pizza diventa Mich Pizza. Ritrova le tue pizze preferite di sempre, nelle tue tappe abituali. Unico cambiamento a Villeneuve-lès-Maguelone: ora il martedì e il sabato (chiuso la domenica e il lunedì). Riapertura a inizio gennaio — non vediamo l'ora di rivedervi!"
+  },
+  "newsletter": {
+    "title": "Seguite le novità del furgone",
+    "text": "Ricevete le nostre tappe straordinarie, i menù di stagione e le notizie sul passaggio di gestione.",
+    "label": "Il vostro indirizzo e-mail",
+    "placeholder": "nome{'@'}email.com",
+    "sending": "Invio…",
+    "submit": "Tenetemi aggiornato",
+    "success": "Grazie! Il vostro indirizzo è stato registrato.",
+    "error": "Al momento non è possibile registrare questo indirizzo e-mail."
+  },
+  "error": {
+    "notFound": {
+      "title": "Pagina non trovata",
+      "text": "Questa pagina non esiste o ha cambiato indirizzo."
+    },
+    "server": {
+      "title": "Si è verificato un problema",
+      "text": "Al momento questa pagina non può essere visualizzata. Riprovate tra qualche istante."
+    }
   }
 }

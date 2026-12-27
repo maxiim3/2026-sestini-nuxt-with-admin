@@ -11,6 +11,7 @@ const props = withDefaults(defineProps<{
   source: 'header',
 })
 
+const { t } = useI18n()
 const { brand, contact } = useSiteSettings()
 const closure = useClosure()
 
@@ -65,7 +66,7 @@ const phoneSizeClass = computed(() => {
     <a
       v-if="!closure"
       :href="contact.phoneHref"
-      :aria-label="`Appeler ${brand.name} au ${contact.phone}`"
+      :aria-label="t('nav.callBrand', { brand: brand.name, phone: contact.phone })"
       class="font-bold tabular-nums transition duration-150 hover:scale-105 hover:text-prod-accent"
       :class="[phoneSizeClass, dark ? 'text-prod-primary-content' : 'text-prod-primary']"
       data-track="call_clicked"

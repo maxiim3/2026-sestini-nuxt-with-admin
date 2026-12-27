@@ -1,4 +1,4 @@
-import { TIMEZONE, type Weekday } from './constants'
+import { DEFAULT_LOCALE, LANGUAGE_TAGS, type Locale, TIMEZONE, type Weekday, WEEKDAY_SLUGS } from './constants'
 
 const PARIS_CLOCK = new Intl.DateTimeFormat('en-CA', {
   timeZone: TIMEZONE,
@@ -135,6 +135,20 @@ export function formatDayMonthFr(isoDate: string): string {
   const [, m, d] = isoDate.split('-').map(Number) as [number, number, number]
   const day = d === 1 ? '1er' : String(d)
   return `${day} ${FRENCH_MONTHS[m - 1]}`
+}
+
+/** Jour et mois dans la langue demandée : « 4 janvier », « 4 January », « 4 de enero », « 1º gennaio » */
+export function formatDayMonth(isoDate: string, locale: Locale = DEFAULT_LOCALE): string {
+  if (locale === 'fr') return formatDayMonthFr(isoDate)
+  const text = new Intl.DateTimeFormat(LANGUAGE_TAGS[locale], { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${isoDate}T00:00:00Z`))
+  return locale === 'it' ? text.replace(/^1 /, '1º ') : text
+}
+
+/** « mardi », « Tuesday », « martes », « martedì » */
+export function weekdayName(weekday: Weekday, locale: Locale = DEFAULT_LOCALE): string {
+  if (locale === 'fr') return WEEKDAY_SLUGS[weekday]
+  // Le 1er janvier 2024 est un lundi
+  return new Intl.DateTimeFormat(LANGUAGE_TAGS[locale], { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, weekday)))
 }
 
 /** Nombre de jours entre deux dates AAAA-MM-JJ (to - from) */

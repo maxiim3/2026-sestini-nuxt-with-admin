@@ -63,7 +63,7 @@ function changeLocale(event: Event) {
       <li v-if="!closure">
         <a
           :href="contact.phoneHref"
-          :aria-label="`Appeler ${brand.name} au ${contact.phone}`"
+          :aria-label="t('nav.callBrand', { brand: brand.name, phone: contact.phone })"
           class="tabular-nums underline-offset-4 hover:underline"
           data-track="call_clicked"
           data-track-source="footer"
@@ -75,7 +75,7 @@ function changeLocale(event: Event) {
         {{ contact.company }}
       </li>
       <li class="py-1">
-        © {{ currentYear }} Tous droits réservés.
+        © {{ currentYear }} {{ t('footer.rights') }}
       </li>
       <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:justify-end">
         <NuxtLink
@@ -91,7 +91,7 @@ function changeLocale(event: Event) {
             class="underline-offset-4 hover:text-prod-primary hover:underline"
             @click="reopenSignal++"
           >
-            Voir l'annonce
+            {{ t('footer.announcement') }}
           </button>
         </template>
       </li>
@@ -99,17 +99,17 @@ function changeLocale(event: Event) {
         <NuxtLink
           to="/savoir-faire"
           class="underline-offset-4 hover:text-prod-primary hover:underline"
-        >Notre savoir-faire</NuxtLink>
+        >{{ t('footer.craft') }}</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/faq"
           class="underline-offset-4 hover:text-prod-primary hover:underline"
-        >FAQ</NuxtLink>
+        >{{ t('footer.faq') }}</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/montpellier-et-alentours"
           class="underline-offset-4 hover:text-prod-primary hover:underline"
-        >Montpellier &amp; alentours</NuxtLink>
+        >{{ t('footer.surroundings') }}</NuxtLink>
       </li>
       <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
         <NuxtLink
@@ -146,7 +146,7 @@ function changeLocale(event: Event) {
           href="https://github.com/maxiim3"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="GitHub de Maxime Tamburrini"
+          :aria-label="t('footer.profile', { network: 'GitHub', name: 'Maxime Tamburrini' })"
           class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
         >
           <UIcon
@@ -158,7 +158,7 @@ function changeLocale(event: Event) {
           href="https://www.linkedin.com/in/maximetamburrini/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="LinkedIn de Maxime Tamburrini"
+          :aria-label="t('footer.profile', { network: 'LinkedIn', name: 'Maxime Tamburrini' })"
           class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
         >
           <UIcon

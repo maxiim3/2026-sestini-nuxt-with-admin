@@ -7,20 +7,20 @@ const { brand } = useSiteSettings()
 const navItems = computed(() => [
   {
     key: 'home',
-    top: 'Page',
-    bottom: 'd\'accueil',
+    top: t('nav.home.top'),
+    bottom: t('nav.home.bottom'),
     to: localePath('index'),
   },
   {
     key: 'findUs',
-    top: 'Nous',
-    bottom: 'trouver',
+    top: t('nav.where.top'),
+    bottom: t('nav.where.bottom'),
     to: localePath('nous-trouver'),
   },
   {
     key: 'menu',
-    top: 'Notre',
-    bottom: 'carte',
+    top: t('nav.ourMenu.top'),
+    bottom: t('nav.ourMenu.bottom'),
     to: localePath('la-carte'),
   },
 ])
@@ -44,7 +44,7 @@ const navItems = computed(() => [
 
       <nav
         class="mx-auto"
-        aria-label="Navigation principale"
+        :aria-label="t('nav.main')"
       >
         <ul class="flex items-center justify-center gap-6 text-center font-cinzel text-sm font-bold xs:gap-8 xs:text-base md:gap-12 md:text-left lg:gap-16 lg:text-lg">
           <li

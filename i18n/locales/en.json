@@ -5,27 +5,59 @@
     "call": "Call",
     "callFull": "Call to order",
     "language": "Language",
-    "skip": "Skip to content"
-  },
-  "brand": {
-    "tagline": "Wood-fired pizza",
-    "pitch": "Homemade dough rested for several days, fresh, local, seasonal ingredients, baked in a wood-fired oven right before your eyes.",
-    "area": "Pignan · Vic-la-Gardiole · Villeneuve-lès-Maguelone"
+    "skip": "Skip to content",
+    "main": "Main navigation",
+    "callBrand": "Call {brand} on {phone}",
+    "home": {
+      "top": "Home",
+      "bottom": "page"
+    },
+    "where": {
+      "top": "Find",
+      "bottom": "us"
+    },
+    "ourMenu": {
+      "top": "Our",
+      "bottom": "menu"
+    },
+    "seeMenu": {
+      "top": "See",
+      "bottom": "the menu"
+    },
+    "locations": "Our locations",
+    "whereTonight": "Where tonight?"
   },
   "tonight": {
     "from": "from {time}",
     "itinerary": "Directions",
-    "orderByPhone": "Order by phone or directly on site",
     "openShort": "Open",
     "openNowLong": "Open right now",
     "tonightFrom": "Tonight from {time}",
     "closedTonight": "Closed tonight",
     "closedShort": "Closed",
-    "backOn": "back {day} in {place}"
+    "backOn": "back {day} in {place}",
+    "fromStart": "From {time}",
+    "closure": "Temporarily closed",
+    "location": "Where the truck is tonight",
+    "truckAt": "{day}, the truck is in {city}",
+    "reopening": "Reopening",
+    "reopeningOn": "Reopening {day} from {time} in {city}",
+    "cityInfo": "Info and opening times in {city}",
+    "directionsTo": "Google Maps directions to {city}",
+    "closedOn": "Closed on {days}."
   },
   "days": {
     "today": "Today",
-    "tomorrow": "Tomorrow"
+    "tomorrow": "Tomorrow",
+    "regular": {
+      "1": "Mondays",
+      "2": "Tuesdays",
+      "3": "Wednesdays",
+      "4": "Thursdays",
+      "5": "Fridays",
+      "6": "Saturdays",
+      "7": "Sundays"
+    }
   },
   "menu": {
     "title": "Menu",
@@ -96,7 +128,17 @@
     "rest": "the oven is resting",
     "more": "Show the next two weeks",
     "less": "Hide",
-    "fromTime": "from {time}"
+    "fromTime": "from {time}",
+    "seoTitle": "Find us · {brand}",
+    "seoDescription": "Find the {brand} truck near Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, Tuesday–Saturday from 18:00. Tel. {phone}.",
+    "intro": "We are open Tuesday to Saturday. Select a day to see the location and opening times. Closing time varies from evening to evening.",
+    "selectDay": "Select a day to see our locations on the map",
+    "openDays": "Opening days",
+    "daySelected": "You have selected {day}",
+    "dayChoice": "Find us on {day}",
+    "mapsHint": "Click on the directions above to open them in Google Maps",
+    "weekHours": "This week’s opening times",
+    "dayFrom": "from {time}:"
   },
   "allergens": {
     "gluten": "Gluten",
@@ -126,15 +168,20 @@
     "orderText": "By phone or directly on site. Payment by cash or card.",
     "findUs": "Find us",
     "planning": "See the schedule",
-    "design": "Design and development"
+    "design": "Design and development",
+    "rights": "All rights reserved.",
+    "announcement": "See the announcement",
+    "craft": "Our craft",
+    "faq": "FAQ",
+    "surroundings": "Montpellier & surroundings",
+    "profile": "{name} on {network}",
+    "share": "Share",
+    "shareText": "Fresh, local, seasonal produce"
   },
   "home": {
-    "heroLead": "Fresh, local, seasonal produce on a homemade dough matured for 24 to 72 hours.",
+    "heroLead": "Tuesday to Saturday from 18:00 near Montpellier: Pignan, Vic-la-Gardiole and Villeneuve-lès-Maguelone.",
     "seeMenu": "See the menu",
     "heroKicker": "Wood-fired pizza · near Montpellier",
-    "heroTitleStart": "Pizza",
-    "heroTitleMiddle": "fired over",
-    "heroTitleEnd": "wood",
     "seasonTitle": "On the menu this season",
     "allPizzas": "The full menu",
     "allPizzasHint": "Tomato base, crème fraîche and specials",
@@ -153,13 +200,95 @@
     "compoOven": "In the oven",
     "compoAfter": "After baking",
     "tonight": "tonight",
-    "rest": "Closed"
+    "rest": "Closed",
+    "seoTitle": "{brand}, wood-fired pizza to take away near Montpellier",
+    "seoDescription": "Wood-fired pizza truck near Montpellier, fresh, local produce. Takeaway Tuesday–Saturday evenings in Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
+    "heroTitle": "Wood-fired pizza to take away",
+    "locations": {
+      "top": "Our",
+      "bottom": "locations"
+    },
+    "findTonight": {
+      "top": "Find us",
+      "bottom": "tonight"
+    },
+    "whereTitle": "Where can you find us?",
+    "takeaway": "Takeaway only, to be collected on site.",
+    "weekLocations": "Our weekly locations",
+    "steps": {
+      "title": "Ordering is simple",
+      "choose": {
+        "title": "Choose your pizzas",
+        "text": "Tomato, crème fraîche or special: the whole seasonal menu is online."
+      },
+      "order": {
+        "title": "Order",
+        "text": "By phone to save time, or directly on site."
+      },
+      "collect": {
+        "title": "Collect them on site",
+        "text": "Come and pick them up at our location of the day, fresh out of the wood-fired oven."
+      }
+    },
+    "reviews": {
+      "title": "They loved it",
+      "rating": "{rating} out of 5 stars",
+      "see": "See the review",
+      "leave": "Leave a review on Google"
+    },
+    "why": {
+      "title": "The true taste of Italian pizza",
+      "dough": {
+        "title": "Dough that takes its time",
+        "text": "It rises for several days for a soft, airy and crisp texture."
+      },
+      "fire": {
+        "title": "Baked over a wood fire",
+        "text": "Shaped by hand in the purest Italian tradition, baked in a wood-fired oven."
+      },
+      "produce": {
+        "title": "Fresh, local produce",
+        "text": "Seasonal ingredients and local producers for every topping."
+      }
+    },
+    "cta": {
+      "title": "Fancy a pizza tonight?",
+      "closedTitle": "See you soon",
+      "text": "Call us to order ahead, or come straight to the truck."
+    }
   },
   "legal": {
-    "title": "Legal notice"
+    "title": "Legal notice",
+    "publisher": "Publisher",
+    "phone": "Telephone:",
+    "email": "Email:",
+    "address": "Registered office: {address}.",
+    "hosting": "Hosting",
+    "host": "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, United States.",
+    "credits": "Credits",
+    "creditsText": "Design and development: Maxime Tamburrini, Digital Solution Studio.",
+    "privacy": "Personal data",
+    "privacyText": "This site sets no advertising cookies. Audience measurement (PostHog) works without cookies and without any persistent identifier."
   },
   "notice": {
-    "close": "Close the message"
+    "close": "Close the message",
+    "current": "Current announcement",
+    "more": "Find out more",
+    "closeBanner": "Close the banner",
+    "closeShort": "Close",
+    "featured": "Pizza of the moment: {name} ({price})",
+    "featuredMany": "Pizzas of the moment: {name} (+{count})",
+    "featuredTitle": "Our Pizza of the moment",
+    "featuredTitleMany": "Our pizzas of the moment",
+    "base": "Base: {name}",
+    "baked": "Baked ingredients",
+    "afterBaking": "Ingredients added after baking",
+    "photo": "Photo of {name}",
+    "where": {
+      "top": "Find",
+      "bottom": "us"
+    },
+    "menu": "Menu"
   },
   "intro": {
     "eyebrow": "NEW NAME · SAME WOOD FIRE",
@@ -171,5 +300,25 @@
     "skip": "Skip animation",
     "close": "Close announcement",
     "srSummary": "New name, same wood fire. Sestini Pizza becomes Mich Pizza. Find your usual favourite pizzas at your usual locations. Only change in Villeneuve-lès-Maguelone: now on Tuesdays and Saturdays (closed Sundays and Mondays). Reopening early January — we can't wait to see you again!"
+  },
+  "newsletter": {
+    "title": "Follow the truck’s news",
+    "text": "Hear about our one-off locations, seasonal menus and news of the change of ownership.",
+    "label": "Your email address",
+    "placeholder": "you{'@'}email.com",
+    "sending": "Sending…",
+    "submit": "Keep me posted",
+    "success": "Thank you! Your address has been saved.",
+    "error": "We can’t save this email address right now."
+  },
+  "error": {
+    "notFound": {
+      "title": "Page not found",
+      "text": "This page does not exist or has moved."
+    },
+    "server": {
+      "title": "Something went wrong",
+      "text": "This page cannot be displayed right now. Please try again in a few moments."
+    }
   }
 }
