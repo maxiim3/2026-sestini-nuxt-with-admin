@@ -124,6 +124,18 @@ export function resolveRange(data: ScheduleData, from: string, days: number): Re
   return Array.from({ length: days }, (_, i) => resolveDay(data, addDays(from, i)))
 }
 
+/** Au-delà, une fermeture est publiée jusqu'à sa fin sans détailler les services qu'elle contient */
+const MAX_DAYS_AHEAD = 366
+
+/** `days` jours, prolongés jusqu'à la fin de la fermeture qui couvre le dernier : un service peut s'y glisser */
+export function resolveThroughClosure(data: ScheduleData, from: string, days: number): ResolvedDay[] {
+  const range = resolveRange(data, from, days)
+  const last = range.at(-1)
+  const missing = last?.exception?.kind === 'closed' ? diffDays(last.date, last.exception.endsOn) : 0
+  if (missing <= 0 || days >= MAX_DAYS_AHEAD) return range
+  return resolveThroughClosure(data, from, Math.min(days + missing, MAX_DAYS_AHEAD))
+}
+
 /** Prochain jour d'ouverture à partir d'une date (incluse), sur 60 jours maximum */
 export function nextOpenDay(data: ScheduleData, from: string): ResolvedDay | null {
   for (let i = 0; i < 60; i++) {
@@ -234,12 +246,12 @@ export interface SpecialHours {
 
 /**
  * Écarts entre les jours à venir et la semaine type, pour un emplacement ou, sans `locationId`, pour le camion.
- * Les jours d'une même fermeture forment une seule période, jusqu'à sa vraie fin même au-delà de `week`.
+ * Les jours d'une même fermeture forment une seule période, jusqu'à sa vraie fin même au-delà de `ahead`.
  */
-export function specialHours(week: ResolvedDay[], usual: TypicalWeek, locationId?: string): SpecialHours[] {
+export function specialHours(ahead: ResolvedDay[], usual: TypicalWeek, locationId?: string): SpecialHours[] {
   const periods: SpecialHours[] = []
   let running: ScheduleException | null = null
-  for (const day of week) {
+  for (const day of ahead) {
     const here = (id: string | undefined) => !locationId || id === locationId
     const usualOpening = usual.days.find(d => d.weekday === day.weekday && here(d.location.id))?.opensAt ?? null
     const opensAt = day.open && here(day.location?.id) ? day.opensAt : null

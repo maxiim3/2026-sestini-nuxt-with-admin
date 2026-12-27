@@ -41,7 +41,7 @@ function googleMapsUrl(location: Pick<ScheduleLocation, 'lat' | 'lng'>) {
  * schema.org prévoit `specialOpeningHoursSpecification` : on publie les deux.
  */
 function openingHours(snap: PublicSnapshot, days: TypicalDay[], locationId?: string) {
-  const special = specialHours(snap.week, snap.typicalWeek, locationId).map(({ startsOn, endsOn, opensAt, note }) => ({
+  const special = specialHours(snap.ahead, snap.typicalWeek, locationId).map(({ startsOn, endsOn, opensAt, note }) => ({
     '@type': 'OpeningHoursSpecification',
     'opens': opensAt ?? '00:00',
     ...(opensAt ? {} : { closes: '00:00' }),
@@ -58,10 +58,11 @@ function openingHours(snap: PublicSnapshot, days: TypicalDay[], locationId?: str
   }
 }
 
-/** Lieux ouverts dans les prochains jours sans créneau dans la semaine type (marché, soirée…) */
+/** Lieux hors semaine type où une exception envoie le camion (marché, soirée…) ; ceux d'une prochaine saison attendent leur date */
 function oneOffLocations(snap: PublicSnapshot): ScheduleLocation[] {
   const known = new Set(snap.typicalWeek.byLocation.map(group => group.location.id))
-  const upcoming = snap.week.flatMap(day => (day.open && day.location && !known.has(day.location.id) ? [day.location] : []))
+  const upcoming = snap.ahead.flatMap(({ open, location, exception }) =>
+    (open && location && exception?.locationId === location.id && !known.has(location.id) ? [location] : []))
   return [...new Map(upcoming.map(location => [location.id, location])).values()]
 }
 

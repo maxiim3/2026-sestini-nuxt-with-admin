@@ -70,6 +70,7 @@ const baseSnapshot = {
   }),
   typicalWeek: regularTypicalWeek,
   week: regularWeek,
+  ahead: regularWeek,
   locations: [pignan, vic, villeneuve, eventLoc],
   menu: {
     id: 'm1',
@@ -155,16 +156,14 @@ const baseSnapshot = {
 
 describe('SEO & GEO services', () => {
   it('conserve les 3 emplacements dans le JSON-LD et /llms.txt pendant une semaine 100 % fermée', () => {
-    const closedHolidaySnap = {
-      ...baseSnapshot,
-      week: regularWeek.map(day => ({
-        ...day,
-        open: false,
-        location: null,
-        opensAt: null,
-        exception: { id: 'vac', kind: 'closed', startsOn: '2026-11-25', endsOn: '2026-12-01', locationId: null, opensAt: null, closesAt: null, note: 'Congés d\'hiver' },
-      })),
-    } as unknown as PublicSnapshot
+    const closedWeek = regularWeek.map(day => ({
+      ...day,
+      open: false,
+      location: null,
+      opensAt: null,
+      exception: { id: 'vac', kind: 'closed', startsOn: '2026-11-25', endsOn: '2026-12-01', locationId: null, opensAt: null, closesAt: null, note: 'Congés d\'hiver' },
+    }))
+    const closedHolidaySnap = { ...baseSnapshot, week: closedWeek, ahead: closedWeek } as unknown as PublicSnapshot
 
     const ld = restaurantJsonLd(closedHolidaySnap, SITE_URL)
     const graph = ld['@graph'] as Array<Record<string, unknown>>
