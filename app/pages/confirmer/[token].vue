@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatParisDate } from '~~/shared/domain/contest'
+import { formatParisDate } from '~~/shared/domain/dates'
 
 definePageMeta({ i18n: false })
 useSeoMeta({

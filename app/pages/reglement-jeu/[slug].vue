@@ -2,12 +2,11 @@
 import {
   CONTEST_VILLAGE_LABELS,
   CONTEST_VILLAGES,
-  formatParisDate,
-  formatParisDateTime,
   PRIZE_ESTIMATED_VALUES,
   PRIZE_LABELS,
   type PrizePlan,
 } from '~~/shared/domain/contest'
+import { formatParisDate, formatParisDateTime } from '~~/shared/domain/dates'
 
 definePageMeta({ i18n: false })
 

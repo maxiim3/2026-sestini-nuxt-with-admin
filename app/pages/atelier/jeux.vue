@@ -7,6 +7,7 @@ import {
   type ContestVillage,
   type PrizePlan,
 } from '~~/shared/domain/contest'
+import { isoToParisInput, parisInputToIso } from '~~/shared/domain/dates'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
 useHead({ title: 'Jeux · Atelier' })

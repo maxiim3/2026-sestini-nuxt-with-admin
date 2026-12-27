@@ -1,4 +1,4 @@
-import { TIMEZONE } from './constants'
+import { parseParisTimestamp } from './dates'
 
 export const CONTEST_VILLAGES = ['pignan', 'vic-la-gardiole', 'villeneuve-les-maguelone'] as const
 export type ContestVillage = (typeof CONTEST_VILLAGES)[number]
@@ -306,44 +306,6 @@ export function drawContestWinners(
   return assignments
 }
 
-const PARIS_PARTS = new Intl.DateTimeFormat('en-CA', {
-  timeZone: TIMEZONE,
-  hourCycle: 'h23',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-})
-
-function parisWallClockMs(ms: number): number {
-  const p = Object.fromEntries(PARIS_PARTS.formatToParts(new Date(ms)).map(part => [part.type, part.value]))
-  return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second))
-}
-
-/**
- * Interprète un horodatage ISO (avec offset explicite ou heure locale de Paris si naïf) en millisecondes UTC.
- */
-export function parseParisTimestamp(iso: string): number {
-  const trimmed = iso.trim()
-  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
-    return Date.parse(trimmed)
-  }
-  const match = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(trimmed)
-  if (!match) return Date.parse(trimmed)
-  const y = Number(match[1])
-  const mo = Number(match[2])
-  const d = Number(match[3])
-  const h = Number(match[4] ?? 0)
-  const mi = Number(match[5] ?? 0)
-  const s = Number(match[6] ?? 0)
-  const guess = Date.UTC(y, mo - 1, d, h, mi, s)
-  let ms = guess - (parisWallClockMs(guess) - guess)
-  ms = guess - (parisWallClockMs(ms) - ms)
-  return ms
-}
-
 export interface ContestPhaseInput {
   status: ContestStatus
   startsAt: string
@@ -372,23 +334,6 @@ export function maskEmail(email: string): string {
   if (!local || !domain) return '***'
   if (local.length <= 2) return `${local[0] ?? '*'}***@${domain}`
   return `${local[0]}***${local[local.length - 1]}@${domain}`
-}
-
-/** Formate une date complète en français (heure de Paris) */
-export function formatParisDate(iso: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    dateStyle: 'long',
-    timeZone: TIMEZONE,
-  }).format(new Date(parseParisTimestamp(iso)))
-}
-
-/** Formate une date et heure complète en français (heure de Paris) */
-export function formatParisDateTime(iso: string): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    dateStyle: 'long',
-    timeStyle: 'short',
-    timeZone: TIMEZONE,
-  }).format(new Date(parseParisTimestamp(iso)))
 }
 
 /** Préfixes de routes réservés au module jeu concours (public + onglet admin) */

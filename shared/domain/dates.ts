@@ -1,23 +1,92 @@
 import { TIMEZONE, type Weekday } from './constants'
 
+const PARIS_CLOCK = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIMEZONE,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+})
+
+/** Ce qu'affiche une horloge parisienne à un instant donné */
+function parisClock(instant: Date | number) {
+  const p = Object.fromEntries(PARIS_CLOCK.formatToParts(instant).map(part => [part.type, part.value]))
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}`, seconds: p.second! }
+}
+
+/** Écart entre l'heure de Paris et UTC à un instant donné (1 h en hiver, 2 h en été) */
+function parisOffset(ms: number): number {
+  const { date, time, seconds } = parisClock(ms)
+  return Date.parse(`${date}T${time}:${seconds}Z`) - ms
+}
+
 /** Date du jour au format AAAA-MM-JJ, à l'heure de Paris */
 export function isoDateInParis(date: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date)
+  return parisClock(date).date
 }
 
 /** Heure courante « HH:MM » à l'heure de Paris */
 export function timeInParis(date: Date = new Date()): string {
-  return new Intl.DateTimeFormat('fr-FR', {
-    timeZone: TIMEZONE,
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).format(date)
+  return parisClock(date).time
+}
+
+/**
+ * Horodatage ISO → millisecondes UTC. Sans décalage explicite, il est lu à l'heure de Paris.
+ * Heure sautée en mars : décalée d'une heure (02:30 → 03:30). Heure doublée en octobre : la seconde (heure d'hiver).
+ * 24:00 = minuit le lendemain. Chaîne illisible ou date impossible → NaN.
+ */
+export function parseParisTimestamp(value: string): number {
+  const text = value.trim()
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(text)) return Date.parse(text)
+
+  const match = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/.exec(text)
+  if (!match) return Number.NaN
+  const [, date, time = '00:00', seconds = '00'] = match
+  const midnight = Date.parse(`${date}T00:00:00Z`)
+  const wall = Date.parse(`${date}T${time}:${seconds}Z`)
+  // Date.parse accepte le 31 février et le reporte en mars
+  if (Number.isNaN(midnight) || Number.isNaN(wall) || new Date(midnight).toISOString().slice(0, 10) !== date) return Number.NaN
+
+  // Deux passes : la première approche l'instant, la seconde corrige autour d'un changement d'heure
+  const approx = wall - parisOffset(wall)
+  return wall - parisOffset(approx)
+}
+
+/** Jour AAAA-MM-JJ, à Paris, d'un horodatage ISO. Une date seule est rendue telle quelle */
+export function parisDay(iso: string): string {
+  return iso.length === 10 ? iso : isoDateInParis(new Date(parseParisTimestamp(iso)))
+}
+
+/** Champ datetime-local (heure de Paris) → ISO UTC. Champ vide ou illisible → null */
+export function parisInputToIso(local: string): string | null {
+  const ms = parseParisTimestamp(local)
+  return Number.isNaN(ms) ? null : new Date(ms).toISOString()
+}
+
+/** Horodatage ISO → champ datetime-local (heure de Paris), secondes comprises si elles ne sont pas nulles */
+export function isoToParisInput(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const { date, time, seconds } = parisClock(parseParisTimestamp(iso))
+  return `${date}T${time}${seconds === '00' ? '' : `:${seconds}`}`
+}
+
+/** Formate en français, à l'heure de Paris, un instant ou un horodatage ISO */
+export function formatParis(instant: Date | string, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat('fr-FR', { ...options, timeZone: TIMEZONE })
+    .format(typeof instant === 'string' ? parseParisTimestamp(instant) : instant)
+}
+
+/** « 20 décembre 2026 » */
+export function formatParisDate(iso: string): string {
+  return formatParis(iso, { dateStyle: 'long' })
+}
+
+/** « 20 décembre 2026 à 23:59 » */
+export function formatParisDateTime(iso: string): string {
+  return formatParis(iso, { dateStyle: 'long', timeStyle: 'short' })
 }
 
 /** Jour ISO (1 = lundi … 7 = dimanche) d'une date AAAA-MM-JJ */

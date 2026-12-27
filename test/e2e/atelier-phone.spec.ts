@@ -104,9 +104,13 @@ test('la liste s’affiche sans attendre la relecture, et rien ne se publie avan
 })
 
 test('fermer ce soir puis rouvrir', async ({ page }) => {
-  // Service toute la journée, pour que le test passe quels que soient le jour et l'heure
+  // Saison d'un jour, ouverte toute la journée : le test passe quels que soient le jour et l'heure
   const locationId = (await site(page)).locations[0].id
-  const { created } = await operations(page, 'Service du jour', [{ op: 'create', entity: 'scheduleException', ref: '$e', data: { kind: 'extra', startsOn: today(), endsOn: today(), locationId, opensAt: '00:00', closesAt: '23:59' } }])
+  const slots = [1, 2, 3, 4, 5, 6, 7].map(weekday => ({ weekday, locationId, opensAt: '00:00', closesAt: '23:59' }))
+  const { created } = await operations(page, 'Service du jour', [
+    { op: 'create', entity: 'season', ref: '$s', data: { slug: 'service-e2e', name: 'Service e2e', startsOn: today(), endsOn: today(), priority: 100 } },
+    { op: 'setScheduleSlots', seasonId: '$s', slots },
+  ])
   await page.reload()
 
   await page.getByRole('button', { name: 'Fermer ce soir' }).click()
@@ -122,7 +126,7 @@ test('fermer ce soir puis rouvrir', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Rouvrir ce soir' }).click()
   await expect(page.getByText('Réouverture publiée').first()).toBeVisible()
   expect((await site(page)).tonight.today).toMatchObject({ open: true, opensAt: '00:00' })
-  await operations(page, 'Fin du test', [{ op: 'delete', entity: 'scheduleException', id: created.$e }])
+  await operations(page, 'Fin du test', [{ op: 'archive', entity: 'season', id: created.$s }])
 })
 
 test('annuler une création depuis l’historique', async ({ page }) => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { TIMEZONE } from '~~/shared/domain/constants'
-import { formatParisDate, formatParisDateTime, type PrizeKind } from '~~/shared/domain/contest'
+import type { PrizeKind } from '~~/shared/domain/contest'
+import { formatParis, formatParisDate, formatParisDateTime } from '~~/shared/domain/dates'
 
 definePageMeta({ i18n: false })
 useSeoMeta({
@@ -47,24 +47,22 @@ onBeforeUnmount(() => {
 
 const liveTimeParis = computed(() => {
   if (!nowClock.value) return '—:—:—'
-  return new Intl.DateTimeFormat('fr-FR', {
-    timeZone: TIMEZONE,
+  return formatParis(nowClock.value, {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
     hourCycle: 'h23',
-  }).format(nowClock.value)
+  })
 })
 
 const liveDateParis = computed(() => {
   if (!nowClock.value) return ''
-  return new Intl.DateTimeFormat('fr-FR', {
-    timeZone: TIMEZONE,
+  return formatParis(nowClock.value, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-  }).format(nowClock.value)
+  })
 })
 </script>
 
