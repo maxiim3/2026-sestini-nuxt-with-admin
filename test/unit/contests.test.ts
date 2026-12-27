@@ -1,13 +1,11 @@
 import { readFile } from 'node:fs/promises'
 import { createClient } from '@libsql/client'
 import { drizzle } from 'drizzle-orm/libsql'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runMigrations } from '../../server/database/migrate'
 import * as schema from '../../server/database/schema'
 import { seedDatabase } from '../../server/database/seed'
 import {
-  buildConfirmationEmail,
-  buildWinnerEmail,
   confirmContestParticipation,
   drawAdminContest,
   exportContestCsv,
@@ -15,12 +13,14 @@ import {
   getPublicGainByCode,
   listAdminContests,
   participateInContest,
+  type ParticipateInput,
   previewContestConfirmation,
   redeemPrizeCode,
   updateAdminContest,
   verifyPrizeCode,
 } from '../../server/services/contests'
 import { listSubscribers } from '../../server/services/subscribers'
+import { outboxMailer } from '../../server/utils/mailer'
 import { GOOGLE_REVIEW_URL } from '../../shared/domain/constants'
 import {
   CONTEST_VILLAGES,
@@ -37,6 +37,7 @@ import {
   PRIZE_CODE_ALPHABET,
   PRIZE_LABELS,
 } from '../../shared/domain/contest'
+import { testMail } from './helpers/mail'
 
 async function freshDb(seedDefaultContest = false) {
   const client = createClient({ url: ':memory:' })
@@ -184,36 +185,7 @@ describe('domaine pur — Grand Jeu de Noël', () => {
     })
   })
 
-  describe('conformité e-mails & masquage', () => {
-    it('ne mentionne jamais le mot « tombola » et ne lie aucun lien avis Google aux e-mails de jeu/lot', () => {
-      const confirmMail = buildConfirmationEmail({
-        to: 'client@example.com',
-        firstName: 'Camille',
-        contestTitle: 'Le grand jeu de Noël',
-        villageLabel: 'Pignan',
-        confirmUrl: 'https://www.sestini-pizza.fr/confirmer/abc',
-        endsAt: '2026-12-20T23:59:59+01:00',
-      })
-      const winnerMail = buildWinnerEmail({
-        to: 'client@example.com',
-        firstName: 'Camille',
-        contestTitle: 'Le grand jeu de Noël',
-        villageLabel: 'Pignan',
-        prizeLabel: PRIZE_LABELS.pizza1,
-        prizeCode: 'ABCD-2345',
-        gainUrl: 'https://www.sestini-pizza.fr/gain/ABCD-2345',
-        prizeValidUntil: '2027-01-31T23:59:59+01:00',
-      })
-
-      for (const mail of [confirmMail, winnerMail]) {
-        const combined = `${mail.subject} ${mail.text} ${mail.html}`.toLowerCase()
-        expect(combined).not.toContain('tombola')
-        expect(combined).toContain('sans obligation')
-        expect(mail.text).not.toContain(GOOGLE_REVIEW_URL)
-        expect(mail.html).not.toContain(GOOGLE_REVIEW_URL)
-      }
-    })
-
+  describe('masquage', () => {
     it('masque correctement les adresses e-mail pour l’affichage public', () => {
       expect(maskEmail('camille@example.com')).toBe('c***e@example.com')
       expect(maskEmail('ab@example.com')).toBe('a***@example.com')
@@ -300,8 +272,24 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
   const REDEEM_DAY = new Date('2027-01-10T19:00:00+01:00')
   const AFTER_EXPIRY = new Date('2027-02-02T19:00:00+01:00')
 
+  let mail: ReturnType<typeof testMail>
+
+  const enter = (email: string, more: Partial<ParticipateInput> = {}, now = DURING_CONTEST) =>
+    participateInContest(db, 'noel-2026', { email, village: 'pignan', newsletterOptIn: false, ...more }, mail.context, now)
+  const confirmToken = (email: string) => mail.received(email, '/confirmer/')
+  async function enterAndConfirm(email: string, more?: Partial<ParticipateInput>) {
+    expect(await enter(email, more)).toEqual({ ok: true, status: 'created' })
+    expect((await confirmContestParticipation(db, confirmToken(email), DURING_CONTEST)).status).toBe('confirmed')
+  }
+
   beforeEach(async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
     db = await freshDb(true)
+    mail = testMail()
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
   })
 
   it('initialise noel-2026 via le seed et ne l’active publiquement que dans sa fenêtre de dates', async () => {
@@ -330,43 +318,25 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
 
   it('dissocie strictement le consentement newsletter de la participation au jeu (CNIL/RGPD)', async () => {
     // 1. Participant SANS opt-in newsletter (décoché par défaut)
-    const p1 = await participateInContest(db, 'noel-2026', {
-      email: 'sans.news@example.com',
-      firstName: 'Léo',
-      village: 'pignan',
-      newsletterOptIn: false,
-      source: 'camion',
-    }, DURING_CONTEST)
-    expect(p1.ok && p1.status === 'created').toBe(true)
-    if (!p1.ok || p1.status !== 'created') throw new Error('expected created')
-
-    const c1 = await confirmContestParticipation(db, p1.confirmToken, DURING_CONTEST)
-    expect(c1.status).toBe('confirmed')
+    await enterAndConfirm('sans.news@example.com', { firstName: 'Léo', source: 'camion' })
 
     // Aucun abonné newsletter créé !
     expect(await listSubscribers(db)).toHaveLength(0)
 
     // 2. Participant AVEC opt-in newsletter explicite
-    const p2 = await participateInContest(db, 'noel-2026', {
-      email: 'avec.news@example.com',
-      firstName: 'Claire',
-      village: 'vic-la-gardiole',
-      newsletterOptIn: true,
-      source: 'boite',
-    }, DURING_CONTEST)
-    expect(p2.ok && p2.status === 'created').toBe(true)
-    if (!p2.ok || p2.status !== 'created') throw new Error('expected created')
+    await enter('avec.news@example.com', { firstName: 'Claire', village: 'vic-la-gardiole', newsletterOptIn: true, source: 'boite' })
+    const token = confirmToken('avec.news@example.com')
 
     // Aperçu GET lecture seule : ne confirme PAS et n'abonne PAS
-    const preview = await previewContestConfirmation(db, p2.confirmToken)
+    const preview = await previewContestConfirmation(db, token)
     expect(preview.status).toBe('pending')
     expect(await listSubscribers(db)).toHaveLength(0)
 
-    const c2 = await confirmContestParticipation(db, p2.confirmToken, DURING_CONTEST)
+    const c2 = await confirmContestParticipation(db, token, DURING_CONTEST)
     expect(c2.status).toBe('confirmed')
 
     // 2e POST sur le même jeton : already_confirmed sans ré-abonner en double
-    const c2Again = await confirmContestParticipation(db, p2.confirmToken, DURING_CONTEST)
+    const c2Again = await confirmContestParticipation(db, token, DURING_CONTEST)
     expect(c2Again.status).toBe('already_confirmed')
 
     const subs = await listSubscribers(db)
@@ -380,73 +350,39 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
   })
 
   it('empêche une double participation Gmail tous villages confondus, exécute un tirage idempotent et valide une remise à usage unique', async () => {
-    const p1 = await participateInContest(db, 'noel-2026', {
-      email: 'j.dupont@gmail.com',
-      firstName: 'Jean',
-      village: 'pignan',
-      newsletterOptIn: false,
-    }, DURING_CONTEST)
-    if (!p1.ok || p1.status !== 'created') throw new Error('expected created')
-    await confirmContestParticipation(db, p1.confirmToken, DURING_CONTEST)
+    await enterAndConfirm('j.dupont@gmail.com', { firstName: 'Jean' })
 
     // Tentative de 2e participation sur un autre village avec variante googlemail sans points
-    const dup = await participateInContest(db, 'noel-2026', {
-      email: 'jdupont@googlemail.com',
-      village: 'vic-la-gardiole',
-      newsletterOptIn: false,
-    }, DURING_CONTEST)
-    expect(dup.ok && dup.status === 'already_confirmed').toBe(true)
+    expect(await enter('jdupont@googlemail.com', { village: 'vic-la-gardiole' })).toEqual({ ok: true, status: 'already_confirmed' })
 
     // Participant non confirmé : ne doit pas participer au tirage
-    await participateInContest(db, 'noel-2026', {
-      email: 'non.confirme@example.com',
-      village: 'pignan',
-      newsletterOptIn: false,
-    }, DURING_CONTEST)
+    await enter('non.confirme@example.com')
 
     // 2 autres participants confirmés sur Pignan (total = 3 confirmés sur Pignan)
-    for (const [email, firstName] of [['p2@example.com', 'Ana'], ['p3@example.com', '=Inject']]) {
-      const r = await participateInContest(db, 'noel-2026', {
-        email,
-        firstName,
-        village: 'pignan',
-        newsletterOptIn: false,
-      }, DURING_CONTEST)
-      if (!r.ok || r.status !== 'created') throw new Error('expected created')
-      await confirmContestParticipation(db, r.confirmToken, DURING_CONTEST)
-    }
-
-    // Cooldown anti-bombardement (renvoi < 10 min ignoré)
-    const cooldownRes = await participateInContest(db, 'noel-2026', {
-      email: 'non.confirme@example.com',
-      village: 'pignan',
-      newsletterOptIn: false,
-    }, new Date(DURING_CONTEST.getTime() + 60_000))
-    expect(cooldownRes.ok && cooldownRes.status === 'cooldown').toBe(true)
+    await enterAndConfirm('p2@example.com', { firstName: 'Ana' })
+    await enterAndConfirm('p3@example.com', { firstName: '=Inject' })
+    mail.outbox.length = 0
 
     // Garde de phase : impossible de tirer tant que le jeu est ouvert
-    const earlyDraw = await drawAdminContest(db, 'noel-2026', DURING_CONTEST)
-    expect(earlyDraw).not.toBeNull()
-    expect(earlyDraw!.ok).toBe(false)
+    expect(await drawAdminContest(db, 'noel-2026', mail.context, DURING_CONTEST)).toMatchObject({ ok: false, error: 'not_ended' })
 
     // Tirage officiel après clôture
-    const firstDraw = await drawAdminContest(db, 'noel-2026', DRAW_DAY)
-    expect(firstDraw).not.toBeNull()
-    expect(firstDraw!.ok).toBe(true)
-    if (!firstDraw || !firstDraw.ok) throw new Error('expected draw ok')
-    expect(firstDraw.alreadyDrawn).toBe(false)
-    expect(firstDraw.winners).toHaveLength(3)
-    expect(firstDraw.winners.map(w => w.prizeKind).sort()).toEqual(['pizza1', 'pizzas3', 'stamp1'])
+    const summary = { ok: true, drawnAt: DRAW_DAY.toISOString(), winnersCount: 3 }
+    expect(await drawAdminContest(db, 'noel-2026', mail.context, DRAW_DAY))
+      .toEqual({ ...summary, alreadyDrawn: false, emailsSent: 3, emailsFailed: 0 })
+    const readWinners = async () => (await db.select().from(schema.contestEntries)).filter(e => e.prizeCode)
+    const winners = await readWinners()
+    expect(winners.map(w => w.prizeKind).sort()).toEqual(['pizza1', 'pizzas3', 'stamp1'])
+    for (const w of winners) expect(mail.received(w.email, '/gain/')).toBe(w.prizeCode)
 
-    // Idempotence : un 2e appel renvoie les mêmes gagnants/codes
-    const secondDraw = await drawAdminContest(db, 'noel-2026', DRAW_DAY)
-    expect(secondDraw && secondDraw.ok && secondDraw.alreadyDrawn).toBe(true)
-    if (!secondDraw || !secondDraw.ok) throw new Error('expected second draw ok')
-    expect(secondDraw.winners.map(w => w.prizeCode).sort())
-      .toEqual(firstDraw.winners.map(w => w.prizeCode).sort())
+    // Idempotence : un 2e appel garde les mêmes gagnants et n'écrit à personne
+    expect(await drawAdminContest(db, 'noel-2026', mail.context, REDEEM_DAY))
+      .toEqual({ ...summary, alreadyDrawn: true, emailsSent: 0, emailsFailed: 0 })
+    expect(await readWinners()).toEqual(winners)
+    expect(mail.outbox).toHaveLength(3)
 
     // Page gain publique : masque l'e-mail
-    const winner = firstDraw!.winners[0]!
+    const winner = { ...winners[0]!, prizeCode: winners[0]!.prizeCode! }
     const publicGain = await getPublicGainByCode(db, winner.prizeCode, REDEEM_DAY)
     expect(publicGain).not.toBeNull()
     expect(publicGain!.status).toBe('valid')
@@ -467,8 +403,8 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
     expect(doubleRedeem.reason).toBe('already_redeemed')
 
     // Après expiration, un autre lot non retiré est marqué expiré
-    const otherWinner = firstDraw!.winners[1]!
-    const expiredRedeem = await redeemPrizeCode(db, otherWinner.prizeCode, 'Jérémy', AFTER_EXPIRY)
+    const otherWinner = winners[1]!
+    const expiredRedeem = await redeemPrizeCode(db, otherWinner.prizeCode!, 'Jérémy', AFTER_EXPIRY)
     expect(expiredRedeem.ok).toBe(false)
     if (expiredRedeem.ok) throw new Error('expected expired')
     expect(expiredRedeem.reason).toBe('expired')
@@ -487,5 +423,87 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
     expect(csv).not.toBeNull()
     expect(csv!).toContain('"\'=Inject"')
     expect(csv!).toContain(winner.prizeCode)
+  })
+
+  it('envoie une confirmation sur l’adresse officielle, sans rendre le jeton ni l’e-mail', async () => {
+    const result = await enter('camille@example.com', { firstName: '<img src=x> & "co"' })
+    expect(result).toEqual({ ok: true, status: 'created' })
+
+    expect(mail.outbox).toHaveLength(1)
+    const [{ to, subject, html }] = mail.outbox as [typeof mail.outbox[number]]
+    expect(to).toBe('camille@example.com')
+    expect(subject).toContain('Confirmez votre participation')
+    expect(html).toContain(`<a href="https://www.mich-pizza.fr/confirmer/${confirmToken(to)}"`)
+    expect(html).toContain('Bonjour &lt;img src=x&gt; &amp; &quot;co&quot;,')
+    expect(html).not.toContain('<img')
+  })
+
+  it('se tait pendant dix minutes, puis renvoie un nouveau lien', async () => {
+    await enter('camille@example.com')
+    const first = confirmToken('camille@example.com')
+    const at = (minutes: number) => new Date(DURING_CONTEST.getTime() + minutes * 60_000)
+
+    expect(await enter('camille@example.com', {}, at(9))).toEqual({ ok: true, status: 'cooldown' })
+    expect(mail.outbox).toHaveLength(1)
+
+    expect(await enter('camille@example.com', {}, at(10))).toEqual({ ok: true, status: 'resent' })
+    expect(mail.outbox).toHaveLength(2)
+    expect(confirmToken('camille@example.com')).not.toBe(first)
+  })
+
+  it('signale un envoi en échec et permet de réessayer aussitôt', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const email = 'camille@example.com'
+    const failed = { ok: false, code: 'mail_failed', message: expect.stringContaining('indisponible') }
+
+    mail.failing.add(email)
+    expect(await enter(email)).toEqual(failed)
+    expect(await db.select().from(schema.contestEntries)).toHaveLength(0)
+    mail.failing.clear()
+    expect(await enter(email, { firstName: 'Camille' })).toEqual({ ok: true, status: 'created' })
+
+    // Un renvoi raté laisse la participation d'origine et son premier lien
+    const later = new Date(DURING_CONTEST.getTime() + 11 * 60_000)
+    const before = await db.select().from(schema.contestEntries)
+    mail.failing.add(email)
+    expect(await enter(email, { firstName: 'Autre' }, later)).toEqual(failed)
+    expect(await db.select().from(schema.contestEntries)).toEqual(before)
+  })
+
+  it('refuse d’annoncer un envoi quand Resend n’est pas configuré en ligne', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const context = { ...mail.context, mailer: outboxMailer([]) }
+    const input = { email: 'camille@example.com', village: 'pignan' as const, newsletterOptIn: false }
+    vi.stubEnv('VERCEL', '1')
+    expect(await participateInContest(db, 'noel-2026', input, context, DURING_CONTEST)).toMatchObject({ code: 'mail_failed' })
+    expect(warn).toHaveBeenCalled()
+
+    vi.stubEnv('VERCEL', '')
+    expect(await participateInContest(db, 'noel-2026', input, context, DURING_CONTEST)).toEqual({ ok: true, status: 'created' })
+  })
+
+  it('compte les gains non envoyés sans arrêter les autres', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const emails = ['a@example.com', 'b@example.com', 'c@example.com']
+    for (const email of emails) await enterAndConfirm(email, { firstName: '<i>Zoé</i>' })
+    mail.outbox.length = 0
+    mail.failing.add('b@example.com')
+
+    expect(await drawAdminContest(db, 'noel-2026', mail.context, DRAW_DAY)).toMatchObject({ winnersCount: 3, emailsSent: 2, emailsFailed: 1 })
+    expect(mail.outbox.map(m => m.to).sort()).toEqual(['a@example.com', 'c@example.com'])
+    for (const m of mail.outbox) expect(m.html).toContain('Bonjour &lt;i&gt;Zoé&lt;/i&gt;,')
+    expect(warn).toHaveBeenCalledOnce()
+  })
+
+  it('n’écrit ni « tombola » ni lien d’avis Google dans les e-mails du jeu', async () => {
+    await enterAndConfirm('camille@example.com', { firstName: 'Camille' })
+    await drawAdminContest(db, 'noel-2026', mail.context, DRAW_DAY)
+    expect(mail.outbox).toHaveLength(2)
+    for (const m of mail.outbox) {
+      const combined = `${m.subject} ${m.text} ${m.html}`
+      expect(combined.toLowerCase()).not.toContain('tombola')
+      expect(combined).toContain('sans obligation')
+      expect(combined).not.toContain(GOOGLE_REVIEW_URL)
+    }
   })
 })
