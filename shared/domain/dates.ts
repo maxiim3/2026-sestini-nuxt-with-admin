@@ -36,7 +36,7 @@ export function timeInParis(date: Date = new Date()): string {
 /**
  * Horodatage ISO → millisecondes UTC. Sans décalage explicite, il est lu à l'heure de Paris.
  * Heure sautée en mars : décalée d'une heure (02:30 → 03:30). Heure doublée en octobre : la seconde (heure d'hiver).
- * Chaîne illisible ou date impossible → NaN.
+ * 24:00 = minuit le lendemain. Chaîne illisible ou date impossible → NaN.
  */
 export function parseParisTimestamp(value: string): number {
   const text = value.trim()
@@ -45,13 +45,19 @@ export function parseParisTimestamp(value: string): number {
   const match = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/.exec(text)
   if (!match) return Number.NaN
   const [, date, time = '00:00', seconds = '00'] = match
+  const midnight = Date.parse(`${date}T00:00:00Z`)
   const wall = Date.parse(`${date}T${time}:${seconds}Z`)
   // Date.parse accepte le 31 février et le reporte en mars
-  if (Number.isNaN(wall) || new Date(wall).toISOString().slice(0, 10) !== date) return Number.NaN
+  if (Number.isNaN(midnight) || Number.isNaN(wall) || new Date(midnight).toISOString().slice(0, 10) !== date) return Number.NaN
 
   // Deux passes : la première approche l'instant, la seconde corrige autour d'un changement d'heure
   const approx = wall - parisOffset(wall)
   return wall - parisOffset(approx)
+}
+
+/** Jour AAAA-MM-JJ, à Paris, d'un horodatage ISO. Une date seule est rendue telle quelle */
+export function parisDay(iso: string): string {
+  return iso.length === 10 ? iso : isoDateInParis(new Date(parseParisTimestamp(iso)))
 }
 
 /** Champ datetime-local (heure de Paris) → ISO UTC. Champ vide ou illisible → null */

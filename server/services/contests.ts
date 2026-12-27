@@ -103,7 +103,7 @@ function sanitizeSource(raw: string | undefined): string {
 export async function getActiveContest(db: Database, now = new Date()): Promise<PublicContest | null> {
   const rows = await db.select().from(s.contests)
     .where(eq(s.contests.status, 'active'))
-    .orderBy(asc(s.contests.startsAt))
+  rows.sort((a, b) => parseParisTimestamp(a.startsAt) - parseParisTimestamp(b.startsAt))
 
   for (const row of rows) {
     if (getContestPhase(row, now) === 'open') {
@@ -564,7 +564,8 @@ export async function updateAdminContest(db: Database, slug: string, input: Upda
   const endsAt = input.endsAt ?? existing.endsAt
   const prizeValidUntil = input.prizeValidUntil ?? existing.prizeValidUntil
 
-  if (parseParisTimestamp(startsAt) >= parseParisTimestamp(endsAt)) {
+  // Condition niée : une date illisible (NaN) est refusée aussi
+  if (!(parseParisTimestamp(startsAt) < parseParisTimestamp(endsAt))) {
     throw new Error('La date de fin doit être postérieure à la date de début.')
   }
 

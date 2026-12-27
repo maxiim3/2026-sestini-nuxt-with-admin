@@ -17,6 +17,7 @@ import {
   participateInContest,
   previewContestConfirmation,
   redeemPrizeCode,
+  updateAdminContest,
   verifyPrizeCode,
 } from '../../server/services/contests'
 import { listSubscribers } from '../../server/services/subscribers'
@@ -308,6 +309,23 @@ describe('parcours complet en base — RGPD, tirage et remise au camion', () => 
     const active = await getActiveContest(db, DURING_CONTEST)
     expect(active?.slug).toBe('noel-2026')
     expect(active?.phase).toBe('open')
+  })
+
+  it('refuse une fin illisible ou antérieure au début, et lit 24:00 comme la fin du jour', async () => {
+    for (const endsAt of ['2026-12-20T25:00', '2026-02-31T18:00', '2026-12-02T00:00:00+01:00'])
+      await expect(updateAdminContest(db, 'noel-2026', { endsAt }), endsAt).rejects.toThrow('postérieure')
+    await expect(updateAdminContest(db, 'noel-2026', { startsAt: '2026-02-31T18:00' })).rejects.toThrow('postérieure')
+
+    await updateAdminContest(db, 'noel-2026', { endsAt: '2026-12-20T24:00' })
+    expect(await getActiveContest(db, new Date('2026-12-20T23:59:59+01:00'))).not.toBeNull()
+    expect(await getActiveContest(db, new Date('2026-12-21T00:00:01+01:00'))).toBeNull()
+  })
+
+  it('choisit le jeu ouvert en premier, même si les décalages horaires diffèrent', async () => {
+    const [noel] = await db.select().from(schema.contests)
+    // 1er décembre 23:30 UTC = 2 décembre 00:30 à Paris, donc après noel-2026
+    await db.insert(schema.contests).values({ ...noel!, id: 'autre', slug: 'autre', startsAt: '2026-12-01T23:30:00.000Z' })
+    expect((await getActiveContest(db, DURING_CONTEST))?.slug).toBe('noel-2026')
   })
 
   it('dissocie strictement le consentement newsletter de la participation au jeu (CNIL/RGPD)', async () => {

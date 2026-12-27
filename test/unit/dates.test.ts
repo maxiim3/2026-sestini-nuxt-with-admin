@@ -7,6 +7,7 @@ import {
   isoDateInParis,
   isoToParisInput,
   isoWeekday,
+  parisDay,
   parisInputToIso,
   parseParisTimestamp,
   timeInParis,
@@ -47,8 +48,16 @@ describe('horloge Europe/Paris', () => {
       expect(toIso('2026-07-14T18:30:00Z')).toBe('2026-07-14T18:30:00.000Z')
     })
 
+    it('lit 24:00 comme la fin du jour, soit minuit le lendemain', () => {
+      expect(toIso('2026-12-20T24:00')).toBe('2026-12-20T23:00:00.000Z')
+      expect(toIso('2026-12-31T24:00:00')).toBe('2026-12-31T23:00:00.000Z')
+      expect(toIso('2026-03-29T24:00')).toBe('2026-03-29T22:00:00.000Z')
+      expect(toIso('2026-10-25T24:00')).toBe('2026-10-25T23:00:00.000Z')
+      expect(toIso('2026-12-20T24:00:00+01:00')).toBe('2026-12-20T23:00:00.000Z')
+    })
+
     it('refuse une chaîne illisible ou une date impossible', () => {
-      for (const value of ['', 'demain', 'Dec 24, 2026', '2026-02-31', '2026-12-24T25:00']) {
+      for (const value of ['', 'demain', 'Dec 24, 2026', '2026-02-31', '2026-02-31T24:00', '2026-13-01', '2026-12-24T24:01', '2026-12-24T25:00']) {
         expect(parseParisTimestamp(value), value).toBeNaN()
         expect(parisInputToIso(value), value).toBeNull()
       }
@@ -104,6 +113,13 @@ describe('horloge Europe/Paris', () => {
       expect([weekday('2026-03-29T21:59:59Z'), weekday('2026-03-29T22:00:00Z')]).toEqual([7, 1])
       expect([weekday('2026-10-25T22:59:59Z'), weekday('2026-10-25T23:00:00Z')]).toEqual([7, 1])
     })
+  })
+
+  it('donne le jour de Paris d\'un horodatage et garde une date seule', () => {
+    expect(parisDay('2026-08-09T22:00:00.000Z')).toBe('2026-08-10')
+    expect(parisDay('2026-08-10T00:00:00+02:00')).toBe('2026-08-10')
+    expect(parisDay('2026-12-09T22:59:59Z')).toBe('2026-12-09')
+    expect(parisDay('2026-08-10')).toBe('2026-08-10')
   })
 
   describe('formatage français', () => {
