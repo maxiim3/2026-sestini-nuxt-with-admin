@@ -9,6 +9,7 @@ import {
   SECTION_LABELS,
 } from '../../shared/backup'
 import { TRANSLATED_LOCALES, WEEKDAY_SLUGS, type Weekday } from '../../shared/domain/constants'
+import { isFlagField } from '../../shared/domain/settings'
 
 /**
  * Conversion sauvegarde ↔ classeur Excel, un onglet par type de données.
@@ -253,7 +254,8 @@ export function sheetsToBackup(sheets: { name: string, rows: Cell[][] }[]): Pars
     if (!key) return
     if (field) {
       const target = (settings[String(key)] ??= {}) as Rec
-      target[String(field)] = value instanceof Date ? value.toISOString() : (value ?? null)
+      const read = isFlagField(String(key), String(field)) ? fromCell(value, 'bool') : value
+      target[String(field)] = read instanceof Date ? read.toISOString() : (read ?? null)
       return
     }
     try {

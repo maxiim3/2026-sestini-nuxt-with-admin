@@ -165,6 +165,30 @@ describe('chaque chemin d’écriture valide', () => {
     expect(planImport(current, result.backup).operations).toEqual([])
   })
 
+  it('Excel : « oui » et « non » règlent un module', async () => {
+    const current = await exportBackup(db)
+    const typed = new Map([['desserts', 'Oui'], ['reviews', ' non ']])
+    const sheets = backupToSheets(current).map(s => ({
+      ...s,
+      rows: [s.columns.map(c => c.header), ...s.rows.map(r => r[0] === 'site.features' && typed.has(String(r[1])) ? [r[0], r[1], typed.get(String(r[1]))] : r)],
+    }))
+    const result = validateBackup(sheetsToBackup(sheets).raw)
+    if (!result.ok) throw new Error(result.errors.join())
+    const plan = planImport(current, result.backup)
+    expect(plan.errors).toEqual([])
+    await applyImport(db, plan, 'Import', human)
+    expect(await stored('site.features')).toMatchObject({ desserts: true, reviews: false })
+  })
+
+  it('un import prévient de chaque coordonnée enregistrée absente du fichier', async () => {
+    await force('site.contact', { phone: '06 11 22 33 44', email: '', company: 'Société test', siret: '12345678901234', address: '1 rue du Test' })
+    const current = await exportBackup(db)
+    const incoming = structuredClone(current)
+    incoming.settings['site.contact'] = { phone: '06 11 22 33 44' }
+    expect(planImport(current, incoming).warnings).toEqual(['Raison sociale', 'Numéro SIRET', 'Adresse du siège'].map(label =>
+      `Réglages › Contact et mentions légales › ${label} : absent du fichier, la valeur actuelle sera effacée.`))
+  })
+
   it('une base abîmée ne casse pas le site public', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     await force('site.contact', { ...await stored('site.contact'), phone: ['x'], siret: 'en cours' })

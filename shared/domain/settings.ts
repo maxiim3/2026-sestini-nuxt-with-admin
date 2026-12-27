@@ -133,6 +133,9 @@ export interface SettingProblem {
 
 export const isSettingKey = (key: string): key is SettingKey => fieldsOf(key) !== undefined
 
+/** Champ oui / non */
+export const isFlagField = (key: string, field: string) => typeof own(fieldsOf(key) ?? {}, field)?.fallback === 'boolean'
+
 /**
  * Champs refusés dans une modification. Une valeur identique à celle en base
  * passe toujours : une ancienne saisie ne bloque pas le reste du formulaire.
@@ -159,6 +162,12 @@ function withoutNulls(key: SettingKey, value: Record<string, unknown>) {
 export function checkReplacement(key: SettingKey, stored: unknown, value: unknown): SettingProblem[] {
   if (!isRecord(value)) return [{ field: '', message: 'objet attendu' }]
   return settingProblems(key, stored, withoutNulls(key, value))
+}
+
+/** Champs renseignés en base que `value` ne cite pas : un remplacement les efface */
+export function droppedFields(stored: unknown, value: unknown): string[] {
+  if (!isRecord(stored) || !isRecord(value)) return []
+  return Object.keys(stored).filter(field => (stored[field] ?? '') !== '' && !Object.hasOwn(value, field))
 }
 
 /**

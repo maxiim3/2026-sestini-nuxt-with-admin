@@ -13,7 +13,7 @@ import {
   validateBackup,
 } from '../../shared/backup'
 import type { MenuSection } from '../../shared/domain/constants'
-import { checkReplacement, isSettingKey, SETTING_LABELS } from '../../shared/domain/settings'
+import { checkReplacement, droppedFields, isSettingKey, SETTING_LABELS } from '../../shared/domain/settings'
 import { stable } from '../../shared/domain/stable'
 import type { EntityName, Operation } from '../../shared/schemas'
 import * as s from '../database/schema'
@@ -312,8 +312,12 @@ export function planImport(current: Backup, incoming: Backup): ImportPlan {
       warnings.push(`Le réglage « ${key} » n'existe plus sur le site : il est ignoré.`)
       continue
     }
-    errors.push(...checkReplacement(key, current.settings[key], value).map(({ field, message }) =>
-      `${[SECTION_LABELS.settings, SETTING_LABELS[key], SETTING_LABELS[field] ?? field].filter(Boolean).join(' › ')} : ${message}`))
+    const pathOf = (field: string) => [SECTION_LABELS.settings, SETTING_LABELS[key], SETTING_LABELS[field] ?? field].filter(Boolean).join(' › ')
+    errors.push(...checkReplacement(key, current.settings[key], value).map(({ field, message }) => `${pathOf(field)} : ${message}`))
+    if (key === 'site.contact') {
+      warnings.push(...droppedFields(current.settings[key], value).map(field =>
+        `${pathOf(field)} : absent du fichier, la valeur actuelle sera effacée.`))
+    }
     operations.push({ op: 'setSetting', key, value, mode: 'replace' })
     changes.push({ section: 'settings', kind: exists ? 'update' : 'create', label: key })
   }
