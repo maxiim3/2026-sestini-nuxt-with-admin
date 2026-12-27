@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { MODAL_KINDS, type ModalKind } from '~~/shared/domain/constants'
 import { isoToParisInput, parisInputToIso } from '~~/shared/domain/dates'
-import { pickModalMessage } from '~~/shared/domain/modal'
+import { modalWindow, pickModalMessage } from '~~/shared/domain/modal'
 import type { AdminRows } from '../../composables/useAdminEntity'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
@@ -39,8 +39,8 @@ const STATUS: Record<StatusKey, { label: string, color: 'success' | 'warning' | 
 }
 function statusOf(m: Message): StatusKey {
   if (!m.enabled) return 'disabled'
-  if (m.endsAt && now.value >= m.endsAt) return 'expired'
-  if (m.startsAt && m.startsAt > now.value) return 'scheduled'
+  const phase = modalWindow(m, now.value)
+  if (phase !== 'active') return phase
   return m.id === shownId.value ? 'active' : 'waiting'
 }
 const ORDER: Record<StatusKey, number> = { active: 0, waiting: 1, scheduled: 2, disabled: 3, expired: 4 }
