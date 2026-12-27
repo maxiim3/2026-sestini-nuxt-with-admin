@@ -7,14 +7,12 @@ import {
   CONTEST_VILLAGE_LOCATIONS,
   CONTEST_VILLAGES,
   DEFAULT_PRIZE_PLAN,
-  formatParisDate,
   generatePrizeCode,
   getContestPhase,
   isValidPrizeCode,
   maskEmail,
   normalizeContestEmail,
   normalizePrizeCode,
-  parseParisTimestamp,
   PRIZE_LABELS,
   drawContestWinners,
   type ContestPhase,
@@ -23,6 +21,7 @@ import {
   type PrizeKind,
   type PrizePlan,
 } from '../../shared/domain/contest'
+import { formatParisDate, parseParisTimestamp } from '../../shared/domain/dates'
 import * as s from '../database/schema'
 import { randomToken, sha256 } from '../utils/crypto'
 import type { Database } from '../utils/db'

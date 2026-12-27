@@ -39,6 +39,7 @@
 
 - Internal keys (`sestini:*` storage keys, `.data/sestini.db`, `package.json` name, `.claude/skills/sestini-atelier`) remain unrenamed intentionally to avoid breaking existing sessions and data.
 - Production does not run `server/database/seed.ts` automatically on populated databases; data transitions happen through `/atelier`.
+- Horloge de Paris : l'heure sautée en mars est décalée d'une heure (02:30 → 03:30) ; l'heure doublée en octobre désigne la seconde (heure d'hiver), car un champ `datetime-local` ne distingue pas les deux.
 
 ## Flow
 

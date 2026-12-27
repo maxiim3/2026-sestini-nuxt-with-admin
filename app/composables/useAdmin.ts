@@ -1,3 +1,4 @@
+import { formatParis } from '~~/shared/domain/dates'
 import type { Operation } from '~~/shared/schemas'
 
 /**
@@ -108,7 +109,7 @@ export function euros(cents: number) {
 
 export function dateTimeFr(iso: string | null | undefined) {
   if (!iso) return '—'
-  return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(iso))
+  return formatParis(iso, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
 export function dateFr(iso: string | null | undefined) {
