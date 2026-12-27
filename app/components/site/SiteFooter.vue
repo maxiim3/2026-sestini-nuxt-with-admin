@@ -64,7 +64,7 @@ function changeLocale(event: Event) {
         <a
           :href="contact.phoneHref"
           :aria-label="t('nav.callBrand', { brand: brand.name, phone: contact.phone })"
-          class="tabular-nums underline-offset-4 hover:underline"
+          class="inline-flex min-h-6 items-center tabular-nums underline-offset-4 hover:underline"
           data-track="call_clicked"
           data-track-source="footer"
         >
@@ -80,7 +80,7 @@ function changeLocale(event: Event) {
       <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:justify-end">
         <NuxtLink
           :to="localePath('mentions-legales')"
-          class="underline-offset-4 hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:underline"
         >
           {{ t('footer.legal') }}
         </NuxtLink>
@@ -88,7 +88,7 @@ function changeLocale(event: Event) {
           <span aria-hidden="true">·</span>
           <button
             type="button"
-            class="underline-offset-4 hover:text-prod-primary hover:underline"
+            class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
             @click="reopenSignal++"
           >
             {{ t('footer.announcement') }}
@@ -98,33 +98,33 @@ function changeLocale(event: Event) {
       <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
         <NuxtLink
           to="/savoir-faire"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >{{ t('footer.craft') }}</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/faq"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >{{ t('footer.faq') }}</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/montpellier-et-alentours"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >{{ t('footer.surroundings') }}</NuxtLink>
       </li>
       <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
         <NuxtLink
           to="/pignan"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >Pignan</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/vic-la-gardiole"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >Vic-la-Gardiole</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/villeneuve-les-maguelone"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >Villeneuve-lès-Maguelone</NuxtLink>
       </li>
     </ul>
@@ -135,7 +135,10 @@ function changeLocale(event: Event) {
     />
 
     <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/85 transition duration-150 md:text-sm lg:items-start lg:text-left">
-      <li class="mb-1 text-sm font-light uppercase tracking-wide md:text-base">
+      <li
+        lang="en"
+        class="mb-1 text-sm font-light uppercase tracking-wide md:text-base"
+      >
         Design and Development
       </li>
       <li>

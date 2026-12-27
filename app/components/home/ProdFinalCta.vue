@@ -111,7 +111,9 @@ async function subscribe() {
             type="email"
             required
             :placeholder="t('newsletter.placeholder')"
-            class="min-h-[42px] flex-1 rounded-full border border-prod-base-300/40 bg-prod-primary px-4 py-2 text-sm text-prod-primary-content placeholder:text-prod-base-300 focus:border-prod-accent focus:outline-none"
+            :aria-invalid="status === 'error' || undefined"
+            :aria-describedby="status === 'error' ? 'prod-newsletter-error' : undefined"
+            class="min-h-[42px] flex-1 rounded-full border border-prod-base-300/40 bg-prod-primary px-4 py-2 text-sm text-prod-primary-content placeholder:text-prod-base-300 focus:border-prod-accent"
           >
           <button
             type="submit"
@@ -122,14 +124,18 @@ async function subscribe() {
           </button>
         </form>
 
+        <div role="status">
+          <p
+            v-if="status === 'success'"
+            class="mt-2 text-xs font-medium text-prod-secondary"
+          >
+            {{ t('newsletter.success') }}
+          </p>
+        </div>
         <p
-          v-if="status === 'success'"
-          class="mt-2 text-xs font-medium text-prod-secondary"
-        >
-          {{ t('newsletter.success') }}
-        </p>
-        <p
-          v-else-if="status === 'error'"
+          v-if="status === 'error'"
+          id="prod-newsletter-error"
+          role="alert"
           class="mt-2 text-xs font-medium text-red-700"
         >
           {{ errorMessage }}

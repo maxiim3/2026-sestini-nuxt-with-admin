@@ -136,6 +136,7 @@ const SCOPES = [
                 <UButton
                   size="xs"
                   icon="i-lucide-copy"
+                  aria-label="Copier le jeton"
                   @click="copy(created)"
                 />
               </div>
@@ -154,6 +155,7 @@ const SCOPES = [
                 size="xs"
                 variant="ghost"
                 icon="i-lucide-copy"
+                aria-label="Copier la commande"
                 @click="copy(claudeCommand)"
               />
             </p>
@@ -166,6 +168,7 @@ const SCOPES = [
                 size="xs"
                 variant="ghost"
                 icon="i-lucide-copy"
+                aria-label="Copier la configuration"
                 @click="copy(jsonConfig)"
               />
             </p>

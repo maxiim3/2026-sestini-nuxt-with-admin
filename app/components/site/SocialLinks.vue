@@ -67,7 +67,7 @@ const phoneSizeClass = computed(() => {
       v-if="!closure"
       :href="contact.phoneHref"
       :aria-label="t('nav.callBrand', { brand: brand.name, phone: contact.phone })"
-      class="font-bold tabular-nums transition duration-150 hover:scale-105 hover:text-prod-accent"
+      class="-my-1 inline-flex min-h-6 items-center font-bold tabular-nums transition duration-150 hover:scale-105 hover:text-prod-accent"
       :class="[phoneSizeClass, dark ? 'text-prod-primary-content' : 'text-prod-primary']"
       data-track="call_clicked"
       :data-track-source="source"

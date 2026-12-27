@@ -127,9 +127,22 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* La barre d'appel mobile ne doit pas recouvrir l'élément qui a le focus */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: 6rem;
+    }
+  }
+
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-coconut-300);
+    outline: 2px solid var(--focus-ring, var(--color-coconut-300));
     outline-offset: 2px;
+  }
+
+  /* L'or ne se voit pas sur la crème. Le contour est dessiné autour de l'élément : c'est le fond du parent qui compte */
+  .bg-prod-primary > *,
+  .on-cream > * {
+    --focus-ring: var(--color-prod-secondary);
   }
 }
 
@@ -177,6 +190,12 @@
     filter: brightness(1.05);
     box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 16px 40px -12px rgb(224 170 62 / 0.75);
   }
+}
+
+/* Atelier, fenêtres comprises. Hors couche pour passer devant le contour à 25 % de Nuxt UI */
+.atelier :is(a, button, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--color-braise-700);
+  outline-offset: 2px;
 }
 
 /* Tiroir qui se déplie (carte du jour sur « Nous trouver », mobile) */
