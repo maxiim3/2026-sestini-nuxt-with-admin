@@ -24,7 +24,7 @@
 
 ## Public page cache
 
-- `server/utils/public-cache.ts` owns the whole policy (`docs/adr/0004-cache-des-pages-publiques.md`): 60 s fresh, 1 h maximum age, never past midnight Europe/Paris. It covers public pages, `/api/public/{site,seo,widget}` and `/llms.txt`.
+- `server/utils/public-cache.ts` owns the whole policy (`docs/adr/0004-cache-des-pages-publiques.md`): 60 s fresh, 1 h maximum age, never past midnight Europe/Paris. It covers public pages, `/api/public/{site,seo,widget}` and `/llms.txt` with its `/en`, `/es`, `/it` versions (`no-store` until the site is live).
 - Every publication (`publish()` in `server/services/operations.ts`) deletes the `site-public` cache tag. No variable, token or cron; it does nothing outside Vercel.
 - A new public page must be added to `PAGES`; otherwise it is rendered on every visit.
 - Database down or silent for 5 s: public pages and data answer 503 `no-store` (log `[db] données publiques indisponibles`). Only public reads have this limit (`usePublicDb()`), not admin or MCP writes.

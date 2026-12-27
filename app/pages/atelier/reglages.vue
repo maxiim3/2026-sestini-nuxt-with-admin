@@ -60,6 +60,7 @@ const isOwner = computed(() => user.value?.role === 'owner')
 const ROLE_LABELS = { owner: 'Propriétaire', editor: 'Éditeur' } as const
 const newUser = ref<{ email: string, name: string, role: 'owner' | 'editor' }>({ email: '', name: '', role: 'editor' })
 const adding = ref(false)
+useUnsavedChanges(() => changes.value.length > 0 || Boolean(newUser.value.email.trim() || newUser.value.name.trim()))
 const emailOk = computed(() => /^\S+@\S+\.\S+$/.test(newUser.value.email.trim()))
 
 async function addUser() {
@@ -294,7 +295,10 @@ async function removeUser() {
                   {{ f.description }}
                 </p>
               </div>
-              <USwitch v-model="form.features[f.key]" />
+              <USwitch
+                v-model="form.features[f.key]"
+                :aria-label="f.label"
+              />
             </li>
           </ul>
         </UCard>
@@ -304,6 +308,7 @@ async function removeUser() {
         class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3"
       >
         <p
+          role="status"
           class="text-sm"
           :class="problems.length ? 'text-red-600' : 'text-stone-500'"
         >

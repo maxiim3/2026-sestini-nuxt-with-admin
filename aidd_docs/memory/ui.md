@@ -8,13 +8,16 @@ Before designing or redesigning a public page, read [`docs/design-brief.md`](../
 - Self-hosted Fontsource fonts (`Inter Variable`, `Cinzel`, `Cinzel Decorative`) replace external font CDNs.
 - Reuse shared wrappers in `app/components/site/` (`ProdActionButton`, `ProdSectionTitle`, `TonightBanner`, `WelcomeModal`) and `app/components/admin/` (`AdminPage`, `Confirm`, `MediaPicker`, `TranslationsField`, `PublishBar`).
 - Track analytics declaratively with `data-track` attributes instead of calling `posthog.capture` directly (`scripts/check-vue-rules.mjs`).
-- Validate user inputs with Zod schemas (`shared/schemas.ts`) and keep all UI copy translated in `i18n/` (`fr`, `en`, `es`, `it`).
+- Validate user inputs with Zod schemas (`shared/schemas.ts`) and keep all UI copy translated in `i18n/` (`fr`, `en`, `es`, `it`); `test/unit/locales.test.ts` checks that the four files share the same keys.
+- Atelier : tout écran où une saisie peut se perdre la déclare avec `useUnsavedForm(open, () => form)` (panneau, dont le `v-model:open` prend la valeur rendue pour alerter aussi à la fermeture) ou `useUnsavedChanges(() => dirty)` (page) ; `app/layouts/admin.vue` porte la seule alerte de sortie. `AdminPage` affiche le nombre de brouillons : sur téléphone, garder un libellé court pour l'action de l'en-tête.
+- Jours, heures et état de fermeture publics : `useSchedule()` les donne dans la langue courante. Les libellés `title`, `label` et `dayName` de `/api/public/site` restent en français.
 
 ## Routing
 
 - File-based Nuxt routing under `app/pages/` with `@nuxtjs/i18n` (`prefix_except_default`, default `fr`, localized slugs via page meta).
 - Page en français seulement : `definePageMeta({ i18n: { locales: ['fr'] } })`, car `customRoutes: 'meta'` ignore `defineI18nRoute`. Les anciennes copies `/en`, `/es`, `/it` redirigent via `FRENCH_ONLY_PAGES` dans `nuxt.config.ts`.
 - Lien interne venu des données ou d'une prop : `useLocalizedHref()`, car `localePath()` rend une chaîne vide pour une page en français seulement.
+- `app/error.vue` (404, 500) est autonome : pas de gabarit ni de `useSite()`, qui peuvent être la cause de l'erreur.
 - `/atelier/**` routes are protected by `app/middleware/admin.ts` and rendered client-only (`ssr: false`); `/print/[modele]` serves `@page` print templates.
 
 ## Print (flyers, posters, visit cards)

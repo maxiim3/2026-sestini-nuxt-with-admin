@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { citySlug, getCityPageBySlug, getCityPages, officialCity } from '../../shared/domain/city'
+import { citySlug, getCityPageBySlug, getCityPages, missingCityPageError, officialCity } from '../../shared/domain/city'
 import { formatPrice } from '../../shared/domain/money'
 import { parseSettings } from '../../shared/domain/settings'
 import type { PublicSnapshot } from '../../server/services/catalog'
@@ -115,5 +115,12 @@ describe('city domain', () => {
     const pignanPage = pages.find(p => p.slug === 'pignan')!
     expect(pignanPage.title).toBe('Pizza au feu de bois à Pignan — Mich Pizza')
     expect(pignanPage.local.intro).toContain('Mich Pizza')
+  })
+})
+
+describe('page commune absente', () => {
+  it('répond 503 si les données du site n’ont pas été chargées, 404 sinon', () => {
+    expect(missingCityPageError(false).statusCode).toBe(503)
+    expect(missingCityPageError(true).statusCode).toBe(404)
   })
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getCityPageBySlug, getCityPages } from '~~/shared/domain/city'
+import { getCityPageBySlug, getCityPages, missingCityPageError } from '~~/shared/domain/city'
 
 definePageMeta({ i18n: { locales: ['fr'] } })
 
@@ -12,10 +12,7 @@ const closure = useClosure()
 const page = computed(() => (data.value ? getCityPageBySlug(slug.value, data.value) : undefined))
 
 if (!page.value) {
-  // Données indisponibles : surtout pas une 404, que le CDN et les robots retiendraient
-  throw createError(data.value
-    ? { statusCode: 404, statusMessage: 'Commune introuvable' }
-    : { statusCode: 503, statusMessage: 'Site momentanément indisponible' })
+  throw createError(missingCityPageError(Boolean(data.value)))
 }
 
 usePageSeo({

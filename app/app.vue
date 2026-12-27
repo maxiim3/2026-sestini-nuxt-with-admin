@@ -4,6 +4,7 @@
     :height="3"
   />
   <NuxtPwaManifest />
+  <NuxtRouteAnnouncer />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>

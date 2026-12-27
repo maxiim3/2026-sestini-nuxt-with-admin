@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import type { GoogleReviews } from '~~/shared/types/reviews'
+import type { GoogleReview, GoogleReviews } from '~~/shared/types/reviews'
 import { GOOGLE_REVIEW_URL } from '~~/shared/domain/constants'
 
+const { t, locale } = useI18n()
+const { ago } = useLocalized()
 const { features } = useSiteSettings()
 const { data } = await useFetch<GoogleReviews>('/api/public/reviews', {
   key: 'reviews',
@@ -9,6 +11,11 @@ const { data } = await useFetch<GoogleReviews>('/api/public/reviews', {
 })
 
 const reviews = computed(() => (features.value.reviews ? (data.value?.reviews ?? []) : []))
+
+/** Google rédige l'ancienneté en français ; les autres langues la calculent */
+function age(review: GoogleReview) {
+  return locale.value === 'fr' || !review.time ? review.relative_time_description : ago(review.time * 1000)
+}
 </script>
 
 <template>
@@ -22,7 +29,7 @@ const reviews = computed(() => (features.value.reviews ? (data.value?.reviews ??
         id="avis-title"
         light
       >
-        Ils se sont régalés
+        {{ t('home.reviews.title') }}
       </SiteProdSectionTitle>
     </div>
 
@@ -56,14 +63,14 @@ const reviews = computed(() => (features.value.reviews ? (data.value?.reviews ??
                 {{ review.author_name }}
               </p>
               <p class="text-sm font-light text-gray-600 xs:text-base">
-                {{ review.relative_time_description }}
+                {{ age(review) }}
               </p>
             </div>
           </div>
 
           <span
             class="flex items-center gap-1"
-            :aria-label="`${review.rating} sur 5 étoiles`"
+            :aria-label="t('home.reviews.rating', { rating: review.rating })"
           >
             <svg
               v-for="i in 5"
@@ -94,7 +101,7 @@ const reviews = computed(() => (features.value.reviews ? (data.value?.reviews ??
               rel="noopener noreferrer"
               class="inline-flex items-center rounded border border-prod-base-100/35 px-3 py-1 text-xs font-medium text-prod-base-100 opacity-75 transition hover:opacity-100"
             >
-              Afficher l'avis
+              {{ t('home.reviews.see') }}
             </a>
           </div>
         </div>
@@ -113,7 +120,7 @@ const reviews = computed(() => (features.value.reviews ? (data.value?.reviews ??
           aria-hidden="true"
           class="size-4 shrink-0"
         />
-        <span>Laisser un avis sur Google</span>
+        <span>{{ t('home.reviews.leave') }}</span>
       </a>
     </div>
   </section>

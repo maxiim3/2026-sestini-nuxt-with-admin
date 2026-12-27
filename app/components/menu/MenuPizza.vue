@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { DOUGH_ALLERGENS } from '~~/shared/domain/constants'
-import { formatPrice } from '~~/shared/domain/money'
 import type { SitePizza } from '~/composables/useSite'
 
 const props = defineProps<{ pizza: SitePizza }>()
 const { t } = useI18n()
-const { tr } = useLocalized()
+const { tr, price } = useLocalized()
 
 const avant = computed(() => props.pizza.avant.map(i => tr(i, 'name')))
 const apres = computed(() => props.pizza.apres.map(i => tr(i, 'name')))
@@ -37,7 +36,7 @@ const cookedIngredients = computed(() =>
         class="mx-2 flex-grow border border-dashed border-prod-base-100/60"
       />
       <span class="whitespace-nowrap font-inter font-semibold tabular-nums text-prod-primary-content">
-        {{ formatPrice(pizza.priceCents) }}
+        {{ price(pizza.priceCents) }}
       </span>
     </header>
 

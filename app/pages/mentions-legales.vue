@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import type { Locale } from '~~/shared/domain/constants'
 import { formatLegalPublisher } from '~~/shared/domain/legal'
 
 definePageMeta({
   i18n: { paths: { fr: '/mentions-legales', en: '/legal-notice', es: '/aviso-legal', it: '/note-legali' } },
 })
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { brand, contact } = useSiteSettings()
 
 const publisher = computed(() => formatLegalPublisher({
@@ -12,7 +13,7 @@ const publisher = computed(() => formatLegalPublisher({
   company: contact.value.company,
   siret: contact.value.siret,
   address: contact.value.address,
-}))
+}, locale.value as Locale))
 
 const phone = computed(() => contact.value.phone.trim())
 const email = computed(() => contact.value.email.trim())
@@ -30,7 +31,7 @@ useSeoMeta({ title: () => `${t('legal.title')} · ${brand.value.name}`, robots: 
       <div class="mt-10 space-y-8 leading-relaxed text-prod-primary/90">
         <section>
           <h2 class="mb-2 font-cinzel text-sm font-semibold uppercase tracking-widest text-coconut-200">
-            Éditeur
+            {{ t('legal.publisher') }}
           </h2>
           <p>{{ publisher.summary }}</p>
           <p
@@ -38,7 +39,7 @@ useSeoMeta({ title: () => `${t('legal.title')} · ${brand.value.name}`, robots: 
             class="mt-1"
           >
             <template v-if="phone">
-              Téléphone :
+              {{ t('legal.phone') }}
               <a
                 :href="contact.phoneHref"
                 class="font-medium text-coconut-200 underline underline-offset-4 hover:text-coconut-100"
@@ -48,7 +49,7 @@ useSeoMeta({ title: () => `${t('legal.title')} · ${brand.value.name}`, robots: 
               {{ ' ' }}
             </template>
             <template v-if="email">
-              E-mail :
+              {{ t('legal.email') }}
               <a
                 :href="`mailto:${email}`"
                 class="font-medium text-coconut-200 underline underline-offset-4 hover:text-coconut-100"
@@ -59,29 +60,29 @@ useSeoMeta({ title: () => `${t('legal.title')} · ${brand.value.name}`, robots: 
             v-if="publisher.address"
             class="mt-1 text-sm text-prod-primary/80"
           >
-            Siège social : {{ publisher.address }}.
+            {{ t('legal.address', { address: publisher.address }) }}
           </p>
         </section>
 
         <section>
           <h2 class="mb-2 font-cinzel text-sm font-semibold uppercase tracking-widest text-coconut-200">
-            Hébergement
+            {{ t('legal.hosting') }}
           </h2>
-          <p>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.</p>
+          <p>{{ t('legal.host') }}</p>
         </section>
 
         <section>
           <h2 class="mb-2 font-cinzel text-sm font-semibold uppercase tracking-widest text-coconut-200">
-            Crédits
+            {{ t('legal.credits') }}
           </h2>
-          <p>Design et développement : Maxime Tamburrini, Digital Solution Studio.</p>
+          <p>{{ t('legal.creditsText') }}</p>
         </section>
 
         <section>
           <h2 class="mb-2 font-cinzel text-sm font-semibold uppercase tracking-widest text-coconut-200">
-            Données personnelles
+            {{ t('legal.privacy') }}
           </h2>
-          <p>Ce site ne dépose aucun cookie publicitaire. La mesure d'audience (PostHog) fonctionne sans cookie et sans identifiant persistant.</p>
+          <p>{{ t('legal.privacyText') }}</p>
         </section>
       </div>
     </div>

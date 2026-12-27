@@ -1,15 +1,3 @@
-import { isSiteLive, LLMS_TXT_DISABLED, NOINDEX_ROBOTS_HEADER } from '../../shared/domain/indexation'
-import { llmsTxt } from '../services/seo'
+import { DEFAULT_LOCALE } from '../../shared/domain/constants'
 
-export default defineEventHandler(async (event) => {
-  setResponseHeader(event, 'Content-Type', 'text/plain; charset=utf-8')
-  const siteConfig = getSiteConfig(event)
-  if (!isSiteLive(process.env) || !siteConfig.indexable) {
-    setResponseHeader(event, 'Cache-Control', 'no-store')
-    setResponseHeader(event, 'X-Robots-Tag', NOINDEX_ROBOTS_HEADER)
-    return LLMS_TXT_DISABLED
-  }
-  setPublicCache(event)
-  const snap = await readPublicSnapshot()
-  return llmsTxt(snap, siteConfig.url ?? getRequestURL(event).origin)
-})
+export default defineEventHandler(event => sendLlmsTxt(event, DEFAULT_LOCALE))

@@ -208,12 +208,32 @@ describe('SEO & GEO services', () => {
     expect(txt).toContain(`${SITE_URL}/montpellier-et-alentours`)
   })
 
+  it('traduit /llms.txt et relie ses versions entre elles', () => {
+    const txt = llmsTxt(baseSnapshot, SITE_URL, 'en')
+    expect(txt).toContain('Last-Updated: 2026-11-28')
+    expect(txt).toContain('Tuesday, Saturday: Villeneuve-lès-Maguelone')
+    expect(txt).toContain('from 18:00')
+    expect(txt).toContain('do contain gluten')
+    expect(txt).toContain('[vegetarian · other allergens: Tree nuts]')
+    expect(txt).toContain(`${SITE_URL}/en/find-us`)
+    expect(txt).toContain(`[Français](${SITE_URL}/llms.txt), [Español](${SITE_URL}/es/llms.txt)`)
+    expect(txt).not.toMatch(/ :|dès|après cuisson|Boissons/)
+    expect(llmsTxt(baseSnapshot, SITE_URL)).toContain(`[English](${SITE_URL}/en/llms.txt)`)
+
+    const headings = (locale: 'fr' | 'en' | 'es' | 'it') => llmsTxt(baseSnapshot, SITE_URL, locale).match(/^(?:#+|- )/gm)
+    for (const locale of ['en', 'es', 'it'] as const) expect(headings(locale)).toEqual(headings('fr'))
+  })
+
   it('enrichit menuJsonLd avec Pizza du moment, suppléments, VegetarianDiet et inLanguage dynamique', () => {
     const frMenu = menuJsonLd(baseSnapshot, SITE_URL, 'fr')
     expect(frMenu.inLanguage).toBe('fr-FR')
 
     const enMenu = menuJsonLd(baseSnapshot, SITE_URL, 'en')
     expect(enMenu.inLanguage).toBe('en-GB')
+
+    expect(frMenu.url).toBe(`${SITE_URL}/la-carte`)
+    expect(enMenu.url).toBe(`${SITE_URL}/en/menu`)
+    expect(enMenu.hasMenuSection.map(s => s.name)).toEqual(['Pizza of the moment', 'Tomato-base pizzas', 'Extras', 'Drinks'])
 
     const sectionNames = frMenu.hasMenuSection.map(s => s.name)
     expect(sectionNames).toContain('Pizza du moment')

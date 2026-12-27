@@ -5,27 +5,59 @@
     "call": "Llamar",
     "callFull": "Llamar para pedir",
     "language": "Idioma",
-    "skip": "Ir al contenido"
-  },
-  "brand": {
-    "tagline": "Pizza al horno de leña",
-    "pitch": "Masa casera reposada varios días, ingredientes frescos, locales y de temporada, cocida al horno de leña delante de usted.",
-    "area": "Pignan · Vic-la-Gardiole · Villeneuve-lès-Maguelone"
+    "skip": "Ir al contenido",
+    "main": "Navegación principal",
+    "callBrand": "Llamar a {brand} al {phone}",
+    "home": {
+      "top": "Página",
+      "bottom": "de inicio"
+    },
+    "where": {
+      "top": "Dónde",
+      "bottom": "estamos"
+    },
+    "ourMenu": {
+      "top": "Nuestra",
+      "bottom": "carta"
+    },
+    "seeMenu": {
+      "top": "Ver",
+      "bottom": "la carta"
+    },
+    "locations": "Nuestras ubicaciones",
+    "whereTonight": "¿Dónde estamos esta noche?"
   },
   "tonight": {
     "from": "desde las {time}",
     "itinerary": "Cómo llegar",
-    "orderByPhone": "Pedidos por teléfono o directamente en el sitio",
     "openShort": "Abierto",
     "openNowLong": "Abierto ahora",
     "tonightFrom": "Esta noche desde las {time}",
     "closedTonight": "Cerrado esta noche",
     "closedShort": "Cerrado",
-    "backOn": "volvemos {day} en {place}"
+    "backOn": "volvemos {day} en {place}",
+    "fromStart": "Desde las {time}",
+    "closure": "Cierre excepcional",
+    "location": "Ubicación del camión esta noche",
+    "truckAt": "{day}, el camión está en {city}",
+    "reopening": "Reapertura",
+    "reopeningOn": "Reapertura el {day} desde las {time} en {city}",
+    "cityInfo": "Información y horarios en {city}",
+    "directionsTo": "Cómo llegar a {city} con Google Maps",
+    "closedOn": "Cerrado {days}."
   },
   "days": {
     "today": "Hoy",
-    "tomorrow": "Mañana"
+    "tomorrow": "Mañana",
+    "regular": {
+      "1": "los lunes",
+      "2": "los martes",
+      "3": "los miércoles",
+      "4": "los jueves",
+      "5": "los viernes",
+      "6": "los sábados",
+      "7": "los domingos"
+    }
   },
   "menu": {
     "title": "La carta",
@@ -96,7 +128,17 @@
     "rest": "el horno descansa",
     "more": "Ver las dos semanas siguientes",
     "less": "Ocultar",
-    "fromTime": "desde las {time}"
+    "fromTime": "desde las {time}",
+    "seoTitle": "Dónde estamos · {brand}",
+    "seoDescription": "Dónde está el camión {brand} cerca de Montpellier: Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone, martes–sábado desde las 18:00. Tel. {phone}.",
+    "intro": "Abrimos de martes a sábado. Seleccione un día para ver la ubicación y los horarios. La hora de cierre varía según la noche.",
+    "selectDay": "Seleccione un día para ver nuestras ubicaciones en el mapa",
+    "openDays": "Días de apertura",
+    "daySelected": "Ha seleccionado el {day}",
+    "dayChoice": "Dónde estamos el {day}",
+    "mapsHint": "Haga clic en «Cómo llegar» para abrirlo en Google Maps",
+    "weekHours": "Horarios de la semana",
+    "dayFrom": "desde las {time}:"
   },
   "allergens": {
     "gluten": "Gluten",
@@ -126,15 +168,20 @@
     "orderText": "Por teléfono o directamente en el sitio. Pago en efectivo o con tarjeta.",
     "findUs": "Encuéntranos",
     "planning": "Ver el calendario",
-    "design": "Diseño y desarrollo"
+    "design": "Diseño y desarrollo",
+    "rights": "Todos los derechos reservados.",
+    "announcement": "Ver el anuncio",
+    "craft": "Nuestro saber hacer",
+    "faq": "Preguntas frecuentes",
+    "surroundings": "Montpellier y alrededores",
+    "profile": "{network} de {name}",
+    "share": "Compartir",
+    "shareText": "Productos frescos, locales y de temporada"
   },
   "home": {
-    "heroLead": "Productos frescos, locales y de temporada, sobre una masa casera madurada de 24 a 72 horas.",
+    "heroLead": "De martes a sábado desde las 18:00 cerca de Montpellier: Pignan, Vic-la-Gardiole y Villeneuve-lès-Maguelone.",
     "seeMenu": "Ver la carta",
     "heroKicker": "Pizza al horno de leña · cerca de Montpellier",
-    "heroTitleStart": "La pizza",
-    "heroTitleMiddle": "al horno de",
-    "heroTitleEnd": "leña",
     "seasonTitle": "En la carta esta temporada",
     "allPizzas": "Toda la carta",
     "allPizzasHint": "Base de tomate, crema fresca y especiales",
@@ -153,13 +200,95 @@
     "compoOven": "Al horno",
     "compoAfter": "Después de hornear",
     "tonight": "esta noche",
-    "rest": "Descanso"
+    "rest": "Descanso",
+    "seoTitle": "{brand}, pizzas al horno de leña para llevar cerca de Montpellier",
+    "seoDescription": "Camión de pizzas al horno de leña cerca de Montpellier. Para llevar, martes–sábado por la noche, en Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
+    "heroTitle": "La pizza al horno de leña para llevar",
+    "locations": {
+      "top": "Nuestras",
+      "bottom": "ubicaciones"
+    },
+    "findTonight": {
+      "top": "Dónde estamos",
+      "bottom": "esta noche"
+    },
+    "whereTitle": "¿Dónde estamos?",
+    "takeaway": "Solo para llevar, con recogida en el sitio.",
+    "weekLocations": "Nuestras ubicaciones de la semana",
+    "steps": {
+      "title": "Pedir es muy sencillo",
+      "choose": {
+        "title": "Elija sus pizzas",
+        "text": "Con tomate, con crema fresca o especiales: toda la carta de temporada está en línea."
+      },
+      "order": {
+        "title": "Haga su pedido",
+        "text": "Por teléfono para ganar tiempo, o directamente en el sitio."
+      },
+      "collect": {
+        "title": "Recójalas en el sitio",
+        "text": "Venga a buscarlas a nuestra ubicación del día, recién salidas del horno de leña."
+      }
+    },
+    "reviews": {
+      "title": "Les ha encantado",
+      "rating": "{rating} de 5 estrellas",
+      "see": "Ver la reseña",
+      "leave": "Dejar una reseña en Google"
+    },
+    "why": {
+      "title": "El auténtico sabor de la pizza italiana",
+      "dough": {
+        "title": "Una masa que se toma su tiempo",
+        "text": "Fermenta varios días para lograr una textura tierna, aireada y crujiente."
+      },
+      "fire": {
+        "title": "Cocida al horno de leña",
+        "text": "Estirada a mano en la más pura tradición italiana, cocida en horno de leña."
+      },
+      "produce": {
+        "title": "Productos frescos y locales",
+        "text": "Ingredientes de temporada y productores locales para cada pizza."
+      }
+    },
+    "cta": {
+      "title": "¿Le apetece una pizza esta noche?",
+      "closedTitle": "Nos vemos pronto",
+      "text": "Llámenos para pedir con antelación, o venga directamente al sitio."
+    }
   },
   "legal": {
-    "title": "Aviso legal"
+    "title": "Aviso legal",
+    "publisher": "Editor",
+    "phone": "Teléfono:",
+    "email": "Correo electrónico:",
+    "address": "Domicilio social: {address}.",
+    "hosting": "Alojamiento",
+    "host": "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, Estados Unidos.",
+    "credits": "Créditos",
+    "creditsText": "Diseño y desarrollo: Maxime Tamburrini, Digital Solution Studio.",
+    "privacy": "Datos personales",
+    "privacyText": "Este sitio no instala ninguna cookie publicitaria. La medición de audiencia (PostHog) funciona sin cookies y sin identificador persistente."
   },
   "notice": {
-    "close": "Cerrar el mensaje"
+    "close": "Cerrar el mensaje",
+    "current": "Anuncio en curso",
+    "more": "Más información",
+    "closeBanner": "Cerrar el aviso",
+    "closeShort": "Cerrar",
+    "featured": "Pizza del momento: {name} ({price})",
+    "featuredMany": "Pizzas del momento: {name} (+{count})",
+    "featuredTitle": "Nuestra Pizza del momento",
+    "featuredTitleMany": "Nuestras pizzas del momento",
+    "base": "Base: {name}",
+    "baked": "Ingredientes horneados",
+    "afterBaking": "Ingredientes tras la cocción",
+    "photo": "Foto de {name}",
+    "where": {
+      "top": "Dónde",
+      "bottom": "estamos"
+    },
+    "menu": "La carta"
   },
   "intro": {
     "eyebrow": "NUEVO NOMBRE · MISMO HORNO DE LEÑA",
@@ -171,5 +300,25 @@
     "skip": "Saltar la animación",
     "close": "Cerrar el anuncio",
     "srSummary": "Nuevo nombre, mismo horno de leña. Sestini Pizza pasa a llamarse Mich Pizza. Encuentra tus pizzas favoritas de siempre, en tus ubicaciones de siempre. Único cambio en Villeneuve-lès-Maguelone: ahora los martes y sábados (cerrado domingos y lunes). Reapertura a principios de enero — ¡qué ganas de volver a veros!"
+  },
+  "newsletter": {
+    "title": "Siga las novedades del camión",
+    "text": "Reciba nuestras ubicaciones excepcionales, las cartas de temporada y las noticias sobre el traspaso del negocio.",
+    "label": "Su dirección de correo electrónico",
+    "placeholder": "nombre{'@'}email.com",
+    "sending": "Enviando…",
+    "submit": "Avísenme",
+    "success": "¡Gracias! Su dirección ha quedado registrada.",
+    "error": "No podemos registrar esta dirección de correo en este momento."
+  },
+  "error": {
+    "notFound": {
+      "title": "Página no encontrada",
+      "text": "Esta página no existe o ha cambiado de dirección."
+    },
+    "server": {
+      "title": "Se ha producido un problema",
+      "text": "Esta página no se puede mostrar por el momento. Inténtelo de nuevo en unos instantes."
+    }
   }
 }
