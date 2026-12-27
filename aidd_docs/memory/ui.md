@@ -8,7 +8,8 @@ Before designing or redesigning a public page, read [`docs/design-brief.md`](../
 - Self-hosted Fontsource fonts (`Inter Variable`, `Cinzel`, `Cinzel Decorative`) replace external font CDNs.
 - Reuse shared wrappers in `app/components/site/` (`ProdActionButton`, `ProdSectionTitle`, `TonightBanner`, `WelcomeModal`) and `app/components/admin/` (`AdminPage`, `Confirm`, `MediaPicker`, `TranslationsField`, `PublishBar`).
 - Track analytics declaratively with `data-track` attributes instead of calling `posthog.capture` directly (`scripts/check-vue-rules.mjs`).
-- Validate user inputs with Zod schemas (`shared/schemas.ts`) and keep all UI copy translated in `i18n/` (`fr`, `en`, `es`, `it`).
+- Validate user inputs with Zod schemas (`shared/schemas.ts`) and keep all UI copy translated in `i18n/` (`fr`, `en`, `es`, `it`); `test/unit/locales.test.ts` checks that the four files share the same keys.
+- Jours, heures et état de fermeture publics : `useSchedule()` les donne dans la langue courante. Les libellés `title`, `label` et `dayName` de `/api/public/site` restent en français.
 
 ## Routing
 

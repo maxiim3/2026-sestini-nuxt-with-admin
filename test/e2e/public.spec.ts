@@ -103,6 +103,15 @@ test('versions traduites', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', /en/)
   await page.goto('/it/dove-siamo')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/dove siamo/i)
+  await expect(page.locator('#horaires-semaine')).toHaveText('Orari della settimana')
+
+  // Mots du planning, calculés dans la langue de la page
+  for (const [path, day, from] of [['/en', 'Wednesday', 'From 18:00'], ['/es', 'miércoles', 'Desde las 18:00'], ['/it', 'mercoledì', 'Dalle 18:00']] as const) {
+    await page.goto(path)
+    await expect(page.locator('#ce-soir ul a[href="/pignan"]').first()).toContainText(day)
+    await expect(page.locator('#ce-soir ul a[href="/pignan"]').first()).toContainText(from)
+    await expect(page.locator('main')).not.toContainText(/Commander|Où nous trouver|Dès 18h|Fermé/)
+  }
 })
 
 test('nous trouver : planning et jamais d’heure de fermeture', async ({ page }) => {

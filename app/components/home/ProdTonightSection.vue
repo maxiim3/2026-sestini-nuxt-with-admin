@@ -1,21 +1,13 @@
 <script setup lang="ts">
-import { WEEKDAY_SLUGS } from '~~/shared/domain/constants'
-
 const { data } = useSite()
+const { t } = useI18n()
+const { tag } = useLocalized()
 const { contact } = useSiteSettings()
-
-/** Ce soir s'il reste du service, sinon le prochain jour ouvert */
-const nextOpening = computed(() => data.value?.nextOpening ?? null)
-const closure = computed(() => data.value?.closure ?? null)
-
-/** Semaine type (saison active, indépendante des vacances et exceptions) */
-const regularOpenDays = computed(() => data.value?.typicalWeek.days ?? [])
+const { closure, nextOpening, regularDays } = useSchedule()
 
 const closedDaysText = computed(() => {
-  const closed = (data.value?.typicalWeek.closedWeekdays ?? []).map(w => `le ${WEEKDAY_SLUGS[w]}`)
-  if (!closed.length) return ''
-  if (closed.length === 1) return `Fermé ${closed[0]}.`
-  return `Fermé ${closed.slice(0, -1).join(', ')} et ${closed.at(-1)}.`
+  const days = (data.value?.typicalWeek.closedWeekdays ?? []).map(w => t(`days.regular.${w}`))
+  return days.length ? t('tonight.closedOn', { days: new Intl.ListFormat(tag.value).format(days) }) : ''
 })
 </script>
 
@@ -30,11 +22,11 @@ const closedDaysText = computed(() => {
         id="ce-soir-title"
         light
       >
-        Où nous trouver ?
+        {{ t('home.whereTitle') }}
       </SiteProdSectionTitle>
 
       <p class="mx-4 text-center text-base md:text-lg">
-        Vente à emporter uniquement, à retirer sur place.
+        {{ t('home.takeaway') }}
       </p>
 
       <div
@@ -42,7 +34,7 @@ const closedDaysText = computed(() => {
         class="w-full max-w-2xl border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-6 text-center text-prod-primary"
       >
         <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#e0aa3e]">
-          Fermeture exceptionnelle
+          {{ t('tonight.closure') }}
         </p>
         <p class="mt-2 font-cinzel text-xl font-bold uppercase text-coconut-200 md:text-2xl">
           {{ closure.title }}
@@ -58,7 +50,7 @@ const closedDaysText = computed(() => {
           class="mt-5 border-t border-[#f9efd9]/15 pt-4"
         >
           <p class="text-xs font-semibold uppercase tracking-wide text-[#e0aa3e]">
-            Réouverture
+            {{ t('tonight.reopening') }}
           </p>
           <p class="mt-1 font-cinzel text-lg font-bold uppercase text-prod-primary md:text-xl">
             {{ nextOpening.label }} ·
@@ -73,7 +65,7 @@ const closedDaysText = computed(() => {
             <template v-if="nextOpening.location.name">
               {{ nextOpening.location.name }} ·
             </template>
-            {{ nextOpening.location.address }} · Dès {{ nextOpening.openingLabel }}
+            {{ nextOpening.location.address }} · {{ t('tonight.fromStart', { time: nextOpening.openingLabel }) }}
           </p>
         </div>
       </div>
@@ -100,7 +92,7 @@ const closedDaysText = computed(() => {
           <li>{{ nextOpening.location.address }}</li>
           <li>{{ nextOpening.location.zip }} {{ nextOpening.city }}</li>
           <li class="font-semibold text-prod-accent">
-            Dès {{ nextOpening.openingLabel }}
+            {{ t('tonight.fromStart', { time: nextOpening.openingLabel }) }}
           </li>
         </ul>
       </div>
@@ -116,7 +108,7 @@ const closedDaysText = computed(() => {
           track="call_clicked"
           placement="ce-soir"
         >
-          Appeler
+          {{ t('nav.call') }}
           <br>
           {{ contact.phone }}
         </SiteProdActionButton>
@@ -131,7 +123,7 @@ const closedDaysText = computed(() => {
           :city="nextOpening.city"
           external
         >
-          Itinéraire
+          {{ t('tonight.itinerary') }}
           <br>
           Google Maps
         </SiteProdActionButton>
@@ -139,11 +131,11 @@ const closedDaysText = computed(() => {
 
       <div class="w-full">
         <p class="text-center text-2xs sm:text-xs">
-          Nos emplacements de la semaine
+          {{ t('home.weekLocations') }}
         </p>
         <ul class="mt-4 flex flex-wrap items-stretch justify-center gap-3">
           <li
-            v-for="item in regularOpenDays"
+            v-for="item in regularDays"
             :key="item.weekday"
           >
             <NuxtLink
@@ -155,7 +147,7 @@ const closedDaysText = computed(() => {
             >
               <span class="text-sm font-semibold uppercase md:text-base">{{ item.dayName }}</span>
               <span class="text-xs">{{ item.city }}</span>
-              <span class="text-xs font-semibold">Dès {{ item.openingLabel }}</span>
+              <span class="text-xs font-semibold">{{ t('tonight.fromStart', { time: item.openingLabel }) }}</span>
             </NuxtLink>
           </li>
         </ul>

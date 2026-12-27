@@ -18,9 +18,14 @@ test('annonce : ses boutons mènent quelque part dans chaque langue', async ({ p
   try {
     expect(modal.title).toBe('Annonce e2e')
     await page.addInitScript(() => localStorage.setItem('mich:intro-rebrand:v1', JSON.stringify({ views: 99 })))
-    for (const [home, menu] of [['/', '/la-carte'], ['/en', '/en/menu'], ['/es', '/es/carta'], ['/it', '/it/menu']] as const) {
+    for (const [home, menu, banner, more] of [
+      ['/', '/la-carte', 'Annonce en cours', 'En savoir plus'],
+      ['/en', '/en/menu', 'Current announcement', 'Find out more'],
+      ['/es', '/es/carta', 'Anuncio en curso', 'Más información'],
+      ['/it', '/it/menu', 'Annuncio in corso', 'Scopri di più'],
+    ] as const) {
       await page.goto(home, { waitUntil: 'networkidle' })
-      await page.getByRole('region', { name: 'Annonce en cours' }).getByRole('button', { name: 'En savoir plus' }).click()
+      await page.getByRole('region', { name: banner }).getByRole('button', { name: more }).click()
       for (const [i, href] of [menu, '/faq?source=annonce', '/pignan', 'tel:+33788529178'].entries()) {
         const button = page.getByRole('dialog').getByText(ctas[i]!.label, { exact: true })
         await expect(button, `${home} ${href}`).toHaveAttribute('href', href)

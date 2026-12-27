@@ -215,6 +215,10 @@ describe('SEO & GEO services', () => {
     const enMenu = menuJsonLd(baseSnapshot, SITE_URL, 'en')
     expect(enMenu.inLanguage).toBe('en-GB')
 
+    expect(frMenu.url).toBe(`${SITE_URL}/la-carte`)
+    expect(enMenu.url).toBe(`${SITE_URL}/en/menu`)
+    expect(enMenu.hasMenuSection.map(s => s.name)).toEqual(['Pizza of the moment', 'Tomato-base pizzas', 'Extras', 'Drinks'])
+
     const sectionNames = frMenu.hasMenuSection.map(s => s.name)
     expect(sectionNames).toContain('Pizza du moment')
     expect(sectionNames).toContain('Pizzas rouges')

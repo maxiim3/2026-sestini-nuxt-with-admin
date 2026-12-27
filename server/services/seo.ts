@@ -1,20 +1,15 @@
 import { citySlug, getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
-import { ALLERGEN_LABELS, DOUGH_ALLERGENS, GOOGLE_REVIEW_URL, type Locale } from '../../shared/domain/constants'
+import { ALLERGEN_LABELS, DOUGH_ALLERGENS, GOOGLE_REVIEW_URL, LANGUAGE_TAGS, type Locale } from '../../shared/domain/constants'
 import { ALCOHOL_LEGAL_NOTICE_FR } from '../../shared/domain/faq'
 import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
 import { parisDay } from '../../shared/domain/dates'
 import { formatPrice, priceRange } from '../../shared/domain/money'
 import { type ScheduleLocation, specialHours, type TypicalDay, type TypicalGroup } from '../../shared/domain/schedule'
+import { translated } from '../../shared/domain/i18n'
 import type { PizzaView, PublicSnapshot } from './catalog'
+import { menuText, PAGE_PATHS } from './seo-text'
 
 const SCHEMA_DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-const LOCALE_LANGUAGE_TAGS: Record<Locale, string> = {
-  fr: 'fr-FR',
-  en: 'en-GB',
-  es: 'es-ES',
-  it: 'it-IT',
-}
 
 const NEIGHBORING_AREA_SERVED = [
   'Montpellier',
@@ -191,16 +186,16 @@ export function cityPageJsonLd(page: CityPageData, _snap: PublicSnapshot, siteUr
   }
 }
 
-function pizzaMenuItem(pizza: PizzaView) {
+function pizzaMenuItem(pizza: PizzaView, locale: Locale) {
   const description = [
-    pizza.baseLabel,
-    ...pizza.avant.map(i => i.name),
-    ...pizza.apres.map(i => i.name),
+    translated(pizza, 'baseLabel', locale),
+    ...pizza.avant.map(i => translated(i, 'name', locale)),
+    ...pizza.apres.map(i => translated(i, 'name', locale)),
   ].filter(Boolean).join(', ')
 
   return {
     '@type': 'MenuItem',
-    'name': pizza.name,
+    'name': translated(pizza, 'name', locale),
     ...(description ? { description } : {}),
     ...(pizza.tags.vegetarian ? { suitableForDiet: 'https://schema.org/VegetarianDiet' } : {}),
     'offers': { '@type': 'Offer', 'price': (pizza.priceCents / 100).toFixed(2), 'priceCurrency': 'EUR' },
@@ -215,43 +210,38 @@ export function menuJsonLd(snap: PublicSnapshot, siteUrl: string, locale: Locale
     'offers': { '@type': 'Offer', 'price': (cents / 100).toFixed(2), 'priceCurrency': 'EUR' },
   })
 
-  const sectionNames: Record<'rouges' | 'blanches' | 'speciales', string> = {
-    rouges: 'Pizzas rouges',
-    blanches: 'Pizzas blanches',
-    speciales: 'Pizzas spéciales',
-  }
-
+  const text = menuText(locale)
   const sections = [
     ...(snap.featured.length
       ? [{
-          name: snap.featured.length > 1 ? 'Pizzas du moment' : 'Pizza du moment',
-          items: snap.featured.map(f => pizzaMenuItem(f.pizza)),
+          name: snap.featured.length > 1 ? text.featuredMany : text.featured,
+          items: snap.featured.map(f => pizzaMenuItem(f.pizza, locale)),
         }]
       : []),
     ...(snap.menu?.sections ?? []).map(s => ({
-      name: sectionNames[s.section],
-      items: s.pizzas.map(pizzaMenuItem),
+      name: text.sections[s.section],
+      items: s.pizzas.map(p => pizzaMenuItem(p, locale)),
     })),
     ...(snap.supplements.length
       ? [{
-          name: 'Suppléments',
-          items: snap.supplements.map(supp => simpleItem(supp.label, supp.priceCents)),
+          name: text.supplements,
+          items: snap.supplements.map(supp => simpleItem(translated(supp, 'label', locale), supp.priceCents)),
         }]
       : []),
     {
-      name: 'Boissons',
-      items: snap.drinks.map(d => simpleItem(`${d.name}${d.volume ? ` ${d.volume}` : ''}`, d.priceCents)),
+      name: text.drinks,
+      items: snap.drinks.map(d => simpleItem(`${translated(d, 'name', locale)}${d.volume ? ` ${d.volume}` : ''}`, d.priceCents)),
     },
   ].filter(s => s.items.length)
 
-  const brand = snap.settings['site.brand']
+  const url = `${siteUrl}${PAGE_PATHS[locale].menu}`
   return {
     '@context': 'https://schema.org',
     '@type': 'Menu',
-    '@id': `${siteUrl}/la-carte#menu`,
-    'name': snap.menu ? `La carte ${snap.menu.name}` : `La carte ${brand.name}`,
-    'url': `${siteUrl}/la-carte`,
-    'inLanguage': LOCALE_LANGUAGE_TAGS[locale] ?? 'fr-FR',
+    '@id': `${url}#menu`,
+    'name': `${text.title} ${snap.menu ? translated(snap.menu, 'name', locale) : snap.settings['site.brand'].name}`,
+    'url': url,
+    'inLanguage': LANGUAGE_TAGS[locale],
     'offeredBy': { '@id': `${siteUrl}/#restaurant` },
     'hasMenuSection': sections.map(s => ({ '@type': 'MenuSection', 'name': s.name, 'hasMenuItem': s.items })),
   }

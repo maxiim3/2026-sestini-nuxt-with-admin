@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { citySlug, officialCity } from '~~/shared/domain/city'
-import type { Weekday } from '~~/shared/domain/constants'
+import { WEEKDAY_SLUGS, type Weekday } from '~~/shared/domain/constants'
 
 definePageMeta({
   i18n: { paths: { fr: '/nous-trouver', en: '/find-us', es: '/encuentranos', it: '/dove-siamo' } },
@@ -14,16 +14,15 @@ const router = useRouter()
 const { brand, contact } = useSiteSettings()
 
 usePageSeo({
-  title: () => (t('findUs.title') === 'Nous trouver' ? 'Nous trouver : emplacements et horaires du camion pizza' : `${t('findUs.title')} · ${brand.value.name}`),
-  description: () => `Où trouver le camion pizza au feu de bois ${brand.value.name} ce soir près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone, du mardi au samedi à partir de 18h. Commande par téléphone au ${contact.value.phone}.`,
+  title: () => t('findUs.seoTitle', { brand: brand.value.name }),
+  description: () => t('findUs.seoDescription', { brand: brand.value.name, phone: contact.value.phone }),
   og: 'nous-trouver',
   canonicalPath: '/nous-trouver',
 })
 
-/** Jours d'ouverture de la semaine type (saison active, indépendante des vacances et exceptions) */
-const regularDays = computed(() => (data.value?.typicalWeek.days ?? []).map(day => ({ ...day, daySlug: day.dayName })))
-const closure = computed(() => data.value?.closure ?? null)
-const nextOpening = computed(() => data.value?.nextOpening ?? null)
+const { closure, nextOpening, regularDays: typicalDays } = useSchedule()
+/** `daySlug` reste en français dans toutes les langues : il sert aux adresses `?day=` et à l'audience */
+const regularDays = computed(() => typicalDays.value.map(day => ({ ...day, daySlug: WEEKDAY_SLUGS[day.weekday] })))
 
 const todayWeekday = computed(() => data.value?.tonight.today.weekday as Weekday | undefined)
 const selectedSlug = ref<string>('')
@@ -64,16 +63,16 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
     </SiteProdSectionTitle>
 
     <p class="mx-4 max-w-2xl text-center text-base md:text-lg">
-      Nous sommes ouverts du mardi au samedi. Sélectionnez un jour pour voir l'emplacement et les horaires. L'heure de fin de service varie selon les soirs.
+      {{ t('findUs.intro') }}
     </p>
 
     <aside
       v-if="closure"
-      aria-label="Fermeture exceptionnelle"
+      :aria-label="t('tonight.closure')"
       class="w-full max-w-2xl border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-4 text-left text-prod-primary"
     >
       <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#e0aa3e]">
-        Fermeture exceptionnelle
+        {{ t('tonight.closure') }}
       </p>
       <p class="mt-1 font-cinzel text-base font-bold uppercase text-coconut-200 sm:text-lg">
         {{ closure.title }}
@@ -84,18 +83,28 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
       >
         {{ closure.note }}
       </p>
-      <p
+      <i18n-t
         v-if="nextOpening"
+        keypath="tonight.reopeningOn"
+        scope="global"
+        tag="p"
         class="mt-2 text-sm text-prod-primary/90"
       >
-        Réouverture {{ nextOpening.label.toLowerCase() }} dès {{ nextOpening.openingLabel }} à
-        <NuxtLink
-          :to="`/${nextOpening.citySlug}`"
-          class="font-semibold text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 hover:text-coconut-100"
-        >
-          {{ nextOpening.city }}
-        </NuxtLink>
-      </p>
+        <template #day>
+          {{ nextOpening.labelInSentence }}
+        </template>
+        <template #time>
+          {{ nextOpening.openingLabel }}
+        </template>
+        <template #city>
+          <NuxtLink
+            :to="`/${nextOpening.citySlug}`"
+            class="font-semibold text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 hover:text-coconut-100"
+          >
+            {{ nextOpening.city }}
+          </NuxtLink>
+        </template>
+      </i18n-t>
     </aside>
 
     <Icon
@@ -106,11 +115,11 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
 
     <article class="flex w-full max-w-4xl flex-col items-center gap-6">
       <p class="text-center text-xs">
-        Sélectionner un jour pour visualiser sur la carte nos emplacements
+        {{ t('findUs.selectDay') }}
       </p>
 
       <section
-        aria-label="Jours d'ouverture"
+        :aria-label="t('findUs.openDays')"
         class="mx-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
       >
         <button
@@ -118,7 +127,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           :key="item.daySlug"
           type="button"
           :aria-pressed="selectedDay?.daySlug === item.daySlug"
-          :aria-label="selectedDay?.daySlug === item.daySlug ? `Vous avez sélectionné ${item.daySlug}` : `Nous trouver les ${item.daySlug}`"
+          :aria-label="selectedDay?.daySlug === item.daySlug ? t('findUs.daySelected', { day: item.dayName }) : t('findUs.dayChoice', { day: item.dayName })"
           class="prod-pop select-none rounded-lg border border-prod-base-100 px-3 py-2 text-sm font-semibold uppercase transition-colors xs:text-base md:text-lg"
           :class="selectedDay?.daySlug === item.daySlug ? 'cursor-default bg-prod-base-100 text-prod-primary' : 'bg-transparent text-prod-base-100 hover:bg-prod-base-200 hover:text-prod-primary'"
           :style="{ animationDelay: `${idx * 60}ms` }"
@@ -126,7 +135,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           :data-track-day="item.daySlug"
           @click="selectDay(item.daySlug)"
         >
-          {{ item.daySlug }}
+          {{ item.dayName }}
         </button>
       </section>
 
@@ -147,7 +156,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           <li>{{ selectedDay.location.address }}</li>
           <li>{{ selectedDay.location.zip }} {{ selectedDay.city }}</li>
           <li class="mt-1 font-semibold text-prod-accent">
-            Dès {{ selectedDay.openingLabel }}
+            {{ t('tonight.fromStart', { time: selectedDay.openingLabel }) }}
           </li>
         </ul>
 
@@ -162,7 +171,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
             track="call_clicked"
             placement="nous-trouver"
           >
-            Appeler
+            {{ t('nav.call') }}
             <br>
             {{ contact.phone }}
           </SiteProdActionButton>
@@ -176,7 +185,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
             :city="selectedDay.city"
             external
           >
-            Itinéraire
+            {{ t('tonight.itinerary') }}
             <br>
             Google Maps
           </SiteProdActionButton>
@@ -186,7 +195,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           v-if="!closure"
           class="text-center text-xs"
         >
-          Cliquez sur l'itinéraire ci-dessus pour ouvrir dans Google Maps
+          {{ t('findUs.mapsHint') }}
         </p>
 
         <div class="aspect-square w-full max-w-4xl overflow-hidden rounded-lg border border-prod-base-100/20 bg-prod-base-300/20 md:aspect-[16/10]">
@@ -210,7 +219,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
         id="horaires-semaine"
         class="mb-3 font-cinzel text-lg font-semibold uppercase md:text-xl"
       >
-        Horaires de la semaine
+        {{ t('findUs.weekHours') }}
       </h2>
 
       <ol class="flex flex-col gap-2 text-sm md:text-base">
@@ -220,7 +229,7 @@ const listedDays = computed(() => (showExtended.value ? upcomingOpenDays.value :
           class="border-b border-prod-base-100/15 py-2"
         >
           <span class="font-semibold capitalize">{{ date(d.date, { weekday: 'long', day: 'numeric', month: 'short' }) }}</span>
-          dès {{ hour(d.opensAt) }} :
+          {{ t('findUs.dayFrom', { time: hour(d.opensAt) }) }}
           <NuxtLink
             v-if="d.location"
             :to="`/${citySlug(d.location.city)}`"

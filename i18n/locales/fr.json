@@ -5,27 +5,59 @@
     "call": "Appeler",
     "callFull": "Appeler pour commander",
     "language": "Langue",
-    "skip": "Aller au contenu"
-  },
-  "brand": {
-    "tagline": "La pizza au feu de bois",
-    "pitch": "Pâte maison reposée plusieurs jours, produits frais, locaux et de saison, cuite au feu de bois devant vous.",
-    "area": "Pignan · Vic-la-Gardiole · Villeneuve-lès-Maguelone"
+    "skip": "Aller au contenu",
+    "main": "Navigation principale",
+    "callBrand": "Appeler {brand} au {phone}",
+    "home": {
+      "top": "Page",
+      "bottom": "d'accueil"
+    },
+    "where": {
+      "top": "Nous",
+      "bottom": "trouver"
+    },
+    "ourMenu": {
+      "top": "Notre",
+      "bottom": "carte"
+    },
+    "seeMenu": {
+      "top": "Voir",
+      "bottom": "la carte"
+    },
+    "locations": "Nos emplacements",
+    "whereTonight": "Où ce soir ?"
   },
   "tonight": {
     "from": "dès {time}",
     "itinerary": "Itinéraire",
-    "orderByPhone": "Commande par téléphone ou directement sur place",
     "openShort": "Ouvert",
     "openNowLong": "Ouvert en ce moment",
     "tonightFrom": "Ce soir dès {time}",
     "closedTonight": "Fermé ce soir",
     "closedShort": "Fermé",
-    "backOn": "retour {day} à {place}"
+    "backOn": "retour {day} à {place}",
+    "fromStart": "Dès {time}",
+    "closure": "Fermeture exceptionnelle",
+    "location": "Emplacement du camion ce soir",
+    "truckAt": "{day}, le camion est à {city}",
+    "reopening": "Réouverture",
+    "reopeningOn": "Réouverture {day} dès {time} à {city}",
+    "cityInfo": "Infos et horaires à {city}",
+    "directionsTo": "Itinéraire Google Maps vers {city}",
+    "closedOn": "Fermé {days}."
   },
   "days": {
     "today": "Aujourd'hui",
-    "tomorrow": "Demain"
+    "tomorrow": "Demain",
+    "regular": {
+      "1": "le lundi",
+      "2": "le mardi",
+      "3": "le mercredi",
+      "4": "le jeudi",
+      "5": "le vendredi",
+      "6": "le samedi",
+      "7": "le dimanche"
+    }
   },
   "menu": {
     "title": "La carte",
@@ -96,7 +128,17 @@
     "rest": "le four se repose",
     "more": "Voir les deux semaines suivantes",
     "less": "Masquer",
-    "fromTime": "dès {time}"
+    "fromTime": "dès {time}",
+    "seoTitle": "Nous trouver : emplacements et horaires du camion pizza",
+    "seoDescription": "Où trouver le camion pizza au feu de bois {brand} ce soir près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone, du mardi au samedi à partir de 18h. Commande par téléphone au {phone}.",
+    "intro": "Nous sommes ouverts du mardi au samedi. Sélectionnez un jour pour voir l'emplacement et les horaires. L'heure de fin de service varie selon les soirs.",
+    "selectDay": "Sélectionner un jour pour visualiser sur la carte nos emplacements",
+    "openDays": "Jours d'ouverture",
+    "daySelected": "Vous avez sélectionné {day}",
+    "dayChoice": "Nous trouver les {day}",
+    "mapsHint": "Cliquez sur l'itinéraire ci-dessus pour ouvrir dans Google Maps",
+    "weekHours": "Horaires de la semaine",
+    "dayFrom": "dès {time} :"
   },
   "allergens": {
     "gluten": "Gluten",
@@ -126,15 +168,20 @@
     "orderText": "Par téléphone ou directement sur place. Paiement en espèces ou par carte bancaire.",
     "findUs": "Nous trouver",
     "planning": "Voir le planning",
-    "design": "Design et développement"
+    "design": "Design et développement",
+    "rights": "Tous droits réservés.",
+    "announcement": "Voir l'annonce",
+    "craft": "Notre savoir-faire",
+    "faq": "FAQ",
+    "surroundings": "Montpellier & alentours",
+    "profile": "{network} de {name}",
+    "share": "Partager",
+    "shareText": "Des produits frais, locaux et de saison"
   },
   "home": {
-    "heroLead": "Des produits frais, locaux et de saison, sur une pâte maison maturée de 24 à 72 heures.",
+    "heroLead": "Du mardi au samedi dès 18h près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.",
     "seeMenu": "Voir la carte",
     "heroKicker": "Pizza au feu de bois · près de Montpellier",
-    "heroTitleStart": "La pizza",
-    "heroTitleMiddle": "au feu de",
-    "heroTitleEnd": "bois",
     "seasonTitle": "À la carte cette saison",
     "allPizzas": "Toute la carte",
     "allPizzasHint": "Base tomate, crème fraîche et spéciales",
@@ -153,13 +200,95 @@
     "compoOven": "Au four",
     "compoAfter": "Après cuisson",
     "tonight": "ce soir",
-    "rest": "Repos"
+    "rest": "Repos",
+    "seoTitle": "{brand}, pizzas au feu de bois à emporter près de Montpellier",
+    "seoDescription": "Camion pizza au feu de bois près de Montpellier, produits frais, locaux. À emporter mardi–samedi soir à Pignan, Vic-la-Gardiole, Villeneuve-lès-Maguelone.",
+    "heroTitle": "La pizza au feu de bois à emporter",
+    "locations": {
+      "top": "Nos",
+      "bottom": "emplacements"
+    },
+    "findTonight": {
+      "top": "Nous trouver",
+      "bottom": "ce soir"
+    },
+    "whereTitle": "Où nous trouver ?",
+    "takeaway": "Vente à emporter uniquement, à retirer sur place.",
+    "weekLocations": "Nos emplacements de la semaine",
+    "steps": {
+      "title": "Commander, c'est simple",
+      "choose": {
+        "title": "Choisissez vos pizzas",
+        "text": "Rouges, blanches ou spéciales : toute la carte de saison est en ligne."
+      },
+      "order": {
+        "title": "Commandez",
+        "text": "Par téléphone pour gagner du temps, ou directement sur place."
+      },
+      "collect": {
+        "title": "Récupérez-les sur place",
+        "text": "Venez les chercher à notre emplacement du jour, tout juste sorties du four à bois."
+      }
+    },
+    "reviews": {
+      "title": "Ils se sont régalés",
+      "rating": "{rating} sur 5 étoiles",
+      "see": "Afficher l'avis",
+      "leave": "Laisser un avis sur Google"
+    },
+    "why": {
+      "title": "Le vrai goût de la pizza italienne",
+      "dough": {
+        "title": "Une pâte qui prend son temps",
+        "text": "Elle lève plusieurs jours pour une texture moelleuse, aérienne et croustillante."
+      },
+      "fire": {
+        "title": "Cuite au feu de bois",
+        "text": "Façonnée à la main dans la pure tradition italienne, cuite au four à bois."
+      },
+      "produce": {
+        "title": "Des produits frais et locaux",
+        "text": "Des ingrédients de saison et des producteurs locaux pour chaque garniture."
+      }
+    },
+    "cta": {
+      "title": "Une envie de pizza ce soir ?",
+      "closedTitle": "On se retrouve bientôt",
+      "text": "Appelez-nous pour commander à l'avance, ou passez directement sur place."
+    }
   },
   "legal": {
-    "title": "Mentions légales"
+    "title": "Mentions légales",
+    "publisher": "Éditeur",
+    "phone": "Téléphone :",
+    "email": "E-mail :",
+    "address": "Siège social : {address}.",
+    "hosting": "Hébergement",
+    "host": "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.",
+    "credits": "Crédits",
+    "creditsText": "Design et développement : Maxime Tamburrini, Digital Solution Studio.",
+    "privacy": "Données personnelles",
+    "privacyText": "Ce site ne dépose aucun cookie publicitaire. La mesure d'audience (PostHog) fonctionne sans cookie et sans identifiant persistant."
   },
   "notice": {
-    "close": "Fermer le message"
+    "close": "Fermer le message",
+    "current": "Annonce en cours",
+    "more": "En savoir plus",
+    "closeBanner": "Fermer le bandeau",
+    "closeShort": "Fermer",
+    "featured": "Pizza du moment : {name} ({price})",
+    "featuredMany": "Pizzas du moment : {name} (+{count})",
+    "featuredTitle": "Notre Pizza du moment",
+    "featuredTitleMany": "Nos pizzas du moment",
+    "base": "Base {name}",
+    "baked": "Ingrédients cuits",
+    "afterBaking": "Ingrédients après cuisson",
+    "photo": "Photo de {name}",
+    "where": {
+      "top": "Nous",
+      "bottom": "Trouver"
+    },
+    "menu": "La Carte"
   },
   "intro": {
     "eyebrow": "NOUVEAU NOM · MÊME FEU DE BOIS",
@@ -171,5 +300,15 @@
     "skip": "Passer l'animation",
     "close": "Fermer l'annonce",
     "srSummary": "Nouveau nom, même feu de bois. Sestini Pizza devient Mich Pizza. Retrouvez vos pizzas préférées habituelles, à vos emplacements habituels. Seul changement à Villeneuve-lès-Maguelone : désormais le mardi et le samedi (fermé le dimanche et le lundi). Réouverture début janvier — on a hâte de vous retrouver !"
+  },
+  "newsletter": {
+    "title": "Suivre les actualités du camion",
+    "text": "Recevez nos emplacements exceptionnels, les cartes de saison et les nouvelles de la reprise.",
+    "label": "Votre adresse e-mail",
+    "placeholder": "votre{'@'}email.fr",
+    "sending": "Envoi…",
+    "submit": "M’informer",
+    "success": "Merci ! Votre adresse est bien enregistrée.",
+    "error": "Impossible d'enregistrer cette adresse e-mail pour le moment."
   }
 }

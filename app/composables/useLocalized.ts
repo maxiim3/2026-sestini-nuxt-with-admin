@@ -1,13 +1,11 @@
 import { formatHour } from '~~/shared/domain/dates'
-import type { Locale } from '~~/shared/domain/constants'
+import { LANGUAGE_TAGS, type Locale } from '~~/shared/domain/constants'
 import { translated, type Translations } from '~~/shared/domain/i18n'
-
-const TAGS: Record<Locale, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', it: 'it-IT' }
 
 /** Aides de formatage selon la langue courante (contenus traduits, prix, dates, heures) */
 export function useLocalized() {
   const { locale, t } = useI18n()
-  const tag = computed(() => TAGS[locale.value as Locale] ?? 'fr-FR')
+  const tag = computed(() => LANGUAGE_TAGS[locale.value as Locale] ?? LANGUAGE_TAGS.fr)
 
   function tr<T extends Record<string, unknown> & { i18n?: Translations | null }, K extends keyof T & string>(entity: T, field: K): T[K] {
     return translated(entity, field, locale.value as Locale)
@@ -43,5 +41,12 @@ export function useLocalized() {
     return date(iso)
   }
 
-  return { tr, price, hour, date, relativeDay, tag }
+  /** « 2 weeks ago » : ancienneté d'un instant, dans la plus grande unité entière */
+  function ago(ms: number): string {
+    const days = Math.max(0, Math.floor((Date.now() - ms) / 86_400_000))
+    const [size, unit] = ([[365, 'year'], [30, 'month'], [7, 'week'], [1, 'day']] as const).find(([length]) => days >= length) ?? [1, 'day']
+    return new Intl.RelativeTimeFormat(tag.value, { numeric: 'auto' }).format(-Math.floor(days / size), unit)
+  }
+
+  return { tr, price, hour, date, relativeDay, ago, tag }
 }

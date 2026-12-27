@@ -3,6 +3,8 @@ export type Locale = (typeof LOCALES)[number]
 export const DEFAULT_LOCALE: Locale = 'fr'
 export const TRANSLATED_LOCALES = LOCALES.filter(l => l !== DEFAULT_LOCALE) as Exclude<Locale, 'fr'>[]
 
+export const LANGUAGE_TAGS: Record<Locale, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', it: 'it-IT' }
+
 export const TIMEZONE = 'Europe/Paris'
 
 /** Jours ISO : 1 = lundi … 7 = dimanche */

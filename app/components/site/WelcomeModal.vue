@@ -2,6 +2,7 @@
 import { formatPrice } from '~~/shared/domain/money'
 
 const { data } = useSite()
+const { t } = useI18n()
 const { tr } = useLocalized()
 const { introPlayedThisVisit, hasPlayedIntroThisVisit } = useIntroGate()
 const localePath = useLocalePath()
@@ -35,9 +36,9 @@ const bannerSummary = computed(() => {
   if (showFeatured.value && featured.value[0]) {
     const firstName = tr(featured.value[0].pizza, 'name')
     if (featured.value.length > 1) {
-      return `Pizzas du moment : ${firstName} (+${featured.value.length - 1})`
+      return t('notice.featuredMany', { name: firstName, count: featured.value.length - 1 })
     }
-    return `Pizza du moment : ${firstName} (${formatPrice(featured.value[0].pizza.priceCents)})`
+    return t('notice.featured', { name: firstName, price: formatPrice(featured.value[0].pizza.priceCents) })
   }
   if (modal.value) {
     return tr(modal.value, 'title')
@@ -196,7 +197,7 @@ const bodyParagraphs = computed(() => {
     v-if="hasContent && bannerVisible"
     v-show="!open"
     role="region"
-    aria-label="Annonce en cours"
+    :aria-label="t('notice.current')"
     class="pointer-events-none fixed inset-x-0 top-14 z-30 px-3 pt-2 md:top-16"
   >
     <div class="pointer-events-auto mx-auto flex max-w-3xl items-center justify-between gap-2 rounded-full border border-coconut-300/35 bg-prod-base-200/95 px-3 py-1.5 text-xs text-prod-primary shadow-lg backdrop-blur-md sm:gap-3 sm:px-4 sm:py-2 sm:text-sm">
@@ -214,11 +215,11 @@ const bodyParagraphs = computed(() => {
           class="inline-flex min-h-7 items-center rounded-full bg-coconut-200 px-3 py-1 text-xs font-semibold text-prod-primary-content transition hover:bg-coconut-100"
           @click="openModal($event.currentTarget as HTMLElement)"
         >
-          En savoir plus
+          {{ t('notice.more') }}
         </button>
         <button
           type="button"
-          aria-label="Fermer le bandeau"
+          :aria-label="t('notice.closeBanner')"
           class="inline-flex size-7 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-100/60 hover:text-prod-primary"
           @click="dismissBanner"
         >
@@ -262,11 +263,11 @@ const bodyParagraphs = computed(() => {
             <button
               ref="closeBtn"
               type="button"
-              aria-label="Fermer le message"
+              :aria-label="t('notice.close')"
               class="ml-auto flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-prod-warning hover:underline"
               @click="close"
             >
-              <span class="hidden font-inter text-sm md:block">Fermer</span>
+              <span class="hidden font-inter text-sm md:block">{{ t('notice.closeShort') }}</span>
               <span class="grid size-9 place-items-center rounded border border-prod-base-200/30 bg-prod-base-100/10 text-prod-base-200 transition hover:bg-prod-base-100/20 hover:text-prod-accent">
                 <Icon
                   name="i-lucide-x"
@@ -284,7 +285,7 @@ const bodyParagraphs = computed(() => {
                 id="welcome-modal-title"
                 class="text-balance text-center font-cinzel text-lg font-bold md:text-xl lg:text-2xl"
               >
-                {{ featured.length > 1 ? 'Nos pizzas du moment' : 'Notre Pizza du moment' }}
+                {{ featured.length > 1 ? t('notice.featuredTitleMany') : t('notice.featuredTitle') }}
               </h2>
 
               <article
@@ -324,16 +325,16 @@ const bodyParagraphs = computed(() => {
                     :id="`featured-panel-${item.id}`"
                     class="mt-3 space-y-2 text-center font-inter sm:text-left"
                   >
-                    <p>Base {{ tr(item.pizza, 'baseLabel') }}</p>
+                    <p>{{ t('notice.base', { name: tr(item.pizza, 'baseLabel') }) }}</p>
                     <div v-if="item.pizza.avant.length">
                       <h4 class="font-cinzel text-sm font-semibold md:text-base">
-                        Ingrédients cuits
+                        {{ t('notice.baked') }}
                       </h4>
                       <p>{{ item.pizza.avant.map(i => tr(i, 'name')).join(', ') }}.</p>
                     </div>
                     <div v-if="item.pizza.apres.length">
                       <h4 class="font-cinzel text-sm font-semibold md:text-base">
-                        Ingrédients après cuisson
+                        {{ t('notice.afterBaking') }}
                       </h4>
                       <p>{{ item.pizza.apres.map(i => tr(i, 'name')).join(', ') }}.</p>
                     </div>
@@ -343,7 +344,7 @@ const bodyParagraphs = computed(() => {
                     >
                       <img
                         :src="item.pizza.imageUrl"
-                        :alt="item.pizza.imageAlt || `Photo de ${tr(item.pizza, 'name')}`"
+                        :alt="tr(item.pizza, 'imageAlt') || t('notice.photo', { name: tr(item.pizza, 'name') })"
                         width="640"
                         height="360"
                         loading="lazy"
@@ -419,7 +420,7 @@ const bodyParagraphs = computed(() => {
                     class="size-5"
                   />
                 </span>
-                <span class="text-left leading-tight">Nous<br>Trouver</span>
+                <span class="text-left leading-tight">{{ t('notice.where.top') }}<br>{{ t('notice.where.bottom') }}</span>
               </NuxtLink>
               <NuxtLink
                 :to="localePath('la-carte')"
@@ -435,7 +436,7 @@ const bodyParagraphs = computed(() => {
                     class="size-5"
                   />
                 </span>
-                <span class="text-left leading-tight">La Carte<br>{{ data?.menu?.name || 'Automne-Hiver' }}</span>
+                <span class="text-left leading-tight">{{ t('notice.menu') }}<br>{{ data?.menu ? tr(data.menu, 'name') : '' }}</span>
               </NuxtLink>
             </div>
           </div>
