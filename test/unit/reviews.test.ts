@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import * as schema from '../../server/database/schema'
 import { createGoogleReviews, googlePlacesReader } from '../../server/services/reviews'
+import { freshDb } from './helpers/mcp'
 
 const DAY = 86_400_000
+const BACK_OFF = 5 * 60_000
 const UNAVAILABLE = { reviews: [], source: 'unavailable' }
 
 const review = (author_name: string, rating = 5, time = 100) =>
@@ -50,12 +53,46 @@ describe('avis Google', () => {
     expect(read).toHaveBeenCalledTimes(2)
   })
 
-  it('ne garde pas une erreur réseau', async () => {
+  it('attend 5 minutes après une panne avant de rappeler Google', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { read, load, names } = setup()
+    const { read, load, names, advance } = setup()
     read.mockRejectedValueOnce(new Error('panne simulée'))
     expect(await load()).toEqual(UNAVAILABLE)
+
+    advance(BACK_OFF - 1)
+    expect(await load()).toEqual(UNAVAILABLE)
+    expect(read).toHaveBeenCalledTimes(1)
+
+    advance(1)
     expect(await names()).toEqual(['A'])
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+
+  it('ressert les anciens avis quand Google est en panne à la fin des 10 jours', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { read, load, names, advance } = setup()
+    await load()
+    read.mockRejectedValueOnce(new Error('panne simulée')).mockResolvedValue([review('B')])
+
+    advance(10 * DAY)
+    expect(await load()).toEqual({ reviews: [review('A')], source: 'google' })
+    expect(await names()).toEqual(['A'])
+    expect(read).toHaveBeenCalledTimes(2)
+
+    advance(BACK_OFF)
+    expect(await names()).toEqual(['B'])
+  })
+
+  it('ne ressert pas des avis que la fiche ne contient plus', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { read, load, advance } = setup()
+    await load()
+    read.mockResolvedValueOnce([]).mockRejectedValueOnce(new Error('panne simulée'))
+
+    advance(10 * DAY)
+    expect(await load()).toEqual(UNAVAILABLE)
+    expect(await load()).toEqual(UNAVAILABLE)
+    expect(read).toHaveBeenCalledTimes(3)
   })
 
   it('n’écrit pas la clé Google dans les journaux quand l’appel échoue', async () => {
@@ -90,11 +127,72 @@ describe('lecture de la fiche Google Places', () => {
   })
 
   it('extrait les avis de la réponse, avec une attente limitée', async () => {
-    const fetch = vi.fn(async (_url: string, _options: object) => ({ result: { reviews: [review('A')] } }))
+    const fetch = vi.fn(async (_url: string, _options: object) => ({ status: 'OK', result: { reviews: [review('A')] } }))
     vi.stubGlobal('$fetch', fetch)
     const { reviews, source } = await createGoogleReviews(googlePlacesReader({ apiKey: 'cle', placeId: 'fiche' }))()
     expect(source).toBe('google')
     expect(reviews).toEqual([review('A')])
     expect(fetch.mock.calls[0]![1]).toMatchObject({ query: { place_id: 'fiche', key: 'cle' }, timeout: 4000, retry: 0 })
+  })
+
+  it.each(['REQUEST_DENIED', 'OVER_QUERY_LIMIT'])('traite le refus %s comme une panne et n’écrit que son statut', async (status) => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fetch = vi.fn(async () => ({ status, error_message: 'clé cle-secrete refusée', result: { reviews: [review('A')] } }))
+    vi.stubGlobal('$fetch', fetch)
+    const load = createGoogleReviews(googlePlacesReader({ apiKey: 'cle-secrete', placeId: 'fiche' }), () => 0)
+    expect(await load()).toEqual(UNAVAILABLE)
+    await load()
+    expect(fetch).toHaveBeenCalledOnce()
+    expect(log.mock.calls).toEqual([[`[avis] Google Places refuse la demande : ${status}`]])
+  })
+
+  it('ne traite pas une fiche sans résultat comme une panne', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubGlobal('$fetch', vi.fn(async () => ({ status: 'ZERO_RESULTS' })))
+    expect(await createGoogleReviews(googlePlacesReader({ apiKey: 'cle', placeId: 'fiche' }))()).toEqual(UNAVAILABLE)
+    expect(log).not.toHaveBeenCalled()
+  })
+})
+
+/** Le vrai gestionnaire de /api/public/reviews : seuls Google et les auto-imports de Nitro sont simulés. */
+describe('réponse publique des avis', () => {
+  async function callEndpoint({ enabled, answer }: { enabled?: boolean, answer: object }) {
+    vi.resetModules()
+    const db = await freshDb()
+    if (enabled !== undefined) {
+      const value = { reviews: enabled }
+      await db.insert(schema.settings).values({ key: 'site.features', value })
+        .onConflictDoUpdate({ target: schema.settings.key, set: { value } })
+    }
+    const fetch = vi.fn(async () => answer)
+    const setHeader = vi.fn()
+    vi.stubGlobal('$fetch', fetch)
+    vi.stubGlobal('readyDb', async () => db)
+    vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
+    vi.stubGlobal('setResponseHeader', setHeader)
+    vi.stubGlobal('useRuntimeConfig', () => ({ googlePlaces: { apiKey: 'cle', placeId: 'fiche' } }))
+    const { default: handler } = await import('../../server/api/public/reviews.get')
+    const body = await (handler as unknown as (event: object) => Promise<unknown>)({})
+    return { body, fetch, cacheControl: setHeader.mock.calls[0]![2] }
+  }
+  const answer = { status: 'OK', result: { reviews: [review('A')] } }
+
+  it('n’appelle pas Google quand « Avis clients » est désactivé', async () => {
+    const { body, fetch, cacheControl } = await callEndpoint({ enabled: false, answer })
+    expect(fetch).not.toHaveBeenCalled()
+    expect(body).toEqual(UNAVAILABLE)
+    expect(cacheControl).toBe('public, s-maxage=60, stale-while-revalidate=60')
+  })
+
+  it.each([undefined, true])('donne les avis, gardés un jour, avec le réglage à %s', async (enabled) => {
+    const { body, cacheControl } = await callEndpoint({ enabled, answer })
+    expect(body).toEqual({ reviews: [review('A')], source: 'google' })
+    expect(cacheControl).toBe('public, s-maxage=86400, stale-while-revalidate=604800')
+  })
+
+  it('ne garde une panne qu’une minute', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { cacheControl } = await callEndpoint({ answer: { status: 'REQUEST_DENIED' } })
+    expect(cacheControl).toBe('public, s-maxage=60, stale-while-revalidate=60')
   })
 })
