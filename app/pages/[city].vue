@@ -12,7 +12,10 @@ const closure = useClosure()
 const page = computed(() => (data.value ? getCityPageBySlug(slug.value, data.value) : undefined))
 
 if (!page.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Commune introuvable' })
+  // Données indisponibles : surtout pas une 404, que le CDN et les robots retiendraient
+  throw createError(data.value
+    ? { statusCode: 404, statusMessage: 'Commune introuvable' }
+    : { statusCode: 503, statusMessage: 'Site momentanément indisponible' })
 }
 
 usePageSeo({

@@ -63,6 +63,7 @@
     "@nuxtjs/robots": "^7.0.2",
     "@nuxtjs/sitemap": "^9.1.0",
     "@vercel/blob": "^2.8.2",
+    "@vercel/functions": "^3.13.0",
     "@vite-pwa/nuxt": "^1.1.1",
     "drizzle-orm": "^0.45.4",
     "nuxt": "~4.6.4",

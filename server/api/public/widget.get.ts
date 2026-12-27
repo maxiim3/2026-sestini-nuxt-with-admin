@@ -3,7 +3,7 @@ import { loadPublicSnapshot } from '../../services/catalog'
 /** Données du widget PWA « Ce soir » (Adaptive Card) */
 export default defineEventHandler(async (event) => {
   const snap = await loadPublicSnapshot(await readyDb())
-  setResponseHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=300')
+  setPublicCache(event)
   const next = snap.nextOpening
   const closure = snap.closure
   const phoneHref = `tel:${snap.settings.phoneE164}`

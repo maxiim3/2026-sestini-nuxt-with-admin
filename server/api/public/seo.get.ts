@@ -5,7 +5,7 @@ import { cityPageJsonLd, menuJsonLd, restaurantJsonLd } from '../../services/seo
 export default defineEventHandler(async (event) => {
   const snap = await loadPublicSnapshot(await readyDb())
   const siteUrl = getSiteConfig(event).url ?? getRequestURL(event).origin
-  setResponseHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=300')
+  setPublicCache(event)
 
   const { type, slug } = getQuery(event) as { type?: string, slug?: string }
   if (type === 'city' && slug) {

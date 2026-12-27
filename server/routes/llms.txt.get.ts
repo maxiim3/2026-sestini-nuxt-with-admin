@@ -11,6 +11,6 @@ export default defineEventHandler(async (event) => {
     return LLMS_TXT_DISABLED
   }
   const snap = await loadPublicSnapshot(await readyDb())
-  setResponseHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=600')
+  setPublicCache(event)
   return llmsTxt(snap, siteConfig.url ?? getRequestURL(event).origin)
 })

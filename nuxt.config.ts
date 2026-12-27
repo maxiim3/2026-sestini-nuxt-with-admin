@@ -109,26 +109,6 @@ export default defineNuxtConfig({
         ...(siteIndexation.robotsHeader ? { 'X-Robots-Tag': siteIndexation.robotsHeader } : {}),
       },
     },
-    ...(process.env.VERCEL
-      ? {
-          '/': { isr: 60 },
-          '/la-carte': { isr: 60 },
-          '/nous-trouver': { isr: 60 },
-          '/pignan': { isr: 60 },
-          '/vic-la-gardiole': { isr: 60 },
-          '/villeneuve-les-maguelone': { isr: 60 },
-          '/faq': { isr: 60 },
-          '/savoir-faire': { isr: 60 },
-          '/montpellier-et-alentours': { isr: 60 },
-          '/mentions-legales': { isr: 60 },
-          '/en': { isr: 60 },
-          '/en/**': { isr: 60 },
-          '/es': { isr: 60 },
-          '/es/**': { isr: 60 },
-          '/it': { isr: 60 },
-          '/it/**': { isr: 60 },
-        }
-      : {}),
   },
   compatibilityDate: '2026-10-01',
 
@@ -136,6 +116,9 @@ export default defineNuxtConfig({
     experimental: { asyncContext: true },
     serverAssets: [{ baseName: 'migrations', dir: './database/migrations' }],
   },
+
+  // Pages publiques gardées par le CDN : jamais de session dans leur HTML. L'atelier la charge lui-même (middleware admin).
+  auth: { loadStrategy: 'none' },
 
   eslint: {
     config: { stylistic: true },

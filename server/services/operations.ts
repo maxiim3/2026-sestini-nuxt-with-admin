@@ -8,6 +8,7 @@ import { slugify } from '../../shared/domain/text'
 import type { Weekday } from '../../shared/domain/constants'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
+import { purgePublicCache } from '../utils/public-cache'
 import { humanReasons, loadAllergens } from './approval'
 import { baseOf, type Change, type ChangeDiff, diffChanges, loadNames, staleKeys, type Tx } from './changes'
 
@@ -455,7 +456,7 @@ export async function previewChangeset(db: Database, id: string, actor: Actor) {
 
 export async function publishChangeset(db: Database, id: string, actor: Actor) {
   try {
-    return await db.transaction(async (tx) => {
+    return await publish(db, async (tx) => {
       const changeset = await findDraft(tx, id)
       const result = await run(tx, parseOperations(changeset.operations), actor, { changesetId: id, message: changeset.title })
       const stale = await staleReason(tx, changeset.base, result.log)
@@ -484,7 +485,13 @@ export async function discardChangeset(db: Database, id: string, actor: Actor) {
 
 /** Écrit directement (changeset publié immédiatement) : garde une trace homogène dans l'historique */
 export async function commitOperations(db: Database, title: string, source: OperationSource, actor: Actor) {
-  return db.transaction(async tx => commitIn(tx, title, await resolveOps(source, tx), actor))
+  return publish(db, async tx => commitIn(tx, title, await resolveOps(source, tx), actor))
+}
+
+async function publish<T>(db: Database, write: (tx: Tx) => Promise<T>): Promise<T> {
+  const result = await db.transaction(write)
+  purgePublicCache()
+  return result
 }
 
 async function commitIn(tx: Tx, title: string, rawOps: unknown[], actor: Actor) {
@@ -538,7 +545,7 @@ export async function undoOperations(db: Database | Tx, changesetId: string): Pr
 
 /** Annule un changement publié en entier, dans une seule transaction */
 export async function undoChangeset(db: Database, changesetId: string, actor: Actor) {
-  return db.transaction(async (tx) => {
+  return publish(db, async (tx) => {
     const { title, operations } = await undoOperations(tx, changesetId)
     return commitIn(tx, title, operations, actor)
   })
