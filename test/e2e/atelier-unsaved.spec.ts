@@ -238,12 +238,14 @@ test('jeton affiché une seule fois : quitter alerte tant qu’il n’est pas co
 })
 
 test('horaires : archiver une saison modifiée oublie sa saisie', async ({ page }) => {
+  // L'archive garde son identifiant : chaque passage crée sa propre saison
+  const slug = `saison-e2e-${Date.now()}`
   const res = await page.request.post('/api/admin/operations', { data: { title: 'Saison e2e', operations: [
-    { op: 'create', entity: 'season', data: { slug: 'saison-e2e', name: 'Saison e2e', startsOn: '2030-01-01', endsOn: '2030-01-31', priority: 10 } },
+    { op: 'create', entity: 'season', data: { slug, name: slug, startsOn: '2030-01-01', endsOn: '2030-01-31', priority: 10 } },
   ] } })
   expect(res.status(), await res.text()).toBe(200)
   await page.goto('/atelier/horaires')
-  const card = page.locator('[data-slot="root"]').filter({ has: page.getByRole('heading', { name: 'Saison e2e' }) }).last()
+  const card = page.locator('[data-slot="root"]').filter({ has: page.getByRole('heading', { name: slug }) }).last()
   await card.getByRole('button', { name: 'Modifier la semaine' }).click()
   await card.getByRole('switch').first().click()
   await expect(card.getByRole('button', { name: 'Annuler les modifications' })).toBeVisible()
