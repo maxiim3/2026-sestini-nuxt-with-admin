@@ -5,7 +5,7 @@
 | Change | Test |
 | --- | --- |
 | Pure domain, schemas, operations, SEO, backup, print logic | Vitest unit test in `test/unit/`, run with `pnpm test` |
-| Public pages, intro/modal flows, mobile layout, Atelier login/CRUD | Playwright E2E test in `test/e2e/`, run with `pnpm build && pnpm test:e2e` |
+| Public pages, intro/modal flows, mobile layout, Atelier login/CRUD, unsaved-changes guard, accessibility | Playwright E2E test in `test/e2e/`, run with `pnpm build && pnpm test:e2e` |
 
 ## Conventions
 
@@ -15,6 +15,7 @@
 - External reads are tested with a fake reader and a controlled clock (`test/unit/reviews.test.ts`, `analytics.test.ts`); never call Google or PostHog.
 - Place unit tests in `test/unit/*.test.ts` and browser specs in `test/e2e/*.spec.ts`.
 - Narrowest run: `pnpm exec vitest run test/unit/<file>.test.ts` or `pnpm exec playwright test test/e2e/<file>.spec.ts`.
+- Focus, noms des commandes et débordement à 320 px : `test/e2e/accessibility.spec.ts` ; y ajouter tout nouvel écran de l'atelier.
 
 ## Browser QA
 

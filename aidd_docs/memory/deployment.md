@@ -2,7 +2,7 @@
 
 ## Pipeline
 
-- GitHub Actions (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main` and `preprod`: `commitlint` (PRs), `quality` (`lint`, `typecheck`, `test`, `build`), then `e2e` (Playwright Chromium with trace upload on failure).
+- GitHub Actions (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main` and `preprod`: `commitlint` (PRs), `quality` (`lint`, `check:vue`, `typecheck`, `test`, `build`), then `e2e` (Playwright Chromium with trace upload on failure).
 - Vercel deploys every branch as a preview URL and deploys `main` to production.
 
 ## Environments

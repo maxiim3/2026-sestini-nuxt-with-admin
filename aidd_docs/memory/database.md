@@ -9,7 +9,8 @@
 ## Model
 
 - Layered schedule: `locations`, `seasons`, `schedule_slots`, and `schedule_exceptions` resolved by pure logic in `shared/domain/schedule.ts`.
-- Catalog & editorial: `ingredients`, `allergens`, `bases`, `pizzas`, `menus`, `featured_pizzas`, `drinks`, `supplement_groups`, `modal_messages`, `media`, `translations`, and `settings`.
+- Catalog & editorial: `ingredients`, `pizzas`, `pizza_ingredients`, `menus`, `menu_items`, `featured_pizzas`, `supplements`, `drinks`, `desserts`, `modal_messages`, `media`, and `settings`.
+- Newsletter & contest: `newsletter_subscribers`, `contests`, and `contest_entries`.
 - Governance & auth: `users`, `magic_links`, `api_tokens`, `revisions`, `changesets`, and `audit_log`.
 
 ## Conventions

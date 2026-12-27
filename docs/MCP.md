@@ -59,12 +59,12 @@ claude mcp add --transport http mich-pizza https://www.mich-pizza.fr/mcp \
 | `get_settings` | read | Réglages du site, valeurs par défaut comprises (`phoneE164` est calculé, il ne s'écrit pas) |
 | `list_media` | read | Photos importées (url à réutiliser) |
 | `export_backup` | read | Sauvegarde JSON complète du contenu |
-| `get_analytics` | read | Audience PostHog (ou démo) |
+| `get_analytics` | read | Audience PostHog sur 1 à 90 jours (ou démo) |
 | `get_print_document` | read | URL d'un document imprimable (carte, flyer PDM, fermeture, événement, semaine ; A5/A4/A3) |
 | `set_pizza_du_moment` | write | Nouvelle PDM (existante ou à créer) |
 | `upsert_pizza` | write | Créer une pizza, ou en modifier les seuls champs envoyés ; l'ajouter à une carte |
 | `add_schedule_exception` | write | Fermeture, vacances, lieu ponctuel, horaires spéciaux |
-| `schedule_modal_message` | write | Message du bandeau programmé |
+| `schedule_modal_message` | write | Message du bandeau programmé (date sans décalage : heure de Paris) |
 | `apply_operations` | write | Opérations génériques (transaction) |
 | `preview_operations` | read | Avant/après lisible d'opérations ou d'un brouillon, sans rien écrire |
 | `undo_change` | write | Annuler un changement publié en entier, s'il n'a pas été modifié depuis |
