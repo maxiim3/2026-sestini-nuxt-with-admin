@@ -35,11 +35,12 @@ const whereHref = computed(() => (route.path === '/' ? '#ce-soir' : '/nous-trouv
       icon="i-lucide-phone"
       track="call_clicked"
       placement="barre-mobile"
+      compact
       class="max-w-none flex-1"
     >
       {{ t('nav.call') }}
       <br>
-      {{ contact.phone }}
+      <span class="whitespace-nowrap tabular-nums">{{ contact.phone }}</span>
     </SiteProdActionButton>
     <SiteProdActionButton
       :href="whereHref"
@@ -47,9 +48,10 @@ const whereHref = computed(() => (route.path === '/' ? '#ce-soir' : '/nous-trouv
       icon="i-lucide-map-pin"
       track="home_where_clicked"
       placement="barre-mobile"
+      compact
       class="max-w-none flex-1"
     >
-      {{ closure ? t('nav.locations') : t('nav.whereTonight') }}
+      <span class="block text-balance">{{ closure ? t('nav.locations') : t('nav.whereTonight') }}</span>
     </SiteProdActionButton>
   </div>
 </template>
