@@ -27,7 +27,7 @@
 
 ## Placement
 
-- `shared/domain/` holds pure, framework-free business logic (schedule resolution, brand, indexation, intro, legal, money, print).
+- `shared/domain/` holds pure, framework-free business logic (schedule resolution, Paris clock, settings, brand, indexation, intro, legal, money, print).
 - `server/services/` owns database reads, transactional writes (`server/services/operations.ts`), backups, analytics, reviews, and SEO payloads.
 - `/llms.txt` et `/en|es|it/llms.txt` : `llmsTxt()` (`server/services/seo.ts`) assemble les textes de `llms-text.ts` ; une phrase changée se change dans les quatre langues. Le serveur lit `i18n/locales/` par `SITE_MESSAGES` (`seo-text.ts`).
 - `server/utils/` holds infrastructure adapters (`db.ts`, `mailer.ts`, `public-form.ts`, `storage.ts`, `crypto.ts`, `admin.ts`, `mcp-auth.ts`).

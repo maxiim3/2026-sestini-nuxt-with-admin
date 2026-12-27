@@ -28,6 +28,10 @@ Before designing or redesigning a public page, read [`docs/design-brief.md`](../
 ## Accessibility
 
 - Meet WCAG AA contrast and keyboard navigation; support `prefers-reduced-motion`, modal focus traps (`WelcomeModal`, `IntroRebrand.client.vue`), and `inert` background handling.
+- Contour de focus : or par défaut, brun sous `.bg-prod-primary` ou `.on-cream` (`--focus-ring` dans `main.css`) ; un bloc sombre posé sur la crème remet `--focus-ring` à l'or. L'atelier a sa règle `.atelier`. Ne pas retirer `outline` sans remplaçant.
+- Messages de formulaire : erreur en `role="alert"`, reliée au champ par `aria-describedby` et `aria-invalid` ; réussite dans un `role="status"` toujours présent.
+- Commande sans texte ou répétée dans une liste : `aria-label` avec le nom de l'élément visé. Si l'action la fait disparaître, déplacer le focus.
+- Liens publics : 24 px de haut au moins (`inline-flex min-h-6 items-center`).
 
 ## See a change
 
