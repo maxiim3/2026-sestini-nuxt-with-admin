@@ -1,8 +1,8 @@
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, max, sql } from 'drizzle-orm'
 import { type Allergen, DOUGH_ALLERGENS, type MenuSection } from '../../shared/domain/constants'
 import { isoDateInParis, isWithin } from '../../shared/domain/dates'
 import { pickModalMessage } from '../../shared/domain/modal'
-import { activeClosure, nextOpening, resolveRange, type ScheduleData, tonight, typicalWeek } from '../../shared/domain/schedule'
+import { activeClosure, nextOpening, resolveThroughClosure, type ScheduleData, tonight, typicalWeek } from '../../shared/domain/schedule'
 import { parseSettings, type SiteSettings } from '../../shared/domain/settings'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
@@ -171,7 +171,7 @@ export async function loadSettings(db: Database): Promise<SiteSettings> {
 
 /** Tout ce dont le site public a besoin, en une requête */
 export async function loadPublicSnapshot(db: Database, now = new Date()) {
-  const [schedule, menu, featured, settings, drinks, supplements, desserts, messages] = await Promise.all([
+  const [schedule, menu, featured, settings, drinks, supplements, desserts, messages, lastPublication] = await Promise.all([
     loadScheduleData(db),
     loadMenu(db),
     loadFeatured(db, isoDateInParis(now)),
@@ -180,6 +180,7 @@ export async function loadPublicSnapshot(db: Database, now = new Date()) {
     db.select().from(s.supplements).where(isNull(s.supplements.archivedAt)).orderBy(asc(s.supplements.position)),
     db.select().from(s.desserts).where(isNull(s.desserts.archivedAt)).orderBy(asc(s.desserts.position)),
     db.select().from(s.modalMessages).where(and(isNull(s.modalMessages.archivedAt), eq(s.modalMessages.enabled, true))),
+    db.select({ at: max(s.changesets.decidedAt) }).from(s.changesets).where(eq(s.changesets.status, 'published')),
   ])
 
   const today = isoDateInParis(now)
@@ -188,16 +189,20 @@ export async function loadPublicSnapshot(db: Database, now = new Date()) {
   const publicDay = <T extends { closesAt: string | null } | null>(day: T): T => (day ? { ...day, closesAt: null } : day)
   const tonightState = tonight(schedule, now)
   const featuredInModal = featured.filter(f => f.showInModal)
+  const ahead = resolveThroughClosure(schedule, today, 14).map(publicDay)
 
   return {
-    generatedAt: now.toISOString(),
+    /** Dernière publication dans l'atelier, null sur une base jamais modifiée */
+    publishedAt: lastPublication[0]?.at ?? null,
     settings,
     tonight: { ...tonightState, today: publicDay(tonightState.today), next: publicDay(tonightState.next) },
     /** Fermeture exceptionnelle active aujourd'hui (congés, événement…), sinon null */
     closure: activeClosure(tonightState),
     /** Ce soir s'il reste du service, sinon le prochain jour ouvert (libellé, commune officielle, heure d'ouverture) */
     nextOpening: nextOpening(tonightState),
-    week: resolveRange(schedule, today, 14).map(publicDay),
+    week: ahead.slice(0, 14),
+    /** `week`, prolongée jusqu'à la fin d'une longue fermeture (données structurées) */
+    ahead,
     /** Semaine type de la saison active, sans exceptions : ne se vide jamais pendant les vacances */
     typicalWeek: typicalWeek(schedule, today),
     locations: schedule.locations,

@@ -1,9 +1,10 @@
-import { getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
+import { citySlug, getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
 import { ALLERGEN_LABELS, DOUGH_ALLERGENS, GOOGLE_REVIEW_URL, type Locale } from '../../shared/domain/constants'
 import { ALCOHOL_LEGAL_NOTICE_FR } from '../../shared/domain/faq'
 import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
+import { parisDay } from '../../shared/domain/dates'
 import { formatPrice, priceRange } from '../../shared/domain/money'
-import type { ScheduleLocation, TypicalGroup } from '../../shared/domain/schedule'
+import { type ScheduleLocation, specialHours, type TypicalDay, type TypicalGroup } from '../../shared/domain/schedule'
 import type { PizzaView, PublicSnapshot } from './catalog'
 
 const SCHEMA_DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -34,18 +35,54 @@ function googleMapsUrl(location: Pick<ScheduleLocation, 'lat' | 'lng'>) {
   return `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}`
 }
 
-/** Un restaurant par emplacement de la semaine type (jamais vidé par une fermeture exceptionnelle) */
+/**
+ * Semaine type, puis fermetures et horaires exceptionnels datés, pour un emplacement ou pour le camion.
+ * Google ne documente que les entrées datées de `openingHoursSpecification` (fermé = 00:00-00:00) ;
+ * schema.org prévoit `specialOpeningHoursSpecification` : on publie les deux.
+ */
+function openingHours(snap: PublicSnapshot, days: TypicalDay[], locationId?: string) {
+  const special = specialHours(snap.ahead, snap.typicalWeek, locationId).map(({ startsOn, endsOn, opensAt, note }) => ({
+    '@type': 'OpeningHoursSpecification',
+    'opens': opensAt ?? '00:00',
+    ...(opensAt ? {} : { closes: '00:00' }),
+    'validFrom': startsOn,
+    'validThrough': endsOn,
+    ...(note ? { description: note } : {}),
+  }))
+  return {
+    openingHoursSpecification: [
+      ...days.map(d => ({ '@type': 'OpeningHoursSpecification', 'dayOfWeek': `https://schema.org/${SCHEMA_DAYS[d.weekday]}`, 'opens': d.opensAt })),
+      ...special,
+    ],
+    ...(special.length ? { specialOpeningHoursSpecification: special } : {}),
+  }
+}
+
+/** Lieux hors semaine type où une exception envoie le camion (marché, soirée…) ; ceux d'une prochaine saison attendent leur date */
+function oneOffLocations(snap: PublicSnapshot): ScheduleLocation[] {
+  const known = new Set(snap.typicalWeek.byLocation.map(group => group.location.id))
+  const upcoming = snap.ahead.flatMap(({ open, location, exception }) =>
+    (open && location && exception?.locationId === location.id && !known.has(location.id) ? [location] : []))
+  return [...new Map(upcoming.map(location => [location.id, location])).values()]
+}
+
+/** Un restaurant par emplacement : ceux de la semaine type, jamais vidés par une fermeture, et les lieux ponctuels (`days` vide) */
 function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, { location, city, citySlug: slug, days }: TypicalGroup) {
   const brand = snap.settings['site.brand']
   const id = `${siteUrl}/#restaurant`
   const opensLabel = days[0]?.openingLabel ?? '18h'
+  // Un lieu ponctuel n'a pas de page commune
+  const page = days.length ? `${siteUrl}/${slug}` : `${siteUrl}/nous-trouver`
+  const service = days.length
+    ? `à emporter le ${days.map(d => d.dayName).join(' et le ')} dès ${opensLabel}`
+    : 'à emporter, service exceptionnel'
 
   return {
     '@type': 'Restaurant',
-    '@id': `${siteUrl}/${slug}#restaurant`,
+    '@id': `${page}#${days.length ? 'restaurant' : location.slug}`,
     'name': `${brand.name} ${city}`,
-    'description': `Camion pizza au feu de bois ${brand.name} à ${city} (${location.name}), pizzas artisanales 31 cm à emporter le ${days.map(d => d.dayName).join(' et le ')} dès ${opensLabel} (fin de service vers 20h30–21h selon l'affluence). Pâte maison maturée 24 h à 5 jours, pas de livraison.`,
-    'url': `${siteUrl}/${slug}`,
+    'description': `Camion pizza au feu de bois ${brand.name} à ${city} (${location.name}), pizzas artisanales 31 cm ${service} (fin de service vers 20h30–21h selon l'affluence). Pâte maison maturée 24 h à 5 jours, pas de livraison.`,
+    'url': page,
     'telephone': snap.settings.phoneE164,
     'image': `${siteUrl}/og/home-fr.jpg`,
     'foundingDate': '2022',
@@ -59,7 +96,7 @@ function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, { locatio
     'parentOrganization': { '@id': id },
     'address': { '@type': 'PostalAddress', 'streetAddress': location.address, 'addressLocality': city, 'postalCode': location.zip, 'addressRegion': 'Occitanie', 'addressCountry': 'FR' },
     'geo': { '@type': 'GeoCoordinates', 'latitude': location.lat, 'longitude': location.lng },
-    'openingHoursSpecification': days.map(d => ({ '@type': 'OpeningHoursSpecification', 'dayOfWeek': `https://schema.org/${SCHEMA_DAYS[d.weekday]}`, 'opens': d.opensAt })),
+    ...openingHours(snap, days, location.id),
   }
 }
 
@@ -68,7 +105,10 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
   const id = `${siteUrl}/#restaurant`
   const contact = snap.settings['site.contact']
 
-  const places = snap.typicalWeek.byLocation.map(group => locationRestaurantNode(snap, siteUrl, group))
+  const places = [
+    ...snap.typicalWeek.byLocation,
+    ...oneOffLocations(snap).map(location => ({ location, city: officialCity(location.city), citySlug: citySlug(location.city), days: [] })),
+  ].map(group => locationRestaurantNode(snap, siteUrl, group))
   const areaNames = [...new Set([...NEIGHBORING_AREA_SERVED, ...places.map(p => p.address.addressLocality)])]
 
   return {
@@ -95,6 +135,7 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
         'hasMenu': `${siteUrl}/la-carte`,
         'acceptsReservations': false,
         'areaServed': areaNames.map(name => ({ '@type': 'City', name })),
+        ...openingHours(snap, snap.typicalWeek.days),
         'subOrganization': places.map(p => ({ '@id': p['@id'] })),
       },
       { '@type': 'WebSite', '@id': `${siteUrl}/#website`, 'url': siteUrl, 'name': brand.name, 'inLanguage': ['fr-FR', 'en-GB', 'es-ES', 'it-IT'], 'publisher': { '@id': id } },
@@ -239,7 +280,6 @@ export function renderLlmsTxt(snap: PublicSnapshot, siteUrl: string, options: { 
 export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
   const brand = snap.settings['site.brand']
   const contact = snap.settings['site.contact']
-  const lastUpdated = snap.generatedAt ? snap.generatedAt.slice(0, 10) : new Date().toISOString().slice(0, 10)
 
   const week = snap.typicalWeek.byLocation
     .map(({ location, city, days }) => `- ${days.map(d => d.dayName).join(', ')} : ${city}, ${location.name}, ${location.address} ${location.zip}, dès ${days[0]?.openingLabel ?? '18h'} (${googleMapsUrl(location)})`)
@@ -282,8 +322,7 @@ export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
     `- Avis Google : ${GOOGLE_REVIEW_URL}`,
   ].filter(Boolean).join('\n')
 
-  return `# ${brand.name}
-Last-Updated: ${lastUpdated}
+  return `# ${brand.name}${snap.publishedAt ? `\nLast-Updated: ${parisDay(snap.publishedAt)}` : ''}
 
 > Camion pizza au feu de bois près de Montpellier, fondé en 2022. Pâte maison à maturation lente à froid (24 h à 5 jours), produits frais, locaux et de saison. Pizzas 31 cm à emporter uniquement, commande par téléphone au ${contact.phone} (${snap.settings.phoneE164}) dès 18h ou directement au camion.
 

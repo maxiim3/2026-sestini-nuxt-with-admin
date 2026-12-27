@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { getCityPages } from '~~/shared/domain/city'
 
-defineI18nRoute({ locales: ['fr'] })
+definePageMeta({ i18n: { locales: ['fr'] } })
 
 const { data } = await useSite()
 const { brand, contact } = useSiteSettings()

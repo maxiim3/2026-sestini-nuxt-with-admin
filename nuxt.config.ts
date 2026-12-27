@@ -1,10 +1,17 @@
 import { DEFAULT_BRAND, resolveMailFrom, resolveSiteUrl } from './shared/domain/brand'
+import { TRANSLATED_LOCALES } from './shared/domain/constants'
 import { resolveSiteIndexation } from './shared/domain/indexation'
 import { INTRO_DEFAULT_ENDS_AT } from './shared/domain/intro'
 
 const siteUrl = resolveSiteUrl(process.env)
 const mailFrom = resolveMailFrom(process.env)
 const siteIndexation = resolveSiteIndexation(process.env)
+
+/** Pages rédigées en français seulement : leurs copies /en, /es et /it, publiées au lancement, redirigent */
+const FRENCH_ONLY_PAGES = ['/pignan', '/vic-la-gardiole', '/villeneuve-les-maguelone', '/faq', '/savoir-faire', '/montpellier-et-alentours']
+const frenchOnlyRedirects = Object.fromEntries(TRANSLATED_LOCALES.flatMap(locale =>
+  FRENCH_ONLY_PAGES.map(path => [`/${locale}${path}`, { redirect: { to: path, statusCode: 301 as const } }]),
+))
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -81,6 +88,7 @@ export default defineNuxtConfig({
   routeRules: {
     '/home': { redirect: { to: '/', statusCode: 301 } },
     '/accueil': { redirect: { to: '/', statusCode: 301 } },
+    ...frenchOnlyRedirects,
     '/atelier/**': { ssr: false, headers: { 'Cache-Control': 'no-store' } },
     '/print/**': { headers: { 'Cache-Control': 'no-store' } },
     '/api/admin/**': { headers: { 'Cache-Control': 'no-store' } },

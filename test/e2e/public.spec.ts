@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test'
 
+const FRENCH_ONLY = ['/pignan', '/vic-la-gardiole', '/villeneuve-les-maguelone', '/faq', '/savoir-faire', '/montpellier-et-alentours']
+/** Copies traduites retirées : elles redirigent vers la page française */
+const REMOVED = ['en', 'es', 'it'].flatMap(locale => FRENCH_ONLY.map(path => ({ path, url: `/${locale}${path}` })))
+
 test.beforeEach(async ({ page }) => {
   // L'animation d'intro et la modale de bienvenue sont testées à part : on les considère déjà vues
   await page.addInitScript(() => {
@@ -135,10 +139,17 @@ test('pages locales, redirections 301 et SEO', async ({ page, request }) => {
     expect(robotsText).toContain('Allow: /')
     expect(robotsText).not.toMatch(/^Disallow:\s*\/\s*$/m)
     expect(sitemapRes.ok()).toBe(true)
-    expect(await sitemapRes.text()).toContain('fr-FR.xml')
-    const frSitemapRes = await request.get('/__sitemap__/fr-FR.xml')
-    expect(frSitemapRes.ok()).toBe(true)
-    expect(await frSitemapRes.text()).toContain('/pignan')
+    const pathsOf = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => new URL(match[1]!).pathname)
+    const sitemaps = pathsOf(await sitemapRes.text())
+    expect(sitemaps).toContain('/__sitemap__/fr-FR.xml')
+    const paths: string[] = []
+    for (const sitemap of sitemaps) {
+      const res = await request.get(sitemap)
+      expect(res.ok(), sitemap).toBe(true)
+      paths.push(...pathsOf(await res.text()))
+    }
+    expect(paths).toEqual(expect.arrayContaining(['/pignan', '/faq', '/en/menu', '/es/carta', '/it/dove-siamo']))
+    expect(paths.filter(path => REMOVED.some(({ url }) => url === path))).toEqual([])
     expect(llmsText).not.toContain('temporairement désactivée')
   }
   else {
@@ -159,6 +170,27 @@ test('pages locales, redirections 301 et SEO', async ({ page, request }) => {
   expect(cardJsonLd.join('')).toContain('"Menu"')
   const manifest = await (await request.get('/manifest.webmanifest')).json()
   expect(manifest.shortcuts).toHaveLength(3)
+})
+
+test('pages en français seulement : redirections, hreflang et liens', async ({ page, request }) => {
+  for (const { path, url } of REMOVED) {
+    const res = await request.get(`${url}?utm_source=x&a=1`, { maxRedirects: 0 })
+    expect(res.status(), url).toBe(301)
+    expect(res.headers().location, url).toBe(`${path}?utm_source=x&a=1`)
+  }
+
+  const links = () => page.locator('a[href], link[href]').evaluateAll(els => els.map(el => new URL(el.getAttribute('href')!, location.href).pathname))
+  const removedUrls = REMOVED.map(({ url }) => url)
+  for (const path of [...FRENCH_ONLY, '/', '/en', '/es/carta', '/it/dove-siamo']) {
+    await page.goto(path)
+    expect((await links()).filter(href => removedUrls.includes(href)), path).toEqual([])
+  }
+
+  await page.goto('/faq', { waitUntil: 'networkidle' })
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/faq$/)
+  expect(await page.locator('link[hreflang]').evaluateAll(els => els.map(el => el.getAttribute('hreflang')).sort())).toEqual(['fr', 'fr-FR', 'x-default'])
+  await page.locator('footer select').selectOption('en')
+  await expect(page).toHaveURL(/\/en$/)
 })
 
 test('impression : la carte A4 est prête à imprimer', async ({ page }) => {

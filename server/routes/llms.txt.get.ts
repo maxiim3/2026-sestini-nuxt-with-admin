@@ -12,8 +12,5 @@ export default defineEventHandler(async (event) => {
   }
   const snap = await loadPublicSnapshot(await readyDb())
   setResponseHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=600')
-  if (snap.generatedAt) {
-    setResponseHeader(event, 'Last-Modified', new Date(snap.generatedAt).toUTCString())
-  }
   return llmsTxt(snap, siteConfig.url ?? getRequestURL(event).origin)
 })
