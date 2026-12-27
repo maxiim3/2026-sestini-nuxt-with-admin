@@ -33,3 +33,4 @@ Avec `isr: 60`, Vercel sert une page expirée au premier visiteur, quel que soit
 - Une annonce programmée ou la fin du service peut apparaître avec une heure de retard au plus.
 - Une page en cours de rendu pendant une publication peut garder l'ancien contenu, une heure au plus.
 - Le cache est propre à chaque région de Vercel : un peu plus de rendus que l'ISR, sans les rendus séparés de `_payload.json`.
+- Sur une instance neuve, l'admin, la connexion et le MCP échouent aussi si la base met plus de 5 s à répondre ; la requête suivante réessaie et aucune écriture n'est coupée.
