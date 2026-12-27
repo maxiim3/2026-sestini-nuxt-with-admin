@@ -56,7 +56,7 @@ claude mcp add --transport http mich-pizza https://www.mich-pizza.fr/mcp \
 | `get_schedule` | read | Lieux, saisons, exceptions, calendrier résolu |
 | `list_modal_messages` | read | Messages programmés et leur état |
 | `get_history` | read | Révisions (filtres cumulables : entité, id, changement) et brouillons |
-| `get_settings` | read | Réglages du site |
+| `get_settings` | read | Réglages du site, valeurs par défaut comprises (`phoneE164` est calculé, il ne s'écrit pas) |
 | `list_media` | read | Photos importées (url à réutiliser) |
 | `export_backup` | read | Sauvegarde JSON complète du contenu |
 | `get_analytics` | read | Audience PostHog (ou démo) |
@@ -74,8 +74,8 @@ claude mcp add --transport http mich-pizza https://www.mich-pizza.fr/mcp \
 
 - **Rien n'est effacé en silence** : un champ omis est conservé (`upsert_pizza`, `update`, `setSetting`).
   Une liste ou un `i18n` fourni à `apply_operations` remplace l'ancien en entier.
-- **Un champ inconnu est une erreur**, tout comme une pizza introuvable ou une période qui finit avant
-  de commencer.
+- **Un champ inconnu est une erreur**, tout comme une pizza introuvable, un réglage invalide (téléphone,
+  e-mail, lien, SIRET) ou une période qui finit avant de commencer.
 - Un brouillon est **répété en entier avant d'être enregistré** : s'il est accepté, il était publiable.
 - Un brouillon **périmé** (une fiche qu'il touche a changé depuis) est refusé à la publication, pour ne
   pas écraser une modification plus récente.

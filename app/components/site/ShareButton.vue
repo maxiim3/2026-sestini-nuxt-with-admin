@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const brand = useBrand()
+const { brand } = useSiteSettings()
 const site = useSiteConfig()
 const supported = ref(false)
 

@@ -13,11 +13,11 @@ type Row = { id: string, position: number, priceCents: number, archivedAt: strin
 const { data: drinks, status: drinksStatus } = await useAdminEntity('drink')
 const { data: supplements } = await useAdminEntity('supplement')
 const { data: desserts } = await useAdminEntity('dessert')
-const { data: settings } = await useFetch<Record<string, unknown>>('/api/admin/settings', { key: 'admin-settings' })
+const { data: settings } = await useFetch('/api/admin/settings', { key: 'admin-settings' })
 const { apply, pending } = useAdminWrite()
 
 const showArchived = ref(false)
-const dessertsEnabled = computed(() => Boolean((settings.value?.['site.features'] as { desserts?: boolean } | undefined)?.desserts))
+const dessertsEnabled = computed(() => settings.value?.['site.features'].desserts ?? false)
 
 const CATEGORY_LABELS: Record<DrinkCategory, string> = { soft: 'Soft', eau: 'Eau', biere: 'Bière', vin: 'Vin' }
 const CATEGORY_ITEMS = DRINK_CATEGORIES.map(c => ({ label: CATEGORY_LABELS[c], value: c }))

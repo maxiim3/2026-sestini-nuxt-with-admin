@@ -38,9 +38,6 @@ export const DEFAULT_PRIZE_PLAN: PrizePlan = {
 
 export const CONTEST_CONSENT_VERSION = '2026-11-v1'
 
-/** Lien direct officiel d'avis Google Sestini Pizza (toujours 100 % dissocié du jeu et facultatif) */
-export const GOOGLE_REVIEW_URL = 'https://g.page/r/CStzPiF6WEp3EAE/review'
-
 export const PRIZE_LABELS: Record<PrizeKind, string> = {
   pizzas3: 'Trois pizzas au choix (31 cm)',
   pizza1: 'Une pizza au choix (31 cm)',

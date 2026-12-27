@@ -1,9 +1,8 @@
-import { resolveBrand } from '../../shared/domain/brand'
 import { getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
-import { ALLERGEN_LABELS, DOUGH_ALLERGENS, type Locale } from '../../shared/domain/constants'
-import { ALCOHOL_LEGAL_NOTICE_FR, GOOGLE_REVIEW_URL } from '../../shared/domain/faq'
+import { ALLERGEN_LABELS, DOUGH_ALLERGENS, GOOGLE_REVIEW_URL, type Locale } from '../../shared/domain/constants'
+import { ALCOHOL_LEGAL_NOTICE_FR } from '../../shared/domain/faq'
 import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
-import { formatPrice } from '../../shared/domain/money'
+import { formatPrice, priceRange } from '../../shared/domain/money'
 import type { ScheduleLocation, TypicalGroup } from '../../shared/domain/schedule'
 import type { PizzaView, PublicSnapshot } from './catalog'
 
@@ -31,37 +30,14 @@ const NEIGHBORING_AREA_SERVED = [
   'Frontignan',
 ]
 
-function brandInfo(snap: PublicSnapshot) {
-  return resolveBrand(snap.settings)
-}
-
-function phoneRaw(snap: PublicSnapshot) {
-  const contact = (snap.settings['site.contact'] ?? {}) as { phone?: string }
-  return contact.phone ?? '07 88 52 91 78'
-}
-
-function phoneE164(snap: PublicSnapshot) {
-  return phoneRaw(snap).replace(/\D/g, '').replace(/^0/, '+33')
-}
-
 function googleMapsUrl(location: Pick<ScheduleLocation, 'lat' | 'lng'>) {
   return `https://www.google.com/maps/search/?api=1&query=${location.lat},${location.lng}`
 }
 
-function allPrices(snap: PublicSnapshot) {
-  return [
-    ...(snap.menu?.sections.flatMap(s => s.pizzas.map(p => p.priceCents)) ?? []),
-    ...snap.featured.map(f => f.pizza.priceCents),
-  ]
-}
-
 /** Un restaurant par emplacement de la semaine type (jamais vidé par une fermeture exceptionnelle) */
 function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, { location, city, citySlug: slug, days }: TypicalGroup) {
-  const brand = brandInfo(snap)
+  const brand = snap.settings['site.brand']
   const id = `${siteUrl}/#restaurant`
-  const prices = allPrices(snap)
-  const priceRange = prices.length ? `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}` : '€€'
-  const telephone = phoneE164(snap)
   const opensLabel = days[0]?.openingLabel ?? '18h'
 
   return {
@@ -70,11 +46,11 @@ function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, { locatio
     'name': `${brand.name} ${city}`,
     'description': `Camion pizza au feu de bois ${brand.name} à ${city} (${location.name}), pizzas artisanales 31 cm à emporter le ${days.map(d => d.dayName).join(' et le ')} dès ${opensLabel} (fin de service vers 20h30–21h selon l'affluence). Pâte maison maturée 24 h à 5 jours, pas de livraison.`,
     'url': `${siteUrl}/${slug}`,
-    telephone,
+    'telephone': snap.settings.phoneE164,
     'image': `${siteUrl}/og/home-fr.jpg`,
     'foundingDate': '2022',
     'servesCuisine': ['Pizza', 'Italienne'],
-    priceRange,
+    'priceRange': priceRange(snap) ?? '€€',
     'paymentAccepted': 'Cash, Credit Card',
     'currenciesAccepted': 'EUR',
     'hasMap': googleMapsUrl(location),
@@ -88,12 +64,9 @@ function locationRestaurantNode(snap: PublicSnapshot, siteUrl: string, { locatio
 }
 
 export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
-  const brand = brandInfo(snap)
+  const brand = snap.settings['site.brand']
   const id = `${siteUrl}/#restaurant`
-  const prices = allPrices(snap)
-  const priceRange = prices.length ? `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}` : '€€'
-  const contact = (snap.settings['site.contact'] ?? {}) as { email?: string, instagram?: string, facebook?: string }
-  const telephone = phoneE164(snap)
+  const contact = snap.settings['site.contact']
 
   const places = snap.typicalWeek.byLocation.map(group => locationRestaurantNode(snap, siteUrl, group))
   const areaNames = [...new Set([...NEIGHBORING_AREA_SERVED, ...places.map(p => p.address.addressLocality)])]
@@ -112,11 +85,11 @@ export function restaurantJsonLd(snap: PublicSnapshot, siteUrl: string) {
         'image': `${siteUrl}/og/home-fr.jpg`,
         'slogan': brand.tagline,
         'foundingDate': '2022',
-        telephone,
+        'telephone': snap.settings.phoneE164,
         'email': contact.email,
         'sameAs': [contact.facebook, contact.instagram].filter(Boolean),
         'servesCuisine': ['Pizza', 'Italienne'],
-        priceRange,
+        'priceRange': priceRange(snap) ?? '€€',
         'paymentAccepted': 'Cash, Credit Card',
         'currenciesAccepted': 'EUR',
         'hasMenu': `${siteUrl}/la-carte`,
@@ -230,7 +203,7 @@ export function menuJsonLd(snap: PublicSnapshot, siteUrl: string, locale: Locale
     },
   ].filter(s => s.items.length)
 
-  const brand = brandInfo(snap)
+  const brand = snap.settings['site.brand']
   return {
     '@context': 'https://schema.org',
     '@type': 'Menu',
@@ -264,8 +237,8 @@ export function renderLlmsTxt(snap: PublicSnapshot, siteUrl: string, options: { 
 }
 
 export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
-  const brand = brandInfo(snap)
-  const contact = (snap.settings['site.contact'] ?? {}) as { instagram?: string, facebook?: string }
+  const brand = snap.settings['site.brand']
+  const contact = snap.settings['site.contact']
   const lastUpdated = snap.generatedAt ? snap.generatedAt.slice(0, 10) : new Date().toISOString().slice(0, 10)
 
   const week = snap.typicalWeek.byLocation
@@ -312,7 +285,7 @@ export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
   return `# ${brand.name}
 Last-Updated: ${lastUpdated}
 
-> Camion pizza au feu de bois près de Montpellier, fondé en 2022. Pâte maison à maturation lente à froid (24 h à 5 jours), produits frais, locaux et de saison. Pizzas 31 cm à emporter uniquement, commande par téléphone au ${phoneRaw(snap)} (${phoneE164(snap)}) dès 18h ou directement au camion.
+> Camion pizza au feu de bois près de Montpellier, fondé en 2022. Pâte maison à maturation lente à froid (24 h à 5 jours), produits frais, locaux et de saison. Pizzas 31 cm à emporter uniquement, commande par téléphone au ${contact.phone} (${snap.settings.phoneE164}) dès 18h ou directement au camion.
 
 ## Où et quand (semaine type, ouverture dès 18h)
 ${week}
@@ -336,7 +309,7 @@ ${upcoming ? `\n## Exceptions à venir\n${upcoming}\n` : ''}
 - **Réchauffage / finition cuisson 80 %** : préchauffer le four domestique au maximum (220–250 °C) pendant 15 à 20 minutes, puis enfourner 2 à 3 minutes maximum (éviter le micro-ondes ; retirer mâche, burrata fraîche ou jaune d'œuf coulant avant d'enfourner).
 
 ## Commande, paiement et boissons
-- **Commande** : par téléphone au ${phoneRaw(snap)} dès 18h (jusqu'à ~20h30–21h selon l'affluence et les pâtons du soir) en donnant son nom et en vérifiant l'emplacement du soir, ou directement au camion.
+- **Commande** : par téléphone au ${contact.phone} dès 18h (jusqu'à ~20h30–21h selon l'affluence et les pâtons du soir) en donnant son nom et en vérifiant l'emplacement du soir, ou directement au camion.
 - **Retrait uniquement** : pas de livraison, pas d'Uber Eats ni Deliveroo, pas de salle.
 - **Paiement sur place** : espèces et carte bancaire uniquement (ni chèques ni tickets restaurant).
 - **Alcool (bières et vins)** : ${ALCOHOL_LEGAL_NOTICE_FR}

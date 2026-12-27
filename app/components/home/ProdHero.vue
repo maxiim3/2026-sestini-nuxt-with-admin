@@ -1,7 +1,6 @@
 <script setup lang="ts">
 const { data } = useSite()
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 const { t, locale } = useI18n()
 const closure = computed(() => data.value?.closure ?? null)
 </script>

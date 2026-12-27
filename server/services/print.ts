@@ -42,17 +42,12 @@ async function findMessage(db: Database, id: string | undefined, kind: MessageRo
 
 async function loadCommon(db: Database, today: string) {
   const [settings, schedule] = await Promise.all([loadSettings(db), loadScheduleData(db)])
-  const contact = (settings['site.contact'] ?? {}) as { phone?: string, email?: string, instagram?: string, facebook?: string }
+  const { phone, email, instagram, facebook } = settings['site.contact']
   return {
     schedule,
     common: {
       today,
-      contact: {
-        phone: contact.phone ?? '',
-        email: contact.email ?? '',
-        instagram: contact.instagram ?? '',
-        facebook: contact.facebook ?? '',
-      },
+      contact: { phone, email, instagram, facebook },
       typicalWeek: typicalWeek(schedule, today).byLocation,
     },
   }
@@ -72,7 +67,7 @@ async function loadCarte(db: Database, params: Record<string, string>, today: st
     featured: featured.filter(f => f.showOnMenu).map(f => ({ id: f.id, title: f.title, pitch: f.pitch, i18n: f.i18n, pizza: f.pizza })),
     supplements: supplements.map(x => ({ id: x.id, label: x.label, priceCents: x.priceCents, i18n: x.i18n })),
     drinks: drinks.map(d => ({ id: d.id, name: d.name, volume: d.volume, category: d.category, priceCents: d.priceCents, i18n: d.i18n })),
-    desserts: settings['site.features']?.desserts
+    desserts: settings['site.features'].desserts
       ? desserts.map(d => ({ id: d.id, name: d.name, description: d.description, priceCents: d.priceCents, allergens: d.allergens, i18n: d.i18n }))
       : [],
   }

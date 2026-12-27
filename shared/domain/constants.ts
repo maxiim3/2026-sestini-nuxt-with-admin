@@ -75,3 +75,5 @@ export type ModalKind = (typeof MODAL_KINDS)[number]
 
 /** Commun à toutes les pizzas, d'après la carte de Sestini : « Toutes nos pizzas contiennent du soja, du gluten et du lait » */
 export const DOUGH_ALLERGENS: Allergen[] = ['soja', 'gluten', 'lait']
+
+export const GOOGLE_REVIEW_URL = 'https://g.page/r/CStzPiF6WEp3EAE/review'

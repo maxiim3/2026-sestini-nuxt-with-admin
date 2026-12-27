@@ -1,8 +1,9 @@
-import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { type Allergen, DOUGH_ALLERGENS, type MenuSection } from '../../shared/domain/constants'
 import { isoDateInParis, isWithin } from '../../shared/domain/dates'
 import { pickModalMessage } from '../../shared/domain/modal'
 import { activeClosure, nextOpening, resolveRange, type ScheduleData, tonight, typicalWeek } from '../../shared/domain/schedule'
+import { parseSettings, type SiteSettings } from '../../shared/domain/settings'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
 
@@ -137,9 +138,35 @@ export async function loadFeatured(db: Database, date = isoDateInParis()) {
   return active.map(f => ({ ...f, pizza: pizzas.find(p => p.id === f.pizzaId)! })).filter(f => f.pizza)
 }
 
-export async function loadSettings(db: Database): Promise<Record<string, any>> { // eslint-disable-line @typescript-eslint/no-explicit-any
+/** Réglages tels qu'ils sont en base, pour la sauvegarde ; tout autre lecteur passe par `loadSettings` */
+export async function loadStoredSettings(db: Database): Promise<Record<string, unknown>> {
   const rows = await db.select().from(s.settings)
   return Object.fromEntries(rows.map(r => [r.key, r.value]))
+}
+
+const reported = new Set<string>()
+/** Signale une seule fois chaque valeur inutilisable, sans la recopier dans les journaux */
+function reportSetting(path: string, problem: string) {
+  const message = `[réglages] « ${path} » en base : ${problem}`
+  if (reported.has(message)) return
+  reported.add(message)
+  console.warn(message)
+}
+
+/** Réglages typés et complets : une valeur abîmée en base ne casse jamais une page */
+export async function loadSettings(db: Database): Promise<SiteSettings> {
+  // Lu en texte : une ligne illisible ne doit pas faire échouer toutes les autres
+  const rows = await db.select({ key: s.settings.key, json: sql<string>`${s.settings.value}` }).from(s.settings)
+  const stored = Object.fromEntries(rows.map(({ key, json }) => {
+    try {
+      return [key, JSON.parse(json)]
+    }
+    catch {
+      reportSetting(key, 'JSON illisible')
+      return [key, undefined]
+    }
+  }))
+  return parseSettings(stored, reportSetting)
 }
 
 /** Tout ce dont le site public a besoin, en une requête */
@@ -178,7 +205,7 @@ export async function loadPublicSnapshot(db: Database, now = new Date()) {
     featured,
     drinks: drinks.map(({ createdAt: _c, updatedAt: _u, archivedAt: _a, ...d }) => d),
     supplements: supplements.map(({ createdAt: _c, updatedAt: _u, archivedAt: _a, ...d }) => d),
-    desserts: settings['site.features']?.desserts ? desserts : [],
+    desserts: settings['site.features'].desserts ? desserts : [],
     modal: modal
       ? { id: modal.id, kind: modal.kind, title: modal.title, body: modal.body, imageUrl: modal.imageUrl, ctas: modal.ctas, i18n: modal.i18n, updatedAt: modal.updatedAt }
       : featuredInModal[0]

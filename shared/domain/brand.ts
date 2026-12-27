@@ -8,13 +8,7 @@ export interface BrandDefaults {
   readonly mailFrom: string
 }
 
-export interface BrandInfo {
-  name: string
-  shortName: string
-  tagline: string
-}
-
-/** Identité de marque et valeurs par défaut centralisées (socle du futur module #51). */
+/** Identité de marque par défaut, aussi lue au build (`nuxt.config.ts`) ; les réglages en base priment (`settings.ts`). */
 export const DEFAULT_BRAND: BrandDefaults = {
   name: 'Mich Pizza',
   shortName: 'Mich',
@@ -24,16 +18,6 @@ export const DEFAULT_BRAND: BrandDefaults = {
   mailFromAddress: 'atelier@mich-pizza.fr',
   mailFrom: 'Mich Pizza <atelier@mich-pizza.fr>',
 } as const
-
-/** Résout l'identité de marque depuis les réglages (`site.brand`) avec repli sur `DEFAULT_BRAND`. */
-export function resolveBrand(settings?: Record<string, unknown>): BrandInfo {
-  const brand = (settings?.['site.brand'] ?? {}) as Partial<BrandInfo>
-  return {
-    name: brand.name || DEFAULT_BRAND.name,
-    shortName: brand.shortName || DEFAULT_BRAND.shortName,
-    tagline: brand.tagline || DEFAULT_BRAND.tagline,
-  }
-}
 
 /** URL canonique du site, pilotée par `NUXT_SITE_URL` (sans slash final). */
 export function resolveSiteUrl(env?: Record<string, string | undefined>): string {

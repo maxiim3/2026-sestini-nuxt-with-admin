@@ -13,7 +13,7 @@
 ## Decisions
 
 - Port/adapter fallbacks let the app run zero-config locally: SQLite file vs Turso, console outbox vs Resend, local disk vs Vercel Blob, mock vs PostHog/Google Places.
-- `DEFAULT_BRAND` in `shared/domain/brand.ts` centralizes brand defaults without hard-coding nominative legal fields (`docs/adr/0001-migration-mich-pizza-et-garde-fous-lancement.md`).
+- `shared/domain/settings.ts` owns every site setting: defaults, types, tolerant read, strict write (`docs/adr/0002-reglages-types.md`). `DEFAULT_BRAND` in `shared/domain/brand.ts` feeds it and the build config; legal fields have no nominative default.
 - The seasonal contest feature is archived behind `runtimeConfig.public.features.contest` rather than deleted (`app/middleware/contest.global.ts`).
 - `IntroRebrand.client.vue` renders strictly client-side to protect hero LCP and avoid indexing transition copy.
 

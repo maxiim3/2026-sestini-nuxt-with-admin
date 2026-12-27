@@ -29,7 +29,7 @@ const slug = computed(() => String(route.params.slug ?? ''))
 const { data: contest } = await useFetch<PublicContestResponse>(() => `/api/public/contests/${encodeURIComponent(slug.value)}`, {
   key: () => `contest-rules-${slug.value}`,
 })
-const contact = useContact()
+const { contact } = useSiteSettings()
 
 useSeoMeta({
   title: () => contest.value ? `Règlement · ${contest.value.title} · Sestini Pizza` : 'Règlement du jeu · Sestini Pizza',

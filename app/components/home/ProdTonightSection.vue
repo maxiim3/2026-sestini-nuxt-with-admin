@@ -2,7 +2,7 @@
 import { WEEKDAY_SLUGS } from '~~/shared/domain/constants'
 
 const { data } = useSite()
-const contact = useContact()
+const { contact } = useSiteSettings()
 
 /** Ce soir s'il reste du service, sinon le prochain jour ouvert */
 const nextOpening = computed(() => data.value?.nextOpening ?? null)

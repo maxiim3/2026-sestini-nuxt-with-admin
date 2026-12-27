@@ -1,6 +1,6 @@
 <script setup lang="ts">
 await useSite()
-const brand = useBrand()
+const { brand } = useSiteSettings()
 const { t, locale } = useI18n()
 
 usePageSeo({

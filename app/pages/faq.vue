@@ -1,29 +1,19 @@
 <script setup lang="ts">
 import { getCityPages } from '~~/shared/domain/city'
 import { faqPageJsonLd, getFaqCategories } from '~~/shared/domain/faq'
-import { formatPrice } from '~~/shared/domain/money'
+import { priceRange } from '~~/shared/domain/money'
 
 defineI18nRoute({ locales: ['fr'] })
 
 const { data } = await useSite()
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 const closure = useClosure()
 const site = useSiteConfig()
-
-const priceRange = computed(() => {
-  const prices = [
-    ...(data.value?.menu?.sections.flatMap(s => s.pizzas.map(p => p.priceCents)) ?? []),
-    ...(data.value?.featured.map(f => f.pizza.priceCents) ?? []),
-  ]
-  if (!prices.length) return undefined
-  return `${formatPrice(Math.min(...prices))} à ${formatPrice(Math.max(...prices))}`
-})
 
 const faqContext = computed(() => ({
   brandName: brand.value.name,
   phone: contact.value.phone,
-  priceRange: priceRange.value,
+  priceRange: data.value ? priceRange(data.value, ' à ') : undefined,
   hasFeatured: Boolean(data.value?.featured.length),
 }))
 
