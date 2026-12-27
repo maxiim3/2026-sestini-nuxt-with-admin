@@ -3,7 +3,7 @@
 ## Authentication
 
 - Admin users authenticate via passwordless magic links (`/api/auth/magic-link` and `/api/auth/verify`) against an allowlisted `users` table, backed by `nuxt-auth-utils` sealed cookie sessions.
-- Magic links respond identically for unknown emails, expire after 15 minutes, are single-use, and rate-limit to 3 requests per window.
+- Magic links respond identically for unknown emails, expire after 15 minutes, are single-use, and rate-limit to 3 requests per window (`server/services/magic-link.ts`).
 - MCP callers authenticate with personal Bearer tokens (`Authorization: Bearer mich_…`, older `sestini_…` tokens still accepted) validated in `server/middleware/mcp-auth.ts` and `server/utils/mcp-auth.ts`.
 
 ## Authorization

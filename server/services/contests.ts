@@ -13,7 +13,6 @@ import {
   maskEmail,
   normalizeContestEmail,
   normalizePrizeCode,
-  PRIZE_LABELS,
   drawContestWinners,
   type ContestPhase,
   type ContestStatus,
@@ -21,10 +20,12 @@ import {
   type PrizeKind,
   type PrizePlan,
 } from '../../shared/domain/contest'
+import { DEFAULT_BRAND } from '../../shared/domain/brand'
 import { formatParisDate, parseParisTimestamp } from '../../shared/domain/dates'
 import * as s from '../database/schema'
 import { randomToken, sha256 } from '../utils/crypto'
 import type { Database } from '../utils/db'
+import { escapeHtml, type Mail, type MailContext } from '../utils/mailer'
 import { subscribeEmail } from './subscribers'
 
 export const participateSchema = z.object({
@@ -123,28 +124,28 @@ export async function getPublicContestBySlug(db: Database, slug: string, now = n
 const RESEND_COOLDOWN_MS = 10 * 60 * 1000
 
 export type ParticipateResult
-  = | { ok: true, status: 'created' | 'resent', email: string, firstName: string | null, village: ContestVillage, confirmToken: string, contest: PublicContest }
-    | { ok: true, status: 'already_confirmed' | 'cooldown', email: string, contest: PublicContest }
-    | { ok: false, code: 'not_found' | 'not_open' | 'invalid' | 'plus_alias' | 'disposable', message: string, phase?: ContestPhase }
+  = | { ok: true, status: 'created' | 'resent' | 'already_confirmed' | 'cooldown' }
+    | { ok: false, code: 'not_found' | 'not_open' | 'invalid' | 'plus_alias' | 'disposable' | 'mail_failed', message: string }
 
-/** Enregistre ou renvoie une participation en attente de double opt-in */
+/** Enregistre ou renouvelle une participation, puis envoie l'e-mail de double opt-in */
 export async function participateInContest(
   db: Database,
   slug: string,
   input: ParticipateInput,
+  { mailer, origin }: MailContext,
   now = new Date(),
 ): Promise<ParticipateResult> {
-  const [contestRow] = await db.select().from(s.contests).where(eq(s.contests.slug, slug))
-  if (!contestRow || contestRow.status === 'draft') {
+  const [contest] = await db.select().from(s.contests).where(eq(s.contests.slug, slug))
+  if (!contest || contest.status === 'draft') {
     return { ok: false, code: 'not_found', message: 'Ce jeu n’existe pas ou n’est pas disponible.' }
   }
 
-  const phase = getContestPhase(contestRow, now)
+  const phase = getContestPhase(contest, now)
   if (phase !== 'open') {
     const message = phase === 'upcoming'
-      ? `Les participations ouvriront le ${formatParisDate(contestRow.startsAt)}.`
+      ? `Les participations ouvriront le ${formatParisDate(contest.startsAt)}.`
       : 'Les participations pour ce jeu sont closes.'
-    return { ok: false, code: 'not_open', message, phase }
+    return { ok: false, code: 'not_open', message }
   }
 
   const normalized = normalizeContestEmail(input.email)
@@ -152,84 +153,70 @@ export async function participateInContest(
     return { ok: false, code: normalized.reason, message: normalized.message }
   }
 
-  const firstName = input.firstName?.trim() || null
-  const source = sanitizeSource(input.source)
-  const newsletterOptIn = Boolean(input.newsletterOptIn)
-  const nowIso = now.toISOString()
-
   const [existing] = await db.select().from(s.contestEntries).where(
     and(
-      eq(s.contestEntries.contestId, contestRow.id),
+      eq(s.contestEntries.contestId, contest.id),
       eq(s.contestEntries.normalizedEmail, normalized.normalizedEmail),
     ),
   )
+  if (existing?.confirmedAt) return { ok: true, status: 'already_confirmed' }
+  if (existing && now.getTime() - Date.parse(existing.consentAt) < RESEND_COOLDOWN_MS) {
+    return { ok: true, status: 'cooldown' }
+  }
 
-  const publicContest = toPublicContest(contestRow, now)
+  const token = randomToken(24)
+  const confirmTokenHash = await sha256(token)
+  const entry = {
+    email: normalized.email,
+    firstName: input.firstName?.trim() || null,
+    village: input.village,
+    source: sanitizeSource(input.source),
+    newsletterOptIn: Boolean(input.newsletterOptIn),
+    consentVersion: CONTEST_CONSENT_VERSION,
+    consentAt: now.toISOString(),
+    confirmTokenHash,
+  }
 
   if (existing) {
-    if (existing.confirmedAt) {
-      return { ok: true, status: 'already_confirmed', email: existing.email, contest: publicContest }
+    await db.update(s.contestEntries).set(entry).where(eq(s.contestEntries.id, existing.id))
+  }
+  else {
+    try {
+      await db.insert(s.contestEntries).values({ ...entry, contestId: contest.id, normalizedEmail: normalized.normalizedEmail })
     }
-    const lastSentMs = Date.parse(existing.consentAt)
-    if (Number.isFinite(lastSentMs) && now.getTime() - lastSentMs < RESEND_COOLDOWN_MS) {
-      return { ok: true, status: 'cooldown', email: existing.email, contest: publicContest }
-    }
-    const rawToken = randomToken(24)
-    const tokenHash = await sha256(rawToken)
-    await db.update(s.contestEntries).set({
-      email: normalized.email,
-      firstName,
-      village: input.village,
-      source,
-      newsletterOptIn,
-      consentVersion: CONTEST_CONSENT_VERSION,
-      consentAt: nowIso,
-      confirmTokenHash: tokenHash,
-    }).where(eq(s.contestEntries.id, existing.id))
-
-    return {
-      ok: true,
-      status: 'resent',
-      email: normalized.email,
-      firstName,
-      village: input.village,
-      confirmToken: rawToken,
-      contest: publicContest,
+    catch (err) {
+      const msg = err instanceof Error ? err.message : String(err)
+      if (msg.includes('UNIQUE') || msg.includes('SQLITE_CONSTRAINT')) return { ok: true, status: 'cooldown' }
+      throw err
     }
   }
 
-  const rawToken = randomToken(24)
-  const tokenHash = await sha256(rawToken)
-  try {
-    await db.insert(s.contestEntries).values({
-      contestId: contestRow.id,
-      email: normalized.email,
-      normalizedEmail: normalized.normalizedEmail,
-      firstName,
-      village: input.village,
-      source,
-      newsletterOptIn,
-      consentVersion: CONTEST_CONSENT_VERSION,
-      consentAt: nowIso,
-      confirmTokenHash: tokenHash,
-    })
-  }
-  catch (err) {
-    const msg = err instanceof Error ? err.message : String(err)
-    if (msg.includes('UNIQUE') || msg.includes('SQLITE_CONSTRAINT')) {
-      return { ok: true, status: 'cooldown', email: normalized.email, contest: publicContest }
-    }
-    throw err
-  }
+  const mail = confirmationEmail({
+    to: entry.email,
+    firstName: entry.firstName,
+    contestTitle: contest.title,
+    villageLabel: CONTEST_VILLAGE_LABELS[entry.village],
+    confirmUrl: `${origin}/confirmer/${encodeURIComponent(token)}`,
+    endsAt: contest.endsAt,
+  })
+  const sent = await mailer.send(mail).then(
+    // En ligne, un e-mail resté dans la boîte en mémoire est perdu ; en local, il se lit dans la console
+    ({ delivered }) => delivered || !process.env.VERCEL,
+    (err) => {
+      console.warn('[contests] Envoi de la confirmation échoué :', err)
+      return false
+    },
+  )
+  if (sent) return { ok: true, status: existing ? 'resent' : 'created' }
 
+  // L'e-mail a pu partir : on garde son lien, et on antidate l'envoi pour permettre de réessayer aussitôt
+  await db.update(s.contestEntries)
+    .set({ consentAt: new Date(now.getTime() - RESEND_COOLDOWN_MS).toISOString() })
+    .where(and(eq(s.contestEntries.confirmTokenHash, confirmTokenHash), isNull(s.contestEntries.confirmedAt)))
   return {
-    ok: true,
-    status: 'created',
-    email: normalized.email,
-    firstName,
-    village: input.village,
-    confirmToken: rawToken,
-    contest: publicContest,
+    ok: false,
+    code: 'mail_failed',
+    message: 'L’envoi de l’e-mail de confirmation est momentanément indisponible. Réessayez dans quelques minutes.',
   }
 }
 
@@ -581,7 +568,7 @@ export async function updateAdminContest(db: Database, slug: string, input: Upda
   return updated ?? null
 }
 
-export interface DrawnWinner {
+interface DrawnWinner {
   entryId: string
   email: string
   firstName: string | null
@@ -593,50 +580,31 @@ export interface DrawnWinner {
 }
 
 export type DrawExecutionResult
-  = | {
-    ok: true
-    alreadyDrawn: boolean
-    contest: typeof s.contests.$inferSelect
-    winners: DrawnWinner[]
-  }
-  | {
-    ok: false
-    error: 'not_ended'
-    message: string
-    phase: ContestPhase
-  }
+  = | { ok: true, alreadyDrawn: boolean, drawnAt: string | null, winnersCount: number, emailsSent: number, emailsFailed: number }
+    | { ok: false, error: 'not_ended', message: string, phase: ContestPhase }
 
 /**
- * Exécute le tirage officiel d'un jeu (atomique, idempotent si déjà tiré, bloqué avant clôture).
- * Génère des codes uniques XXXX-XXXX pour chaque gagnant.
+ * Exécute le tirage officiel d'un jeu (atomique, idempotent si déjà tiré, bloqué avant clôture),
+ * puis écrit à chaque gagnant. Un envoi en échec est compté sans arrêter les autres.
  */
-export async function drawAdminContest(db: Database, slug: string, now = new Date()): Promise<DrawExecutionResult | null> {
+export async function drawAdminContest(
+  db: Database,
+  slug: string,
+  { mailer, origin }: MailContext,
+  now = new Date(),
+): Promise<DrawExecutionResult | null> {
   const [contest] = await db.select().from(s.contests).where(eq(s.contests.slug, slug))
   if (!contest) return null
 
-  const mapExistingWinners = async (targetContest: typeof s.contests.$inferSelect): Promise<DrawExecutionResult> => {
-    const existingWinners = await db.select().from(s.contestEntries).where(
-      and(eq(s.contestEntries.contestId, targetContest.id), isNotNull(s.contestEntries.prizeCode)),
+  const alreadyDrawn = async (drawnAt: string | null): Promise<DrawExecutionResult> => {
+    const winners = await db.select({ id: s.contestEntries.id }).from(s.contestEntries).where(
+      and(eq(s.contestEntries.contestId, contest.id), isNotNull(s.contestEntries.prizeCode)),
     )
-    return {
-      ok: true,
-      alreadyDrawn: true,
-      contest: targetContest,
-      winners: existingWinners.map(w => ({
-        entryId: w.id,
-        email: w.email,
-        firstName: w.firstName,
-        village: w.village,
-        villageLabel: CONTEST_VILLAGE_LABELS[w.village],
-        prizeKind: w.prizeKind!,
-        prizeLabel: w.prizeLabel ?? PRIZE_LABELS[w.prizeKind!],
-        prizeCode: w.prizeCode!,
-      })),
-    }
+    return { ok: true, alreadyDrawn: true, drawnAt, winnersCount: winners.length, emailsSent: 0, emailsFailed: 0 }
   }
 
   if (contest.status === 'drawn' || contest.drawnAt) {
-    return mapExistingWinners(contest)
+    return alreadyDrawn(contest.drawnAt)
   }
 
   const phase = getContestPhase(contest, now)
@@ -710,15 +678,31 @@ export async function drawAdminContest(db: Database, slug: string, now = new Dat
 
   if (!txResult.locked) {
     const [latest] = await db.select().from(s.contests).where(eq(s.contests.id, contest.id))
-    return mapExistingWinners(latest ?? contest)
+    return alreadyDrawn((latest ?? contest).drawnAt)
   }
 
-  return {
-    ok: true,
-    alreadyDrawn: false,
-    contest: txResult.locked,
-    winners: txResult.winners,
+  let emailsSent = 0
+  for (const winner of txResult.winners) {
+    try {
+      const { delivered } = await mailer.send(winnerEmail({
+        to: winner.email,
+        firstName: winner.firstName,
+        contestTitle: contest.title,
+        villageLabel: winner.villageLabel,
+        prizeLabel: winner.prizeLabel,
+        prizeCode: winner.prizeCode,
+        gainUrl: `${origin}/gain/${encodeURIComponent(winner.prizeCode)}`,
+        prizeValidUntil: contest.prizeValidUntil,
+      }))
+      if (delivered) emailsSent++
+    }
+    catch (err) {
+      console.warn(`[contests] Échec d'envoi du gain à ${winner.email} :`, err)
+    }
   }
+
+  const winnersCount = txResult.winners.length
+  return { ok: true, alreadyDrawn: false, drawnAt, winnersCount, emailsSent, emailsFailed: winnersCount - emailsSent }
 }
 
 export interface AdminVerifyResult {
@@ -884,26 +868,17 @@ export async function exportContestCsv(db: Database, slug: string): Promise<stri
 
 // ─── Modèles d'e-mails (conformes Google & droit FR) ──────────────────────
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-export function buildConfirmationEmail(params: {
+function confirmationEmail(params: {
   to: string
   firstName: string | null
   contestTitle: string
   villageLabel: string
   confirmUrl: string
   endsAt: string
-}) {
+}): Mail {
   const greeting = params.firstName ? `Bonjour ${params.firstName},` : 'Bonjour,'
   const endDate = formatParisDate(params.endsAt)
-  const subject = `Confirmez votre participation · ${params.contestTitle} · Sestini Pizza`
+  const subject = `Confirmez votre participation · ${params.contestTitle} · ${DEFAULT_BRAND.name}`
 
   const text = [
     greeting,
@@ -916,7 +891,7 @@ export function buildConfirmationEmail(params: {
     `Clôture des participations le ${endDate} (heure de Paris).`,
     '',
     'À très vite devant le four à bois !',
-    'L’équipe Sestini Pizza',
+    `L’équipe ${DEFAULT_BRAND.name}`,
   ].join('\n')
 
   const html = [
@@ -926,14 +901,14 @@ export function buildConfirmationEmail(params: {
     '<p>Pour valider définitivement votre participation, ouvrez cette page et cliquez sur le bouton de confirmation :</p>',
     `<p style="margin:24px 0;"><a href="${escapeHtml(params.confirmUrl)}" style="display:inline-block;background:#803920;color:#fcf7ee;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px;">Confirmer ma participation</a></p>`,
     `<p style="font-size:13px;color:#57534e;">Clôture des participations le ${escapeHtml(endDate)} (heure de Paris). Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur : <a href="${escapeHtml(params.confirmUrl)}">${escapeHtml(params.confirmUrl)}</a></p>`,
-    '<p>À très vite devant le four à bois !<br>L’équipe Sestini Pizza</p>',
+    `<p>À très vite devant le four à bois !<br>L’équipe ${escapeHtml(DEFAULT_BRAND.name)}</p>`,
     '</div>',
   ].join('')
 
   return { to: params.to, subject, text, html }
 }
 
-export function buildWinnerEmail(params: {
+function winnerEmail(params: {
   to: string
   firstName: string | null
   contestTitle: string
@@ -942,10 +917,10 @@ export function buildWinnerEmail(params: {
   prizeCode: string
   gainUrl: string
   prizeValidUntil: string
-}) {
+}): Mail {
   const greeting = params.firstName ? `Bonjour ${params.firstName},` : 'Bonjour,'
   const validUntil = formatParisDate(params.prizeValidUntil)
-  const subject = `Votre cadeau Sestini Pizza · ${params.contestTitle}`
+  const subject = `Votre cadeau ${DEFAULT_BRAND.name} · ${params.contestTitle}`
 
   const text = [
     greeting,
@@ -961,7 +936,7 @@ export function buildWinnerEmail(params: {
     'Attention : ce code est à usage unique. Une horloge en direct s’affiche sur votre page de gain (les captures d’écran ne sont pas acceptées).',
     '',
     'À très vite devant le four à bois !',
-    'L’équipe Sestini Pizza',
+    `L’équipe ${DEFAULT_BRAND.name}`,
   ].join('\n')
 
   const html = [
@@ -975,7 +950,7 @@ export function buildWinnerEmail(params: {
     '</div>',
     `<p style="margin:24px 0;"><a href="${escapeHtml(params.gainUrl)}" style="display:inline-block;background:#803920;color:#fcf7ee;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:999px;">Afficher ma carte de gain</a></p>`,
     `<p style="font-size:13px;color:#57534e;">Valable au camion jusqu’au <strong>${escapeHtml(validUntil)}</strong> (usage unique, présentation de la page en direct — captures d’écran non acceptées).</p>`,
-    '<p>À très vite devant le four à bois !<br>L’équipe Sestini Pizza</p>',
+    `<p>À très vite devant le four à bois !<br>L’équipe ${escapeHtml(DEFAULT_BRAND.name)}</p>`,
     '</div>',
   ].join('')
 
