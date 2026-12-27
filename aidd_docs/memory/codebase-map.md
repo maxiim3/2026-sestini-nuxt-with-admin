@@ -10,5 +10,6 @@ Only what the folder names do not say.
 - `shared/domain/dates.ts` est la seule horloge Europe/Paris : conversions `datetime-local` ↔ UTC, changements d'heure, formatage français des instants. Ne jamais lire un horodatage naïf avec `new Date()`.
 - `app/middleware/contest.global.ts` and `runtimeConfig.public.features.contest` keep the archived contest code switched off.
 - `specialHours()` (`shared/domain/schedule.ts`) calcule les écarts à la semaine type ; `server/services/seo.ts` les publie dans le JSON-LD de l'entreprise et de chaque lieu. Un lieu ponctuel reçoit une fiche datée temporaire. L'heure de fermeture n'est jamais publiée.
+- `server/utils/public-form.ts` : limite par IP et champ piège, à utiliser pour tout nouveau formulaire public.
 - `server/routes/appeler.get.ts` is the call redirect used by the PWA shortcut and widget.
 - The shoot photos removed from the site (`public/images/neon/`) are in Git history at `712b91a`.

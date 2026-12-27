@@ -14,6 +14,7 @@
 
 - Port/adapter fallbacks let the app run zero-config locally: SQLite file vs Turso, console outbox vs Resend, local disk vs Vercel Blob, mock vs PostHog/Google Places.
 - `shared/domain/settings.ts` owns every site setting: defaults, types, tolerant read, strict write (`docs/adr/0002-reglages-types.md`). `DEFAULT_BRAND` in `shared/domain/brand.ts` feeds it and the build config; legal fields have no nominative default.
+- Services send e-mails through the injected `Mailer` (`server/utils/mailer.ts`: Resend or in-memory outbox) and return neither tokens nor winners (`docs/adr/0003-seam-mailer.md`). Public links use `publicMailContext`; the magic link keeps the request origin on purpose.
 - The seasonal contest feature is archived behind `runtimeConfig.public.features.contest` rather than deleted (`app/middleware/contest.global.ts`).
 - `IntroRebrand.client.vue` renders strictly client-side to protect hero LCP and avoid indexing transition copy.
 
@@ -27,7 +28,7 @@
 
 - `shared/domain/` holds pure, framework-free business logic (schedule resolution, brand, indexation, intro, legal, money, print).
 - `server/services/` owns database reads, transactional writes (`server/services/operations.ts`), backups, analytics, reviews, and SEO payloads.
-- `server/utils/` holds infrastructure adapters (`db.ts`, `mailer.ts`, `storage.ts`, `crypto.ts`, `admin.ts`, `mcp-auth.ts`).
+- `server/utils/` holds infrastructure adapters (`db.ts`, `mailer.ts`, `public-form.ts`, `storage.ts`, `crypto.ts`, `admin.ts`, `mcp-auth.ts`).
 
 ## Dependencies
 
