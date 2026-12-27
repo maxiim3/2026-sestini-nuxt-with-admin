@@ -1,12 +1,12 @@
 import { citySlug, getCityPages, officialCity, type CityPageData } from '../../shared/domain/city'
-import { ALLERGEN_LABELS, DOUGH_ALLERGENS, GOOGLE_REVIEW_URL, LANGUAGE_TAGS, type Locale } from '../../shared/domain/constants'
-import { ALCOHOL_LEGAL_NOTICE_FR } from '../../shared/domain/faq'
+import { DEFAULT_LOCALE, DOUGH_ALLERGENS, GOOGLE_REVIEW_URL, LANGUAGE_TAGS, type Locale, LOCALES } from '../../shared/domain/constants'
 import { LLMS_TXT_DISABLED } from '../../shared/domain/indexation'
-import { parisDay } from '../../shared/domain/dates'
+import { formatHour, parisDay, weekdayName } from '../../shared/domain/dates'
 import { formatPrice, priceRange } from '../../shared/domain/money'
 import { type ScheduleLocation, specialHours, type TypicalDay, type TypicalGroup } from '../../shared/domain/schedule'
 import { translated } from '../../shared/domain/i18n'
 import type { PizzaView, PublicSnapshot } from './catalog'
+import { LLMS_TEXT } from './llms-text'
 import { menuText, PAGE_PATHS } from './seo-text'
 
 const SCHEMA_DAYS = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -247,119 +247,99 @@ export function menuJsonLd(snap: PublicSnapshot, siteUrl: string, locale: Locale
   }
 }
 
-function formatPizzaLine(p: PizzaView) {
-  const before = [p.baseLabel, ...p.avant.map(i => i.name)].filter(Boolean).join(', ')
-  const after = p.apres.length ? ` ; après cuisson : ${p.apres.map(i => i.name).join(', ')}` : ''
-  const extraAllergens = p.allergens
-    .filter(a => !DOUGH_ALLERGENS.includes(a))
-    .map(a => ALLERGEN_LABELS[a])
-  const tags = [
-    p.tags.vegetarian ? 'végétarienne' : '',
-    extraAllergens.length ? `allergènes en plus : ${extraAllergens.join(', ')}` : '',
-  ].filter(Boolean)
-  const suffix = tags.length ? ` [${tags.join(' · ')}]` : ''
-  return `- ${p.name} (${formatPrice(p.priceCents)}) : ${before}${after}${suffix}`
-}
+const bullets = (lines: string[]) => lines.map(line => `- ${line}`).join('\n')
+const LANGUAGE_NAMES: Record<Locale, string> = { fr: 'Français', en: 'English', es: 'Español', it: 'Italiano' }
 
 /** Fiche complète et citable du site pour les assistants IA (https://llmstxt.org) */
-export function renderLlmsTxt(snap: PublicSnapshot, siteUrl: string, options: { indexable: boolean }): string {
+export function renderLlmsTxt(snap: PublicSnapshot, siteUrl: string, options: { indexable: boolean, locale?: Locale }): string {
   if (!options.indexable) return LLMS_TXT_DISABLED
-  return llmsTxt(snap, siteUrl)
+  return llmsTxt(snap, siteUrl, options.locale)
 }
 
-export function llmsTxt(snap: PublicSnapshot, siteUrl: string) {
+export function llmsTxt(snap: PublicSnapshot, siteUrl: string, locale: Locale = DEFAULT_LOCALE) {
   const brand = snap.settings['site.brand']
   const contact = snap.settings['site.contact']
+  const text = LLMS_TEXT[locale]
+  const { colon, pages } = text
+  const paths = PAGE_PATHS[locale]
+  const hour = (hhmm = '18:00') => (locale === DEFAULT_LOCALE ? formatHour(hhmm) : hhmm)
+  const others = LOCALES.filter(l => l !== locale)
 
-  const week = snap.typicalWeek.byLocation
-    .map(({ location, city, days }) => `- ${days.map(d => d.dayName).join(', ')} : ${city}, ${location.name}, ${location.address} ${location.zip}, dès ${days[0]?.openingLabel ?? '18h'} (${googleMapsUrl(location)})`)
-    .join('\n')
-
-  const upcoming = snap.week
-    .filter(d => d.exception)
-    .map(d => `- ${d.date} : ${d.open ? `${d.location ? officialCity(d.location.city) : 'ouvert'} (exceptionnel)` : 'fermé'}${d.exception?.note ? ` — ${d.exception.note}` : ''}`)
-    .join('\n')
-
-  const sectionLabels: Record<'rouges' | 'blanches' | 'speciales', string> = {
-    rouges: 'Base tomate',
-    blanches: 'Base crème fraîche',
-    speciales: 'Pizzas spéciales',
+  const pizzaLine = (p: PizzaView) => {
+    const names = (items: PizzaView['avant']) => items.map(i => translated(i, 'name', locale))
+    const before = [translated(p, 'baseLabel', locale), ...names(p.avant)].filter(Boolean).join(', ')
+    const after = p.apres.length ? `${locale === DEFAULT_LOCALE ? ' ;' : ';'} ${text.afterBaking}${colon} ${names(p.apres).join(', ')}` : ''
+    const extraAllergens = p.allergens.filter(a => !DOUGH_ALLERGENS.includes(a)).map(a => text.allergens.labels[a])
+    const tags = [
+      p.tags.vegetarian ? text.vegetarian : '',
+      extraAllergens.length ? `${text.allergens.extra}${colon} ${extraAllergens.join(', ')}` : '',
+    ].filter(Boolean)
+    return `${translated(p, 'name', locale)} (${formatPrice(p.priceCents)})${colon} ${before}${after}${tags.length ? ` [${tags.join(' · ')}]` : ''}`
   }
 
+  const week = bullets(snap.typicalWeek.byLocation.map(({ location, city, days }) =>
+    `${days.map(d => weekdayName(d.weekday, locale)).join(', ')}${colon} ${city}, ${location.name}, ${location.address} ${location.zip}, ${text.from(hour(days[0]?.opensAt))} (${googleMapsUrl(location)})`))
+
+  const upcoming = bullets(snap.week.flatMap(({ date, open, location, exception }) => {
+    if (!exception) return []
+    const state = open ? `${location ? officialCity(location.city) : text.open} (${text.exceptional})` : text.closed
+    return [`${date}${colon} ${state}${exception.note ? ` — ${translated(exception, 'note', locale)}` : ''}`]
+  }))
+
   const menuSections = (snap.menu?.sections ?? [])
-    .map(s => `### ${sectionLabels[s.section]}\n${s.pizzas.map(formatPizzaLine).join('\n')}`)
+    .map(s => `### ${text.sections[s.section]}\n${bullets(s.pizzas.map(pizzaLine))}`)
     .join('\n\n')
+  const featured = bullets(snap.featured.map(f => `${translated(f, 'title', locale)} — ${pizzaLine(f.pizza)}`))
+  const supplements = bullets(snap.supplements.map(s => `${translated(s, 'label', locale)}${colon} ${formatPrice(s.priceCents)}`))
+  const drinks = bullets(snap.drinks.map(d => `${translated(d, 'name', locale)}${d.volume ? ` (${d.volume})` : ''}${colon} ${formatPrice(d.priceCents)}`))
 
-  const featured = snap.featured
-    .map(f => `- ${f.title} — ${formatPizzaLine(f.pizza).slice(2)}`)
-    .join('\n')
+  const links = bullets([
+    `[${pages.home}](${siteUrl}${paths.home})`,
+    `[${pages.menu}](${siteUrl}${paths.menu})`,
+    `[${pages.findUs}](${siteUrl}${paths.findUs})`,
+    `[${pages.surroundings}](${siteUrl}/montpellier-et-alentours)`,
+    `[${pages.craft}](${siteUrl}/savoir-faire)`,
+    `[${pages.faq}](${siteUrl}/faq)`,
+    ...getCityPages(snap).map(p => `[${pages.city(p.city)}](${siteUrl}/${p.slug})`),
+    `${pages.versions}${colon} ${others.map(l => `[${LANGUAGE_NAMES[l]}](${siteUrl}${PAGE_PATHS[l].home})`).join(', ')}`,
+    `${pages.thisFile}${colon} ${others.map(l => `[${LANGUAGE_NAMES[l]}](${siteUrl}${l === DEFAULT_LOCALE ? '' : `/${l}`}/llms.txt)`).join(', ')}`,
+  ])
 
-  const supplements = snap.supplements
-    .map(s => `- ${s.label} : ${formatPrice(s.priceCents)}`)
-    .join('\n')
-
-  const drinks = snap.drinks
-    .map(d => `- ${d.name}${d.volume ? ` (${d.volume})` : ''} : ${formatPrice(d.priceCents)}`)
-    .join('\n')
-
-  const cityLinks = getCityPages(snap)
-    .map(p => `- [Pizza au feu de bois à ${p.city}](${siteUrl}/${p.slug})`)
-    .join('\n')
-
-  const socials = [
-    contact.instagram ? `- Instagram : ${contact.instagram}` : '',
-    contact.facebook ? `- Facebook : ${contact.facebook}` : '',
-    `- Avis Google : ${GOOGLE_REVIEW_URL}`,
-  ].filter(Boolean).join('\n')
+  const socials = bullets([
+    contact.instagram ? `Instagram${colon} ${contact.instagram}` : '',
+    contact.facebook ? `Facebook${colon} ${contact.facebook}` : '',
+    `${text.reviews}${colon} ${GOOGLE_REVIEW_URL}`,
+  ].filter(Boolean))
 
   return `# ${brand.name}${snap.publishedAt ? `\nLast-Updated: ${parisDay(snap.publishedAt)}` : ''}
 
-> Camion pizza au feu de bois près de Montpellier, fondé en 2022. Pâte maison à maturation lente à froid (24 h à 5 jours), produits frais, locaux et de saison. Pizzas 31 cm à emporter uniquement, commande par téléphone au ${contact.phone} (${snap.settings.phoneE164}) dès 18h ou directement au camion.
+> ${text.intro(contact.phone, snap.settings.phoneE164)}
 
-## Où et quand (semaine type, ouverture dès 18h)
+## ${text.week}
 ${week}
-${upcoming ? `\n## Exceptions à venir\n${upcoming}\n` : ''}
-## Temps de trajet réels depuis Montpellier et alentours
-- Montpellier sud et ouest (Ovalie, Croix d'Argent, Près d'Arènes), Saint-Jean-de-Védas, Lattes : 10–15 min en voiture.
-- Montpellier centre (Place de la Comédie) : 15–25 min en voiture selon l'emplacement du soir.
-- Communes limitrophes directes (Lavérune, Saussan, Cournonterral, Fabrègues, Mireval, Frontignan, Maurin) : 5–10 min en voiture.
+${upcoming ? `\n## ${text.exceptions}\n${upcoming}\n` : ''}
+## ${text.travel.title}
+${bullets(text.travel.lines)}
 
-## Savoir-faire et caractéristiques produit
-- **Taille unique** : environ 31 cm. Pas de petite pizza / format enfant, pas de vente à la part, pas de pizza moitié-moitié (personnalisation via les suppléments).
-- **Bases** : 3 familles — base tomate, base crème fraîche et pizzas spéciales (base mozzarella/bufalina ou crèmes de saison)${featured ? ', plus la Pizza du moment' : ''}.
-- **Pâte maison & digestibilité** : maturation lente à froid de 24 h minimum, souvent 48 à 72 h et jusqu'à 5 jours. La fermentation longue dégrade une partie des fructanes (FODMAPs) et assouplit la pâte, ce qui la rend plus légère et digeste. **Attention allergènes** : la maturation ne supprime pas le gluten — nos pizzas sont faites avec de la farine de blé et **contiennent bien du gluten** (ne convient pas aux personnes cœliaques ou allergiques au blé).
-- **Cuisson au feu de bois** : four chauffé autour de 450–500 °C (~90 secondes).
-- **Cuisson à 80 % sur demande** : disponible à la commande pour finir la cuisson chez soi (idéal pour un trajet plus long ou pour manger plus tard).
-- **Découpe à la demande** : pizzas non prédécoupées par défaut afin de préserver la chaleur et le croustillant pendant le transport ; découpe gratuite sur demande.
+## ${text.product.title}
+${bullets(text.product.lines(snap.featured.length > 0))}
 
-## Conservation et réchauffage à la maison
-- **Réfrigérateur** : 2 à 3 jours (≤ 4 °C, bien emballée) — 24 h maximum pour les recettes avec œuf coulant, burrata fraîche ou mâche.
-- **Congélation** : possible en parts séparées par du papier cuisson dans un sac hermétique (hors salade fraîche).
-- **Réchauffage / finition cuisson 80 %** : préchauffer le four domestique au maximum (220–250 °C) pendant 15 à 20 minutes, puis enfourner 2 à 3 minutes maximum (éviter le micro-ondes ; retirer mâche, burrata fraîche ou jaune d'œuf coulant avant d'enfourner).
+## ${text.storage.title}
+${bullets(text.storage.lines)}
 
-## Commande, paiement et boissons
-- **Commande** : par téléphone au ${contact.phone} dès 18h (jusqu'à ~20h30–21h selon l'affluence et les pâtons du soir) en donnant son nom et en vérifiant l'emplacement du soir, ou directement au camion.
-- **Retrait uniquement** : pas de livraison, pas d'Uber Eats ni Deliveroo, pas de salle.
-- **Paiement sur place** : espèces et carte bancaire uniquement (ni chèques ni tickets restaurant).
-- **Alcool (bières et vins)** : ${ALCOHOL_LEGAL_NOTICE_FR}
+## ${text.order.title}
+${bullets(text.order.lines(contact.phone))}
 
-## Allergènes
-Toutes nos pizzas contiennent du gluten, du lait et du soja. Les autres allergènes (œufs, poissons, fruits à coque, sulfites, etc.) sont précisés pizza par pizza ci-dessous et sur ${siteUrl}/la-carte.
-${featured ? `\n## Pizza du moment\n${featured}\n` : ''}
-## Carte ${snap.menu?.name ?? ''}
+## ${text.allergens.title}
+${text.allergens.text(`${siteUrl}${paths.menu}`)}
+${featured ? `\n## ${text.featured}\n${featured}\n` : ''}
+## ${text.menu} ${snap.menu ? translated(snap.menu, 'name', locale) : ''}
 ${menuSections}
-${supplements ? `\n## Suppléments\n${supplements}\n` : ''}${drinks ? `\n## Boissons (à emporter uniquement)\n${drinks}\n` : ''}
-## Pages clés
-- [Accueil](${siteUrl}/)
-- [La carte complète](${siteUrl}/la-carte)
-- [Nous trouver et planning](${siteUrl}/nous-trouver)
-- [Montpellier et alentours (accès et temps de trajet)](${siteUrl}/montpellier-et-alentours)
-- [Notre savoir-faire (pâte maturée, feu de bois, réchauffage)](${siteUrl}/savoir-faire)
-- [Foire aux questions (FAQ)](${siteUrl}/faq)
-${cityLinks}
-- Versions multilingues : [English](${siteUrl}/en), [Español](${siteUrl}/es), [Italiano](${siteUrl}/it)
+${supplements ? `\n## ${text.supplements}\n${supplements}\n` : ''}${drinks ? `\n## ${text.drinks}\n${drinks}\n` : ''}
+## ${pages.title}
+${links}
 
-## Liens officiels
+## ${text.links}
 ${socials}
 `
 }

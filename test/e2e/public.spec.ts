@@ -142,6 +142,12 @@ test('pages locales, redirections 301 et SEO', async ({ page, request }) => {
   const llmsRes = await request.get('/llms.txt')
   expect(llmsRes.ok()).toBe(true)
   const llmsText = await llmsRes.text()
+  for (const [locale, words] of [['en', 'Wood-fired pizza truck'], ['es', 'Camión de pizzas'], ['it', 'Furgone delle pizze']] as const) {
+    const res = await request.get(`/${locale}/llms.txt`)
+    expect(res.headers()['content-type'], locale).toContain('text/plain')
+    expect(await res.text(), locale).toContain(siteLive ? words : 'temporairement désactivée')
+  }
+  expect((await request.get('/de/llms.txt')).status()).toBe(404)
 
   if (siteLive) {
     expect(pignanRes?.headers()['x-robots-tag'] ?? '').not.toContain('noindex')
