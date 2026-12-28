@@ -20,7 +20,7 @@
 ## Infrastructure
 
 - Vercel hosts the Nitro server and static/ISR assets; configuration lives in `nuxt.config.ts` (`routeRules`, `nitro`).
-- Go-live requires setting `MICH_SITE_LIVE=true` and `NUXT_SITE_URL` in Vercel followed by a full rebuild.
+- `sestini-pizza.fr` is served outside this repo, by a separate Next.js app on Vercel: a farewell page at `/`, and 308 redirects to `www.mich-pizza.fr` for deeper pages.
 
 ## Monitoring
 
