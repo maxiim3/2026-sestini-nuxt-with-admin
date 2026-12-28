@@ -1,5 +1,66 @@
 # Changelog
 
+## [0.4.0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/compare/v0.3.0...v0.4.0) (2026-12-28)
+
+
+### Nouveautés
+
+* **api:** garde commune et bornée pour les formulaires publics ([e7cceb4](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/e7cceb4fcfa03698d9a382d4ff9e5853f84ea0da))
+* **atelier:** alerter avant de perdre une saisie et compter les brouillons ([edad32c](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/edad32c3fa0e4d7ca378e44d249e08ce9030fccf)), closes [#36](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/36)
+* **atelier:** fixer la durée de session à 30 jours ([b82494c](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/b82494c106747dfe832831d88e1c88932ccb2067))
+* fiabiliser le site Mich Pizza après le lancement ([73d5e8a](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/73d5e8a9a4d3306febbbff3e1488123db56589fe))
+* **seo:** publier llms.txt en anglais, espagnol et italien ([61f5e05](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/61f5e054e764041a38da71f69d286a83669c74be))
+* **site:** traduire les pages d'erreur et raccourcir les descriptions ([0ffd816](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/0ffd8162c7ef259babd0ee2b56aa6161991210f8))
+
+
+### Corrections
+
+* **a11y:** corriger le focus, les noms et les messages non annoncés ([86ce5cd](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/86ce5cdd79e518ab60066f388b33fcead4b80407)), closes [#41](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/41)
+* **a11y:** préserver le focus déplacé et contourer les titres focalisés ([8a66af4](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/8a66af44998afc4a166ce4c21f15a4cc2beae6e8))
+* **atelier:** compter les 30 jours de session depuis la connexion ([3609615](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/3609615f97397ee2b023be774146bb9d076a23a2))
+* **atelier:** poser la question aussi en fermant un panneau et fiabiliser le départ ([75dc4f2](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/75dc4f2b3e8ea16072d28c7677efca29d4b18d02)), closes [#36](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/36)
+* **atelier:** réarmer la garde quand un départ accepté est annulé sur place ([c7c677e](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/c7c677e45b7d81ecca763a54481d5113849e79ce))
+* **avis:** traiter les refus de Google et garder les anciens avis en cas de panne ([b925bf5](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/b925bf59cd89f308a2ed84fd41fe36e4d519c33b))
+* **i18n:** corriger les traductions, les prix localisés et l'erreur des pages communes ([d5a6e2d](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/d5a6e2d6aeceefa5564703c6a027c13254f2f393))
+* **i18n:** garder actifs les boutons vers une page en français seulement ([6a0e405](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/6a0e4052d0eff90cb4a66c570864c79c5353b498))
+* **i18n:** réserver au français les pages non traduites ([04393a7](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/04393a7d2a72751a11a89766e30d4885b0f7199b))
+* **i18n:** traduire les textes restés en français sur /en, /es et /it ([0a4fb7b](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/0a4fb7b006e047650a773c46d7b78571f523bb25))
+* **impression:** dater les messages au jour de Paris ([6c41cda](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/6c41cda33bf7fe57b4d439acfb66604749947dcf))
+* **jeu:** garder le lien envoyé après un échec d'envoi et signer les e-mails Mich Pizza ([386d26b](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/386d26b5c5f044e20a8226240c3e55a8fc40f946))
+* **jeu:** refuser une date illisible et lire 24:00 comme la fin du jour ([4548c66](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/4548c66622a63d6fc07bb07b16559df933a6fd50))
+* **mcp:** lire à l'heure de Paris les dates de message sans décalage ([99a469f](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/99a469fe80a59a069570afbe9f57d297c18c663e)), closes [#50](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/50)
+* **messages:** comparer des instants pour la fenêtre d'affichage ([74987f3](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/74987f3b18612370a65d87a6d6ff203cdbbc9217))
+* **reglages:** lire oui et non à l'import et signaler les coordonnées effacées ([962b220](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/962b2202430da9d2a6eeceb812cd3cabe2b66da2))
+* **seo:** ne plus dater le sitemap et llms.txt de la requête ([fcf9b58](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/fcf9b58f6d8baca1d0bd9cd82e9771b5b5f0f029))
+* **seo:** publier fermetures et horaires exceptionnels dans le JSON-LD ([bdf16f0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/bdf16f06ab8baf5c478dae6cafd3e5087e87ebc0))
+* **seo:** publier les services pendant une longue fermeture ([394bfb0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/394bfb0b2c7a0d7cb5371baa52f8eb3491d5ab80))
+
+
+### Performances
+
+* **atelier:** afficher les brouillons sans attendre leur relecture ([f51ffa1](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/f51ffa19a2d89b818b91205373ec9b5a9d6d828f))
+* **atelier:** afficher les brouillons sans attendre leur relecture ([570f517](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/570f51780c844516acc0454e366aa3e052aada45))
+
+
+### Refactorisation
+
+* **audience:** borner les jours et rendre PostHog injectable ([cb255da](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/cb255da73d941dca1fb1afd45bc1d04250a22920)), closes [#53](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/53)
+* **avis:** réunir cache, filtre et repli dans le module d'avis Google ([fd15c0d](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/fd15c0d9d89cfac97b0ba29ff24e4dce4fdd327e))
+* **mail:** envoyer les e-mails depuis les services, derrière un Mailer ([00f8743](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/00f87432031f72684b90e5479dc7f12fe974a376)), closes [#52](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/52)
+* **reglages:** typer les réglages et valider chaque écriture ([e9030ac](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/e9030ac582c071206b76eb407d8144e0bff1865e)), closes [#51](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/51)
+* réunir l'horloge de Paris dans un seul module ([613eb27](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/613eb279c3867455c8ecd5c6dce8dc8b94f0a20d)), closes [#50](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/50)
+
+
+### Documentation
+
+* **adr:** consigner la décision sur les réglages typés ([2a01370](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/2a013709fd2f59b3e582951f0abbcdc8f603f984)), closes [#51](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/51)
+* **agent:** parler du bandeau et de la commande au camion ([067f773](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/067f773730527806b216192328373c9ae1a47ef6))
+* **audits:** publier les audits SEO et accessibilité du 27 décembre ([5ad17b8](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/5ad17b85a51ad64e4fc70383a415ce512f529b87))
+* **mail:** décrire le seam Mailer (ADR-0003) ([2bc5915](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/2bc59153c3a7b69210c77db658d7aab2d3ece86f)), closes [#52](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/52)
+* **memoire:** aligner la mémoire et le guide MCP sur le code ([bad220c](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/bad220cf29070085b41038f5005005d4a57acf5d))
+* **memoire:** décrire les lectures externes ([68d61ea](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/68d61ea2b7d9297cf46ea06e6de35b61409af193)), closes [#53](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/issues/53)
+* **memory:** garder les tests de preview en lecture seule ([ef582d6](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/ef582d6340aab721c69b5099a603ef8a4f98fec3))
+
 ## [0.3.0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/compare/v0.2.0...v0.3.0) (2026-12-23)
 
 
