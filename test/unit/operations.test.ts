@@ -6,10 +6,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { runMigrations } from '../../server/database/migrate'
 import * as schema from '../../server/database/schema'
 import { seedDatabase } from '../../server/database/seed'
-import { loadMenu, loadPublicSnapshot } from '../../server/services/catalog'
-import { applyOperations, commitOperations, proposeChangeset, publishChangeset, type Actor } from '../../server/services/operations'
+import { loadMenu, loadPublicSnapshot, loadSettings } from '../../server/services/catalog'
+import { applyOperations, commitOperations, proposeChangeset, publishChangeset, undoChangeset, type Actor } from '../../server/services/operations'
 
-const actor: Actor = { type: 'user', id: null, label: 'test' }
+const actor: Actor = { type: 'user', id: null, label: 'test', role: 'owner' }
+const editor: Actor = { type: 'user', id: null, label: 'Éditrice', role: 'editor' }
 
 async function freshDb() {
   const client = createClient({ url: ':memory:' })
@@ -113,5 +114,37 @@ describe('instantané public', () => {
     expect(snap.tonight.today.closesAt).toBeNull()
     expect(snap.week.every(d => d.closesAt === null)).toBe(true)
     expect(snap.tonight.status).toBe('opens-later')
+  })
+})
+
+describe('réglages réservés au propriétaire', () => {
+  const change = [{ op: 'setSetting', key: 'site.pitch', value: { title: 'Nouveau titre' } }]
+  let db: Awaited<ReturnType<typeof freshDb>>
+  beforeEach(async () => {
+    db = await freshDb()
+  })
+  const title = async () => (await loadSettings(db))['site.pitch'].title
+
+  it('un éditeur ne publie pas un réglage, en direct, depuis un brouillon ou en annulant', async () => {
+    const before = await title()
+    await expect(commitOperations(db, 'Titre', change, editor)).rejects.toThrow(/propriétaire/)
+    const draft = await proposeChangeset(db, 'Titre', change, editor)
+    await expect(publishChangeset(db, draft.id, editor)).rejects.toThrow(/propriétaire/)
+    expect(await title()).toBe(before)
+    const [row] = await db.select().from(schema.changesets).where(eq(schema.changesets.id, draft.id))
+    expect(row).toMatchObject({ status: 'draft', error: null })
+
+    await publishChangeset(db, draft.id, actor)
+    await expect(undoChangeset(db, draft.id, editor)).rejects.toThrow(/propriétaire/)
+    expect(await title()).toBe('Nouveau titre')
+  })
+
+  it('un acteur sans rôle connu est refusé aussi', async () => {
+    await expect(commitOperations(db, 'Titre', change, { type: 'user', id: null, label: '?' })).rejects.toThrow(/propriétaire/)
+  })
+
+  it('un éditeur garde la main sur la carte', async () => {
+    const op = { op: 'create', entity: 'ingredient', data: { slug: 'basilic-pourpre', name: 'Basilic pourpre' } }
+    await expect(commitOperations(db, 'Ingrédient', [op], editor)).resolves.toMatchObject({ revisions: 1 })
   })
 })

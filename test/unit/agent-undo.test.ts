@@ -5,7 +5,7 @@ import { exportBackup } from '../../server/services/backup'
 import { applyOperations, commitOperations, publishChangeset, undoChangeset, type Actor } from '../../server/services/operations'
 import { freshDb, mcpClient, type TestDb } from './helpers/mcp'
 
-const human: Actor = { type: 'user', id: null, label: 'Maxime' }
+const human: Actor = { type: 'user', id: null, label: 'Maxime', role: 'owner' }
 let db: TestDb
 beforeEach(async () => {
   db = await freshDb()

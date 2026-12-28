@@ -15,6 +15,8 @@ export interface Actor {
   type: s.ActorType
   id: string | null
   label: string
+  /** Rôle de la personne qui écrit, ou à qui appartient le jeton */
+  role?: (typeof s.users.$inferSelect)['role']
 }
 
 type Row = Record<string, unknown> & { id: string }
@@ -44,6 +46,13 @@ export class OperationError extends Error {
 export class HumanApprovalError extends OperationError {
   constructor(public readonly reasons: string[]) {
     super(`validation humaine requise, ce changement ${reasons.join(' ; ')}. À publier depuis l'atelier, page Brouillons.`)
+  }
+}
+
+/** Les réglages du site ne sont publiés que par un propriétaire ; un éditeur peut les proposer en brouillon */
+export class OwnerOnlyError extends OperationError {
+  constructor() {
+    super('réservé au propriétaire : seul un propriétaire peut publier un changement de réglages.')
   }
 }
 
@@ -367,6 +376,7 @@ async function run(tx: Tx, ops: Operation[], actor: Actor, options: RunOptions =
 
 /** Dernier contrôle avant validation de la transaction : lever ici annule tout */
 async function toResult(tx: Tx, { created, log, needsHuman }: RunResult, actor: Actor): Promise<ApplyResult> {
+  if (actor.type !== 'system' && actor.role !== 'owner' && log.some(c => c.entity === 'setting')) throw new OwnerOnlyError()
   if (needsHuman.length) throw new HumanApprovalError(needsHuman)
   return { revisions: log.length, created, ...(actor.type === 'token' ? { changes: diffChanges(log, await loadNames(tx)) } : {}) }
 }
@@ -466,8 +476,8 @@ export async function publishChangeset(db: Database, id: string, actor: Actor) {
     })
   }
   catch (error) {
-    // Un brouillon qui attend un humain n'est pas en erreur
-    if (error instanceof HumanApprovalError) throw error
+    // Un brouillon qui attend un humain ou un propriétaire n'est pas en erreur
+    if (error instanceof HumanApprovalError || error instanceof OwnerOnlyError) throw error
     await db.update(s.changesets).set({ error: error instanceof Error ? error.message : String(error) })
       .where(isDraft(id))
     throw error
