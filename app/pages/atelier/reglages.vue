@@ -131,7 +131,16 @@ async function removeUser() {
     </div>
 
     <template v-else>
-      <div class="grid items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
+      <p
+        v-if="!isOwner"
+        class="text-sm text-stone-500"
+      >
+        Seul un propriétaire peut modifier les réglages.
+      </p>
+      <fieldset
+        :disabled="!isOwner"
+        class="grid min-w-0 items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0"
+      >
         <UCard class="xl:col-span-2">
           <template #header>
             <h2 class="font-display text-lg font-semibold tracking-wide">
@@ -302,9 +311,10 @@ async function removeUser() {
             </li>
           </ul>
         </UCard>
-      </div>
+      </fieldset>
 
       <div
+        v-if="isOwner"
         class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3"
       >
         <p
@@ -413,7 +423,7 @@ async function removeUser() {
           />
         </div>
         <p class="text-xs text-stone-500">
-          Un éditeur peut modifier le contenu. Un propriétaire peut en plus ajouter ou retirer des personnes, et créer des jetons de publication.
+          Un éditeur peut modifier le contenu. Un propriétaire peut en plus modifier les réglages, ajouter ou retirer des personnes, et créer des jetons de publication.
         </p>
       </div>
       <p

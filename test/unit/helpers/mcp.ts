@@ -26,7 +26,7 @@ interface Tool {
  * requête (jeton, base, URL) sont simulés. L'entrée est validée comme par le SDK.
  */
 export async function mcpClient(db: TestDb, scopes: schema.TokenScope[] = ['read', 'write', 'publish']) {
-  const auth = { tokenId: 'jeton-test', userId: 'user-test', label: 'IA (test)', scopes }
+  const auth = { tokenId: 'jeton-test', userId: 'user-test', label: 'IA (test)', role: 'owner', scopes }
   vi.stubGlobal('defineMcpTool', (tool: Tool) => tool)
   vi.stubGlobal('readyDb', async () => db)
   vi.stubGlobal('isDemoDatabase', () => false)

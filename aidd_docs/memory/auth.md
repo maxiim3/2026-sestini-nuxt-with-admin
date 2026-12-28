@@ -10,6 +10,7 @@
 
 - Admin routes require a valid session via `app/middleware/admin.ts` (client) and `requireAdmin` in `server/utils/admin.ts` (server).
 - Roles are `owner` and `editor`; `requireOwner` restricts user management and owner-only actions.
+- Only an owner publishes a settings change: `server/services/operations.ts` checks the actor's role; editors may propose it as a draft.
 - MCP tokens carry granular scopes (`read`, `write`, `publish`) enforced per tool; writes default to drafts unless `publish` is granted and requested. Only owners create `publish` tokens, and sensitive changes always need a human (`server/services/approval.ts`).
 
 ## Sessions

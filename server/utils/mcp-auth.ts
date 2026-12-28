@@ -7,6 +7,7 @@ export interface McpAuth {
   tokenId: string
   userId: string
   label: string
+  role: (typeof s.users.$inferSelect)['role']
   scopes: s.TokenScope[]
 }
 
@@ -52,6 +53,7 @@ export async function authenticateMcp(event: H3Event): Promise<McpAuth | null> {
     tokenId: row.token.id,
     userId: row.user.id,
     label: `IA (${row.token.name}) · ${row.user.name ?? row.user.email}`,
+    role: row.user.role,
     // Publier est réservé aux propriétaires, y compris pour un jeton créé avant cette règle
     scopes: row.user.role === 'owner' ? row.token.scopes : row.token.scopes.filter(scope => scope !== 'publish'),
   }
@@ -65,7 +67,7 @@ export function useMcpAuth(): McpAuth {
 }
 
 export function mcpActor(auth: McpAuth): Actor {
-  return { type: 'token', id: auth.tokenId, label: auth.label }
+  return { type: 'token', id: auth.tokenId, label: auth.label, role: auth.role }
 }
 
 export function requireScope(auth: McpAuth, scope: s.TokenScope) {

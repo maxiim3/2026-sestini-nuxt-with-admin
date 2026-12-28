@@ -16,7 +16,7 @@ export async function requireAdmin(event: H3Event): Promise<{ user: { id: string
     await clearUserSession(event)
     throw createError({ statusCode: 401, statusMessage: 'Accès retiré' })
   }
-  return { user, actor: { type: 'user', id: user.id, label: user.name ?? user.email } }
+  return { user, actor: { type: 'user', id: user.id, label: user.name ?? user.email, role: user.role } }
 }
 
 export async function requireOwner(event: H3Event) {

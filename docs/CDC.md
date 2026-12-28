@@ -97,7 +97,7 @@ lieu », réécrit à chaque saison, vacances ou événement.
 - **Messages du bandeau** : type, titre, texte riche, image, CTA, début, fin,
   priorité, traductions.
 - **Avis Google** : **mockés** pour l'instant (adaptateur), branchement Places API plus tard.
-- **Réglages** : coordonnées (dont la société), accroche, modules visibles.
+- **Réglages** : coordonnées (dont la société), accroche, modules visibles. Seul un propriétaire les publie.
 
 ### 3.3 Historique, brouillons, archivage
 
