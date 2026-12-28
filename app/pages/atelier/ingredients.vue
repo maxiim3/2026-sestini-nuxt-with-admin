@@ -80,6 +80,7 @@ interface Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank())
+const panelOpen = useUnsavedForm(open, () => form.value)
 const slugTouched = ref(false)
 
 function blank(): Form {
@@ -147,9 +148,12 @@ async function restore(i: Ingredient) {
     <template #actions>
       <UButton
         icon="i-lucide-plus"
-        label="Nouvel ingrédient"
+        aria-label="Nouvel ingrédient"
         @click="openNew"
-      />
+      >
+        <span class="sm:hidden">Nouveau</span>
+        <span class="hidden sm:inline">Nouvel ingrédient</span>
+      </UButton>
     </template>
 
     <div class="flex flex-wrap items-center gap-3">
@@ -158,12 +162,14 @@ async function restore(i: Ingredient) {
           v-model="search"
           icon="i-lucide-search"
           placeholder="Rechercher un ingrédient"
+          aria-label="Rechercher un ingrédient"
           class="w-full"
         />
       </div>
       <div class="w-full sm:w-48">
         <USelect
           v-model="kindFilter"
+          aria-label="Filtrer par type"
           :items="[{ label: 'Tous les types', value: 'all' }, ...KIND_ITEMS]"
           class="w-full"
         />
@@ -374,7 +380,7 @@ async function restore(i: Ingredient) {
     </ul>
 
     <USlideover
-      v-model:open="open"
+      v-model:open="panelOpen"
       :title="form.id ? `Modifier ${form.name}` : 'Nouvel ingrédient'"
       description="Cochez tous les allergènes présents dans l'ingrédient tel qu'il est acheté."
       :ui="{ content: 'sm:max-w-lg' }"

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { formatPrice } from '~~/shared/domain/money'
-
 const { data } = useSite()
-const { tr } = useLocalized()
+const { t } = useI18n()
+const { tr, price } = useLocalized()
 const { introPlayedThisVisit, hasPlayedIntroThisVisit } = useIntroGate()
 const localePath = useLocalePath()
+const localizedHref = useLocalizedHref()
 const route = useRoute()
 
 const modal = computed(() => data.value?.modal ?? null)
@@ -28,15 +28,17 @@ const open = ref(false)
 const expandedId = ref<string | null>(null)
 const dialogRef = useTemplateRef<HTMLDivElement>('dialogRef')
 const closeBtn = useTemplateRef<HTMLButtonElement>('closeBtn')
+// Sur la carte, les filtres collés passent devant le bandeau
+const bannerCovered = useState('notice-banner-covered', () => false)
 let previousFocus: HTMLElement | null = null
 
 const bannerSummary = computed(() => {
   if (showFeatured.value && featured.value[0]) {
     const firstName = tr(featured.value[0].pizza, 'name')
     if (featured.value.length > 1) {
-      return `Pizzas du moment : ${firstName} (+${featured.value.length - 1})`
+      return t('notice.featuredMany', { name: firstName, count: featured.value.length - 1 })
     }
-    return `Pizza du moment : ${firstName} (${formatPrice(featured.value[0].pizza.priceCents)})`
+    return t('notice.featured', { name: firstName, price: price(featured.value[0].pizza.priceCents) })
   }
   if (modal.value) {
     return tr(modal.value, 'title')
@@ -193,9 +195,9 @@ const bodyParagraphs = computed(() => {
   <!-- Bandeau non intrusif sous l'en-tête fixe -->
   <div
     v-if="hasContent && bannerVisible"
-    v-show="!open"
+    v-show="!open && !bannerCovered"
     role="region"
-    aria-label="Annonce en cours"
+    :aria-label="t('notice.current')"
     class="pointer-events-none fixed inset-x-0 top-14 z-30 px-3 pt-2 md:top-16"
   >
     <div class="pointer-events-auto mx-auto flex max-w-3xl items-center justify-between gap-2 rounded-full border border-coconut-300/35 bg-prod-base-200/95 px-3 py-1.5 text-xs text-prod-primary shadow-lg backdrop-blur-md sm:gap-3 sm:px-4 sm:py-2 sm:text-sm">
@@ -213,11 +215,11 @@ const bodyParagraphs = computed(() => {
           class="inline-flex min-h-7 items-center rounded-full bg-coconut-200 px-3 py-1 text-xs font-semibold text-prod-primary-content transition hover:bg-coconut-100"
           @click="openModal($event.currentTarget as HTMLElement)"
         >
-          En savoir plus
+          {{ t('notice.more') }}
         </button>
         <button
           type="button"
-          aria-label="Fermer le bandeau"
+          :aria-label="t('notice.closeBanner')"
           class="inline-flex size-7 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-100/60 hover:text-prod-primary"
           @click="dismissBanner"
         >
@@ -244,7 +246,7 @@ const bodyParagraphs = computed(() => {
         class="fixed inset-0 z-50 h-screen w-screen overflow-auto bg-prod-base-100/65 font-inter backdrop-blur-xl before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_20%_20%,rgba(148,84,7,0.22),transparent_30%),radial-gradient(circle_at_80%_85%,rgba(98,73,43,0.18),transparent_35%)]"
         @click.self="close"
       >
-        <section class="relative mx-auto my-4 flex min-h-[92vh] w-[92%] max-w-4xl flex-col items-center justify-between overflow-hidden rounded-lg bg-prod-primary/[0.97] px-3 py-4 text-sm text-prod-base-100 shadow-[0_20px_60px_-25px_rgba(0,0,0,0.75)] ring-2 ring-prod-primary ring-offset-2 ring-offset-prod-accent xs:w-[85%] xs:rounded-xl sm:space-y-6 sm:rounded-3xl sm:p-7 sm:text-base md:my-8">
+        <section class="on-cream relative mx-auto my-4 flex min-h-[92vh] w-[92%] max-w-4xl flex-col items-center justify-between overflow-hidden rounded-lg bg-prod-primary/[0.97] px-3 py-4 text-sm text-prod-base-100 shadow-[0_20px_60px_-25px_rgba(0,0,0,0.75)] ring-2 ring-prod-primary ring-offset-2 ring-offset-prod-accent xs:w-[85%] xs:rounded-xl sm:space-y-6 sm:rounded-3xl sm:p-7 sm:text-base md:my-8">
           <span
             aria-hidden="true"
             class="pointer-events-none absolute inset-0 opacity-70 [background-image:linear-gradient(120deg,rgba(255,255,255,0.08)_0%,transparent_30%,rgba(255,255,255,0.04)_60%,transparent_100%)]"
@@ -261,11 +263,11 @@ const bodyParagraphs = computed(() => {
             <button
               ref="closeBtn"
               type="button"
-              aria-label="Fermer le message"
+              :aria-label="t('notice.close')"
               class="ml-auto flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-prod-warning hover:underline"
               @click="close"
             >
-              <span class="hidden font-inter text-sm md:block">Fermer</span>
+              <span class="hidden font-inter text-sm md:block">{{ t('notice.closeShort') }}</span>
               <span class="grid size-9 place-items-center rounded border border-prod-base-200/30 bg-prod-base-100/10 text-prod-base-200 transition hover:bg-prod-base-100/20 hover:text-prod-accent">
                 <Icon
                   name="i-lucide-x"
@@ -283,7 +285,7 @@ const bodyParagraphs = computed(() => {
                 id="welcome-modal-title"
                 class="text-balance text-center font-cinzel text-lg font-bold md:text-xl lg:text-2xl"
               >
-                {{ featured.length > 1 ? 'Nos pizzas du moment' : 'Notre Pizza du moment' }}
+                {{ featured.length > 1 ? t('notice.featuredTitleMany') : t('notice.featuredTitle') }}
               </h2>
 
               <article
@@ -306,7 +308,7 @@ const bodyParagraphs = computed(() => {
                       <span>
                         {{ tr(item.pizza, 'name') }}
                         <span class="pl-3 font-cinzel-deco text-sm font-medium opacity-80 lg:text-lg">
-                          {{ formatPrice(item.pizza.priceCents) }}
+                          {{ price(item.pizza.priceCents) }}
                         </span>
                       </span>
                       <Icon
@@ -323,16 +325,16 @@ const bodyParagraphs = computed(() => {
                     :id="`featured-panel-${item.id}`"
                     class="mt-3 space-y-2 text-center font-inter sm:text-left"
                   >
-                    <p>Base {{ tr(item.pizza, 'baseLabel') }}</p>
+                    <p>{{ t('notice.base', { name: tr(item.pizza, 'baseLabel') }) }}</p>
                     <div v-if="item.pizza.avant.length">
                       <h4 class="font-cinzel text-sm font-semibold md:text-base">
-                        Ingrédients cuits
+                        {{ t('notice.baked') }}
                       </h4>
                       <p>{{ item.pizza.avant.map(i => tr(i, 'name')).join(', ') }}.</p>
                     </div>
                     <div v-if="item.pizza.apres.length">
                       <h4 class="font-cinzel text-sm font-semibold md:text-base">
-                        Ingrédients après cuisson
+                        {{ t('notice.afterBaking') }}
                       </h4>
                       <p>{{ item.pizza.apres.map(i => tr(i, 'name')).join(', ') }}.</p>
                     </div>
@@ -342,7 +344,7 @@ const bodyParagraphs = computed(() => {
                     >
                       <img
                         :src="item.pizza.imageUrl"
-                        :alt="item.pizza.imageAlt || `Photo de ${tr(item.pizza, 'name')}`"
+                        :alt="tr(item.pizza, 'imageAlt') || t('notice.photo', { name: tr(item.pizza, 'name') })"
                         width="640"
                         height="360"
                         loading="lazy"
@@ -376,7 +378,7 @@ const bodyParagraphs = computed(() => {
                 <img
                   v-if="modal.imageUrl"
                   :src="modal.imageUrl"
-                  :alt="tr(modal, 'title')"
+                  alt=""
                   width="640"
                   height="360"
                   loading="lazy"
@@ -394,7 +396,7 @@ const bodyParagraphs = computed(() => {
               <NuxtLink
                 v-for="cta in modal.ctas"
                 :key="cta.href + cta.label"
-                :to="cta.href.startsWith('/') ? localePath(cta.href) : cta.href"
+                :to="localizedHref(cta.href)"
                 class="flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wide transition hover:scale-105 hover:shadow-lg sm:w-52"
                 :class="cta.variant === 'primary' ? 'bg-prod-accent text-prod-primary' : 'border border-prod-neutral bg-prod-primary text-prod-primary-content'"
                 @click="close"
@@ -418,7 +420,7 @@ const bodyParagraphs = computed(() => {
                     class="size-5"
                   />
                 </span>
-                <span class="text-left leading-tight">Nous<br>Trouver</span>
+                <span class="text-left leading-tight">{{ t('notice.where.top') }}<br>{{ t('notice.where.bottom') }}</span>
               </NuxtLink>
               <NuxtLink
                 :to="localePath('la-carte')"
@@ -434,7 +436,7 @@ const bodyParagraphs = computed(() => {
                     class="size-5"
                   />
                 </span>
-                <span class="text-left leading-tight">La Carte<br>{{ data?.menu?.name || 'Automne-Hiver' }}</span>
+                <span class="text-left leading-tight">{{ t('notice.menu') }}<br>{{ data?.menu ? tr(data.menu, 'name') : '' }}</span>
               </NuxtLink>
             </div>
           </div>

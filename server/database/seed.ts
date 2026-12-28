@@ -1,6 +1,8 @@
 import { count } from 'drizzle-orm'
 import type { Allergen, BaseKind, DrinkCategory, IngredientKind, MenuSection, Weekday } from '../../shared/domain/constants'
+import { DEFAULT_BRAND } from '../../shared/domain/brand'
 import { DEFAULT_PRIZE_PLAN } from '../../shared/domain/contest'
+import { DEFAULT_SETTINGS } from '../../shared/domain/settings'
 import legacy from './seed/legacy.json'
 import translationsJson from './seed/translations.json'
 import * as s from './schema'
@@ -50,12 +52,12 @@ const ARCHIVED_AT = '2026-10-20T00:00:00.000Z'
 
 export const SITE_SETTINGS = {
   'site.brand': {
-    name: 'Mich Pizza',
-    shortName: 'Mich',
-    tagline: 'La pizza au feu de bois',
+    name: DEFAULT_BRAND.name,
+    shortName: DEFAULT_BRAND.shortName,
+    tagline: DEFAULT_BRAND.tagline,
   },
   'site.contact': {
-    phone: '07 88 52 91 78',
+    phone: DEFAULT_SETTINGS['site.contact'].phone,
     email: 'sestini.pizza@gmail.com',
     instagram: 'https://www.instagram.com/sestini.pizza',
     facebook: 'https://www.facebook.com/sestini.pizza',

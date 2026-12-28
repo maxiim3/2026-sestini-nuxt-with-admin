@@ -2,8 +2,7 @@
 const { t, locale, locales } = useI18n()
 const localePath = useLocalePath()
 const switchLocalePath = useSwitchLocalePath()
-const brand = useBrand()
-const contact = useContact()
+const { brand, contact } = useSiteSettings()
 const closure = useClosure()
 const { data } = useSite()
 const reopenSignal = useState<number>('welcome-modal-reopen', () => 0)
@@ -12,7 +11,8 @@ const currentYear = new Date().getFullYear()
 
 function changeLocale(event: Event) {
   const value = (event.target as HTMLSelectElement).value as typeof locale.value
-  navigateTo(switchLocalePath(value))
+  // Page en français seulement : l'autre langue commence à son accueil
+  navigateTo(switchLocalePath(value) || localePath('index', value))
 }
 </script>
 
@@ -63,8 +63,8 @@ function changeLocale(event: Event) {
       <li v-if="!closure">
         <a
           :href="contact.phoneHref"
-          :aria-label="`Appeler ${brand.name} au ${contact.phone}`"
-          class="tabular-nums underline-offset-4 hover:underline"
+          :aria-label="t('nav.callBrand', { brand: brand.name, phone: contact.phone })"
+          class="inline-flex min-h-6 items-center tabular-nums underline-offset-4 hover:underline"
           data-track="call_clicked"
           data-track-source="footer"
         >
@@ -75,12 +75,12 @@ function changeLocale(event: Event) {
         {{ contact.company }}
       </li>
       <li class="py-1">
-        © {{ currentYear }} Tous droits réservés.
+        © {{ currentYear }} {{ t('footer.rights') }}
       </li>
       <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:justify-end">
         <NuxtLink
           :to="localePath('mentions-legales')"
-          class="underline-offset-4 hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:underline"
         >
           {{ t('footer.legal') }}
         </NuxtLink>
@@ -88,43 +88,43 @@ function changeLocale(event: Event) {
           <span aria-hidden="true">·</span>
           <button
             type="button"
-            class="underline-offset-4 hover:text-prod-primary hover:underline"
+            class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
             @click="reopenSignal++"
           >
-            Voir l'annonce
+            {{ t('footer.announcement') }}
           </button>
         </template>
       </li>
       <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
         <NuxtLink
           to="/savoir-faire"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
-        >Notre savoir-faire</NuxtLink>
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
+        >{{ t('footer.craft') }}</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/faq"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
-        >FAQ</NuxtLink>
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
+        >{{ t('footer.faq') }}</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/montpellier-et-alentours"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
-        >Montpellier &amp; alentours</NuxtLink>
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
+        >{{ t('footer.surroundings') }}</NuxtLink>
       </li>
       <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/80 lg:justify-end">
         <NuxtLink
           to="/pignan"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >Pignan</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/vic-la-gardiole"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >Vic-la-Gardiole</NuxtLink>
         <span aria-hidden="true">·</span>
         <NuxtLink
           to="/villeneuve-les-maguelone"
-          class="underline-offset-4 hover:text-prod-primary hover:underline"
+          class="inline-flex min-h-6 items-center underline-offset-4 hover:text-prod-primary hover:underline"
         >Villeneuve-lès-Maguelone</NuxtLink>
       </li>
     </ul>
@@ -135,7 +135,10 @@ function changeLocale(event: Event) {
     />
 
     <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/85 transition duration-150 md:text-sm lg:items-start lg:text-left">
-      <li class="mb-1 text-sm font-light uppercase tracking-wide md:text-base">
+      <li
+        lang="en"
+        class="mb-1 text-sm font-light uppercase tracking-wide md:text-base"
+      >
         Design and Development
       </li>
       <li>
@@ -146,7 +149,7 @@ function changeLocale(event: Event) {
           href="https://github.com/maxiim3"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="GitHub de Maxime Tamburrini"
+          :aria-label="t('footer.profile', { network: 'GitHub', name: 'Maxime Tamburrini' })"
           class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
         >
           <UIcon
@@ -158,7 +161,7 @@ function changeLocale(event: Event) {
           href="https://www.linkedin.com/in/maximetamburrini/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="LinkedIn de Maxime Tamburrini"
+          :aria-label="t('footer.profile', { network: 'LinkedIn', name: 'Maxime Tamburrini' })"
           class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/80 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
         >
           <UIcon

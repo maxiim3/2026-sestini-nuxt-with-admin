@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
-const contact = useContact()
+const { t } = useI18n()
+const { contact } = useSiteSettings()
 const closure = useClosure()
 const visible = ref(false)
 
@@ -36,7 +37,7 @@ const whereHref = computed(() => (route.path === '/' ? '#ce-soir' : '/nous-trouv
       placement="barre-mobile"
       class="max-w-none flex-1"
     >
-      Appeler
+      {{ t('nav.call') }}
       <br>
       {{ contact.phone }}
     </SiteProdActionButton>
@@ -48,7 +49,7 @@ const whereHref = computed(() => (route.path === '/' ? '#ce-soir' : '/nous-trouv
       placement="barre-mobile"
       class="max-w-none flex-1"
     >
-      {{ closure ? 'Nos emplacements' : 'Où ce soir ?' }}
+      {{ closure ? t('nav.locations') : t('nav.whereTonight') }}
     </SiteProdActionButton>
   </div>
 </template>

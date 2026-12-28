@@ -7,6 +7,8 @@ const props = defineProps<{
   ctas: { label: string, href: string, variant?: 'primary' | 'secondary' }[]
 }>()
 
+const { contact } = useSiteSettings()
+
 const paragraphs = computed(() =>
   props.body
     .split(/\n\s*\n/)
@@ -19,7 +21,7 @@ const paragraphs = computed(() =>
   <div class="w-full overflow-hidden rounded-xl bg-[#0e1011]/85 p-4 ring-1 ring-stone-300">
     <div class="mx-auto flex flex-col items-center justify-between gap-4 rounded-2xl bg-[#fcf7ee] p-5 text-center text-[#0e1011] shadow-xl ring-2 ring-[#fcf7ee] ring-offset-2 ring-offset-[#62492b]">
       <div class="flex w-full items-center justify-between text-xs opacity-70">
-        <span class="font-semibold">07 88 52 91 78</span>
+        <span class="font-semibold">{{ contact.phone }}</span>
         <span class="inline-flex items-center gap-1.5">
           <span>Fermer</span>
           <span class="grid size-6 place-items-center rounded border border-[#383f41]/30">

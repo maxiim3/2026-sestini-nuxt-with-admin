@@ -1,9 +1,7 @@
 <script setup lang="ts">
-const { data } = useSite()
-const brand = useBrand()
-const contact = useContact()
-const { t, locale } = useI18n()
-const closure = computed(() => data.value?.closure ?? null)
+const { brand, contact } = useSiteSettings()
+const { t } = useI18n()
+const closure = useClosure()
 </script>
 
 <template>
@@ -42,11 +40,11 @@ const closure = computed(() => data.value?.closure ?? null)
       />
 
       <h1 class="font-cinzel text-2xl font-semibold uppercase tracking-wide text-prod-primary sm:text-3xl md:text-4xl">
-        {{ locale === 'fr' ? 'La pizza au feu de bois à emporter' : `${t('home.heroTitleStart')} ${t('home.heroTitleMiddle')} ${t('home.heroTitleEnd')}` }}
+        {{ t('home.heroTitle') }}
       </h1>
 
       <p class="max-w-xl text-base text-prod-primary/90 sm:text-lg">
-        {{ locale === 'fr' ? 'Du mardi au samedi dès 18h près de Montpellier : Pignan, Vic-la-Gardiole et Villeneuve-lès-Maguelone.' : t('home.heroLead') }}
+        {{ t('home.heroLead') }}
       </p>
 
       <SiteTonightBanner
@@ -63,7 +61,7 @@ const closure = computed(() => data.value?.closure ?? null)
           track="call_clicked"
           placement="hero"
         >
-          Appeler
+          {{ t('nav.call') }}
           <br>
           {{ contact.phone }}
         </SiteProdActionButton>
@@ -76,14 +74,14 @@ const closure = computed(() => data.value?.closure ?? null)
           placement="hero"
         >
           <template v-if="closure">
-            Nos
+            {{ t('home.locations.top') }}
             <br>
-            emplacements
+            {{ t('home.locations.bottom') }}
           </template>
           <template v-else>
-            Nous trouver
+            {{ t('home.findTonight.top') }}
             <br>
-            ce soir
+            {{ t('home.findTonight.bottom') }}
           </template>
         </SiteProdActionButton>
 
@@ -94,9 +92,9 @@ const closure = computed(() => data.value?.closure ?? null)
           track="home_menu_clicked"
           placement="hero"
         >
-          Voir
+          {{ t('nav.seeMenu.top') }}
           <br>
-          la carte
+          {{ t('nav.seeMenu.bottom') }}
         </SiteProdActionButton>
       </div>
     </div>

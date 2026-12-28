@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ChangeDiff } from '~~/server/services/changes'
-import { SETTING_LABELS } from '~~/shared/settings'
+import { SETTING_LABELS } from '~~/shared/domain/settings'
 
 const props = withDefaults(defineProps<{ changes: ChangeDiff[], limit?: number }>(), { limit: 3 })
 /** Au-delà de quelques fiches, la suite se déplie : l'écran du téléphone reste lisible */

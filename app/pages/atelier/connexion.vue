@@ -9,6 +9,7 @@ const email = ref('')
 const state = ref<'idle' | 'sending' | 'sent'>('idle')
 const error = ref<string | null>(null)
 const devLink = ref<string | null>(null)
+const sentTitle = useTemplateRef<HTMLParagraphElement>('sentTitle')
 
 const linkErrors: Record<string, string> = {
   lien: 'Ce lien de connexion n\'est pas valide.',
@@ -25,14 +26,16 @@ async function submit() {
       body: { email: email.value, redirect: typeof route.query.redirect === 'string' ? route.query.redirect : undefined },
     })
     state.value = 'sent'
+    await nextTick()
+    sentTitle.value?.focus()
     if (import.meta.dev) {
       const outbox = await $fetch<{ text: string }[]>('/api/auth/dev-outbox').catch(() => [])
       devLink.value = outbox[0]?.text.match(/https?:\/\/\S+/)?.[0] ?? null
     }
   }
   catch (e) {
-    const err = e as { data?: { statusMessage?: string } }
-    error.value = err.data?.statusMessage ?? 'Une erreur est survenue.'
+    const err = e as { statusCode?: number, data?: { statusMessage?: string } }
+    error.value = err.statusCode === 400 ? 'Adresse e-mail invalide.' : err.data?.statusMessage ?? 'Une erreur est survenue.'
     state.value = 'idle'
   }
 }
@@ -40,7 +43,7 @@ async function submit() {
 
 <template>
   <UApp>
-    <div class="grain grid min-h-dvh place-items-center bg-charbon-950 px-4 text-farine-100">
+    <main class="grain grid min-h-dvh place-items-center bg-charbon-950 px-4 text-farine-100">
       <div class="w-full max-w-sm">
         <div class="mb-10 text-center">
           <img
@@ -59,6 +62,7 @@ async function submit() {
         <div class="rounded-3xl border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/40">
           <p
             v-if="linkError"
+            role="alert"
             class="mb-5 rounded-xl bg-tomate-500/15 px-4 py-3 text-sm text-tomate-400"
           >
             {{ linkError }}
@@ -77,11 +81,15 @@ async function submit() {
                 required
                 autocomplete="email"
                 placeholder="vous@exemple.fr"
+                :aria-invalid="Boolean(error) || undefined"
+                :aria-describedby="error ? 'erreur-connexion' : undefined"
                 class="w-full rounded-xl border border-white/10 bg-charbon-900 px-4 py-3 text-farine-50 outline-none placeholder:text-farine-200/30 focus:border-braise-300"
               >
             </label>
             <p
               v-if="error"
+              id="erreur-connexion"
+              role="alert"
               class="text-sm text-tomate-400"
             >
               {{ error }}
@@ -106,10 +114,18 @@ async function submit() {
               name="i-lucide-mail-check"
               class="mx-auto size-10 text-braise-300"
             />
-            <p class="font-medium">
+            <p
+              ref="sentTitle"
+              tabindex="-1"
+              aria-describedby="lien-envoye"
+              class="font-medium outline-none"
+            >
               Vérifiez votre boîte mail
             </p>
-            <p class="text-sm text-farine-200/70">
+            <p
+              id="lien-envoye"
+              class="text-sm text-farine-200/70"
+            >
               Si {{ email }} est autorisée, un lien de connexion vient d'être envoyé.
             </p>
             <a
@@ -122,6 +138,6 @@ async function submit() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   </UApp>
 </template>

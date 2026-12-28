@@ -10,6 +10,7 @@ export async function readBackupUpload(event: H3Event) {
   if (!result.ok) throw createError({ statusCode: 422, statusMessage: 'Fichier refusé', data: { errors: result.errors } })
   const db = await readyDb()
   const plan = planImport(await exportBackup(db), result.backup)
+  if (plan.errors.length) throw createError({ statusCode: 422, statusMessage: 'Fichier refusé', data: { errors: plan.errors } })
   const field = (name: string) => parts?.find(p => p.name === name)?.data.toString('utf8') ?? null
   return { db, plan, filename: file.filename!, field }
 }

@@ -13,13 +13,14 @@ import {
   validateBackup,
 } from '../../shared/backup'
 import type { MenuSection } from '../../shared/domain/constants'
+import { checkReplacement, droppedFields, isSettingKey, SETTING_LABELS } from '../../shared/domain/settings'
 import { stable } from '../../shared/domain/stable'
 import type { EntityName, Operation } from '../../shared/schemas'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
 import { readWorkbook } from '../utils/xlsx'
 import { sheetsToBackup } from './backup-sheets'
-import { loadSettings } from './catalog'
+import { loadStoredSettings } from './catalog'
 import { type Actor, commitOperations } from './operations'
 
 type Rec = Record<string, unknown>
@@ -69,7 +70,7 @@ function pick(row: Rec, keys: string[]) {
 /** Toutes les données de contenu, archives comprises. Jamais les comptes, jetons ni journaux. */
 export async function exportBackup(db: Database, now = new Date()): Promise<Backup> {
   const [settings, locations, seasons, slots, exceptions, ingredients, pizzas, pizzaIngredients, menus, menuItems, featured, supplements, drinks, desserts, messages] = await Promise.all([
-    loadSettings(db),
+    loadStoredSettings(db),
     db.select().from(s.locations).orderBy(asc(s.locations.slug)),
     db.select().from(s.seasons).orderBy(asc(s.seasons.slug)),
     db.select().from(s.scheduleSlots).orderBy(asc(s.scheduleSlots.weekday)),
@@ -166,6 +167,8 @@ export interface ImportPlan {
   operations: Operation[]
   changes: BackupChange[]
   warnings: string[]
+  /** Valeurs refusées : le fichier est à corriger, rien ne sera écrit */
+  errors: string[]
 }
 
 /**
@@ -176,6 +179,7 @@ export function planImport(current: Backup, incoming: Backup): ImportPlan {
   const operations: Operation[] = []
   const changes: BackupChange[] = []
   const warnings: string[] = []
+  const errors: string[] = []
   const tail: Operation[] = []
 
   // Appariement fichier ↔ base : par id, sinon par slug, sinon (ligne ajoutée à la main) par contenu identique
@@ -304,6 +308,16 @@ export function planImport(current: Backup, incoming: Backup): ImportPlan {
   for (const [key, value] of Object.entries(incoming.settings)) {
     const exists = key in current.settings
     if (exists && same('value', value, current.settings[key])) continue
+    if (!isSettingKey(key)) {
+      warnings.push(`Le réglage « ${key} » n'existe plus sur le site : il est ignoré.`)
+      continue
+    }
+    const pathOf = (field: string) => [SECTION_LABELS.settings, SETTING_LABELS[key], SETTING_LABELS[field] ?? field].filter(Boolean).join(' › ')
+    errors.push(...checkReplacement(key, current.settings[key], value).map(({ field, message }) => `${pathOf(field)} : ${message}`))
+    if (key === 'site.contact') {
+      warnings.push(...droppedFields(current.settings[key], value).map(field =>
+        `${pathOf(field)} : absent du fichier, la valeur actuelle sera effacée.`))
+    }
     operations.push({ op: 'setSetting', key, value, mode: 'replace' })
     changes.push({ section: 'settings', kind: exists ? 'update' : 'create', label: key })
   }
@@ -311,7 +325,7 @@ export function planImport(current: Backup, incoming: Backup): ImportPlan {
     warnings.push(`Le réglage « ${key} » est absent du fichier : il est conservé tel quel.`)
   }
 
-  return { operations: [...operations, ...tail], changes, warnings }
+  return { operations: [...operations, ...tail], changes, warnings, errors }
 }
 
 /** Empreinte d'un plan : l'import confirmé doit correspondre à l'aperçu affiché */

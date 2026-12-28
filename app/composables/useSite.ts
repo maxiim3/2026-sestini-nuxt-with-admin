@@ -1,11 +1,12 @@
-import { DEFAULT_BRAND } from '~~/shared/domain/brand'
-import { normalizeLegalContact } from '~~/shared/domain/legal'
+import { DEFAULT_SETTINGS, parseSettings } from '~~/shared/domain/settings'
 
 /** Instantané public du site (carte, horaires, modale…), partagé par toutes les pages */
 export function useSite() {
   return useFetch('/api/public/site', {
     key: 'site',
     dedupe: 'defer',
+    // Le service worker peut rendre une réponse d'une version précédente du site
+    transform: site => ({ ...site, settings: parseSettings(site.settings) }),
   })
 }
 
@@ -19,23 +20,13 @@ export function useClosure() {
   return computed(() => data.value?.closure ?? null)
 }
 
-/** Coordonnées de contact depuis les réglages */
-export function useContact() {
+/** Réglages typés du site (`site.*`), par défaut tant que l'instantané n'est pas chargé */
+export function useSiteSettings() {
   const { data } = useSite()
-  return computed(() => {
-    const settings = (data.value?.settings ?? {}) as Record<string, unknown>
-    const contact = (settings['site.contact'] ?? {}) as { phone?: string, email?: string, instagram?: string, facebook?: string, company?: string, siret?: string, address?: string }
-    const phone = contact.phone ?? '07 88 52 91 78'
-    const legal = normalizeLegalContact(contact)
-    return {
-      phone,
-      phoneHref: `tel:${internationalPhone(phone)}`,
-      email: contact.email ?? DEFAULT_BRAND.mailFromAddress,
-      instagram: contact.instagram ?? '',
-      facebook: contact.facebook ?? '',
-      company: legal.company,
-      siret: legal.siret,
-      address: legal.address,
-    }
-  })
+  const settings = computed(() => data.value?.settings ?? DEFAULT_SETTINGS)
+  return {
+    brand: computed(() => settings.value['site.brand']),
+    contact: computed(() => ({ ...settings.value['site.contact'], phoneHref: `tel:${settings.value.phoneE164}` })),
+    features: computed(() => settings.value['site.features']),
+  }
 }

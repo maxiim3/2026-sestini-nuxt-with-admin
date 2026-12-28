@@ -55,6 +55,7 @@ function isDirty(season: Season) {
   const edited = edits.value[season.id]
   return Boolean(edited) && JSON.stringify(slotsOf(edited!)) !== JSON.stringify(slotsOf(weekFromSlots(season)))
 }
+useUnsavedChanges(() => seasons.value.some(isDirty))
 function weekProblem(week: DayState[]) {
   return week.some(d => d.open && !d.locationId) ? 'Choisissez un lieu pour chaque jour ouvert.' : null
 }
@@ -97,6 +98,7 @@ interface SeasonForm {
 }
 const seasonOpen = ref(false)
 const seasonForm = ref<SeasonForm>({ name: '', startsOn: '', endsOn: '', priority: 10, isDefault: false, source: 'empty' })
+const seasonPanelOpen = useUnsavedForm(seasonOpen, () => seasonForm.value)
 
 function newSeason(source?: Season) {
   seasonForm.value = {
@@ -205,6 +207,7 @@ function blankExc(kind: ExceptionKind = 'closed'): ExcForm {
 }
 const excOpen = ref(false)
 const exc = ref<ExcForm>(blankExc())
+const excPanelOpen = useUnsavedForm(excOpen, () => exc.value)
 
 function openNewException(kind: ExceptionKind = 'closed') {
   exc.value = blankExc(kind)
@@ -324,6 +327,7 @@ async function remove() {
 
 const locOpen = ref(false)
 const loc = ref<LocForm>(blankLoc())
+const locPanelOpen = useUnsavedForm(locOpen, () => loc.value)
 const locSlugTouched = ref(false)
 function openNewLocation() {
   loc.value = blankLoc()
@@ -383,6 +387,7 @@ async function archiveSeason() {
   const s = seasonToArchive.value
   if (!s) return
   await apply(`Saison archivée : ${s.name}`, [{ op: 'archive', entity: 'season', id: s.id }])
+  clearEdit(s.id)
   seasonToArchive.value = null
 }
 async function restoreSeason(s: Season) {
@@ -900,7 +905,7 @@ const locationItems = computed(() => liveLocations.value.map(l => ({ label: `${l
 
     <!-- ═══ Formulaire de saison ═══ -->
     <UModal
-      v-model:open="seasonOpen"
+      v-model:open="seasonPanelOpen"
       :title="seasonForm.id ? 'Modifier la saison' : seasonForm.source !== 'empty' ? 'Dupliquer une saison' : 'Nouvelle saison'"
       :description="seasonForm.isDefault ? 'La saison par défaut n\'a pas de dates : elle couvre toute l\'année.' : 'Par exemple « Été 2027 » du 1er juillet au 31 août.'"
     >
@@ -975,7 +980,7 @@ const locationItems = computed(() => liveLocations.value.map(l => ({ label: `${l
 
     <!-- ═══ Formulaire d'exception ═══ -->
     <USlideover
-      v-model:open="excOpen"
+      v-model:open="excPanelOpen"
       :title="exc.id ? 'Modifier l\'exception' : 'Nouvelle exception'"
       description="Elle remplace le planning habituel sur les dates choisies."
       :ui="{ content: 'sm:max-w-xl' }"
@@ -1180,7 +1185,7 @@ const locationItems = computed(() => liveLocations.value.map(l => ({ label: `${l
 
     <!-- ═══ Formulaire de lieu ═══ -->
     <USlideover
-      v-model:open="locOpen"
+      v-model:open="locPanelOpen"
       :title="loc.id ? `Modifier ${loc.name}` : 'Nouveau lieu'"
       :ui="{ content: 'sm:max-w-lg' }"
     >

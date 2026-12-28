@@ -56,15 +56,15 @@ claude mcp add --transport http mich-pizza https://www.mich-pizza.fr/mcp \
 | `get_schedule` | read | Lieux, saisons, exceptions, calendrier résolu |
 | `list_modal_messages` | read | Messages programmés et leur état |
 | `get_history` | read | Révisions (filtres cumulables : entité, id, changement) et brouillons |
-| `get_settings` | read | Réglages du site |
+| `get_settings` | read | Réglages du site, valeurs par défaut comprises (`phoneE164` est calculé, il ne s'écrit pas) |
 | `list_media` | read | Photos importées (url à réutiliser) |
 | `export_backup` | read | Sauvegarde JSON complète du contenu |
-| `get_analytics` | read | Audience PostHog (ou démo) |
+| `get_analytics` | read | Audience PostHog sur 1 à 90 jours (ou démo) |
 | `get_print_document` | read | URL d'un document imprimable (carte, flyer PDM, fermeture, événement, semaine ; A5/A4/A3) |
 | `set_pizza_du_moment` | write | Nouvelle PDM (existante ou à créer) |
 | `upsert_pizza` | write | Créer une pizza, ou en modifier les seuls champs envoyés ; l'ajouter à une carte |
 | `add_schedule_exception` | write | Fermeture, vacances, lieu ponctuel, horaires spéciaux |
-| `schedule_modal_message` | write | Message du bandeau programmé |
+| `schedule_modal_message` | write | Message du bandeau programmé (date sans décalage : heure de Paris) |
 | `apply_operations` | write | Opérations génériques (transaction) |
 | `preview_operations` | read | Avant/après lisible d'opérations ou d'un brouillon, sans rien écrire |
 | `undo_change` | write | Annuler un changement publié en entier, s'il n'a pas été modifié depuis |
@@ -74,8 +74,8 @@ claude mcp add --transport http mich-pizza https://www.mich-pizza.fr/mcp \
 
 - **Rien n'est effacé en silence** : un champ omis est conservé (`upsert_pizza`, `update`, `setSetting`).
   Une liste ou un `i18n` fourni à `apply_operations` remplace l'ancien en entier.
-- **Un champ inconnu est une erreur**, tout comme une pizza introuvable ou une période qui finit avant
-  de commencer.
+- **Un champ inconnu est une erreur**, tout comme une pizza introuvable, un réglage invalide (téléphone,
+  e-mail, lien, SIRET) ou une période qui finit avant de commencer.
 - Un brouillon est **répété en entier avant d'être enregistré** : s'il est accepté, il était publiable.
 - Un brouillon **périmé** (une fiche qu'il touche a changé depuis) est refusé à la publication, pour ne
   pas écraser une modification plus récente.

@@ -1,6 +1,7 @@
 import { citySlug, officialCity } from './city'
-import { type ExceptionKind, WEEKDAY_SLUGS, WEEKDAYS, type Weekday } from './constants'
-import { addDays, diffDays, formatDayMonthFr, formatHour, isoDateInParis, isoWeekday, isWithin, timeInParis } from './dates'
+import { DEFAULT_LOCALE, type ExceptionKind, type Locale, WEEKDAY_SLUGS, WEEKDAYS, type Weekday } from './constants'
+import { addDays, diffDays, formatDayMonth, formatDayMonthFr, formatHour, isoDateInParis, isoWeekday, isWithin, timeInParis, weekdayName } from './dates'
+import type { Translations } from './i18n'
 
 export interface ScheduleLocation {
   id: string
@@ -32,6 +33,7 @@ export interface ScheduleException {
   opensAt: string | null
   closesAt: string | null
   note: string | null
+  i18n?: Translations<'note'> | null
 }
 
 export interface ScheduleData {
@@ -122,6 +124,18 @@ export function resolveDay(data: ScheduleData, date: string): ResolvedDay {
 
 export function resolveRange(data: ScheduleData, from: string, days: number): ResolvedDay[] {
   return Array.from({ length: days }, (_, i) => resolveDay(data, addDays(from, i)))
+}
+
+/** Au-delà, une fermeture est publiée jusqu'à sa fin sans détailler les services qu'elle contient */
+const MAX_DAYS_AHEAD = 366
+
+/** `days` jours, prolongés jusqu'à la fin de la fermeture qui couvre le dernier : un service peut s'y glisser */
+export function resolveThroughClosure(data: ScheduleData, from: string, days: number): ResolvedDay[] {
+  const range = resolveRange(data, from, days)
+  const last = range.at(-1)
+  const missing = last?.exception?.kind === 'closed' ? diffDays(last.date, last.exception.endsOn) : 0
+  if (missing <= 0 || days >= MAX_DAYS_AHEAD) return range
+  return resolveThroughClosure(data, from, Math.min(days + missing, MAX_DAYS_AHEAD))
 }
 
 /** Prochain jour d'ouverture à partir d'une date (incluse), sur 60 jours maximum */
@@ -224,6 +238,58 @@ export function typicalWeek(data: ScheduleData, date: string): TypicalWeek {
   }
 }
 
+/** Période où les horaires diffèrent de la semaine type ; `opensAt` null = fermé */
+export interface SpecialHours {
+  startsOn: string
+  endsOn: string
+  opensAt: string | null
+  note: string | null
+}
+
+/**
+ * Écarts entre les jours à venir et la semaine type, pour un emplacement ou, sans `locationId`, pour le camion.
+ * Les jours d'une même fermeture forment une seule période, jusqu'à sa vraie fin même au-delà de `ahead`.
+ */
+export function specialHours(ahead: ResolvedDay[], usual: TypicalWeek, locationId?: string): SpecialHours[] {
+  const periods: SpecialHours[] = []
+  let running: ScheduleException | null = null
+  for (const day of ahead) {
+    const here = (id: string | undefined) => !locationId || id === locationId
+    const usualOpening = usual.days.find(d => d.weekday === day.weekday && here(d.location.id))?.opensAt ?? null
+    const opensAt = day.open && here(day.location?.id) ? day.opensAt : null
+    const closure = day.exception?.kind === 'closed' ? day.exception : null
+
+    if (closure && closure.id === running?.id) periods.at(-1)!.endsOn = day.date
+    else if (closure || opensAt !== usualOpening) {
+      periods.push({ startsOn: day.date, endsOn: day.date, opensAt, note: day.exception?.note?.trim() || null })
+    }
+    running = closure
+  }
+  if (running) periods.at(-1)!.endsOn = running.endsOn
+  return periods
+}
+
+/** Mots du planning public, réunis ici pour servir aux pages comme au serveur */
+const SCHEDULE_TEXT: Record<Locale, {
+  closedToday: string
+  closedUntil: (dayMonth: string) => string
+  tonight: string
+  tomorrow: string
+  evening: (weekday: string) => string
+}> = {
+  fr: { closedToday: 'Fermé aujourd’hui', closedUntil: d => `Fermé jusqu’au ${d}`, tonight: 'Ce soir', tomorrow: 'Demain soir', evening: d => `${d} soir` },
+  en: { closedToday: 'Closed today', closedUntil: d => `Closed until ${d}`, tonight: 'Tonight', tomorrow: 'Tomorrow evening', evening: d => `${d} evening` },
+  es: { closedToday: 'Cerrado hoy', closedUntil: d => `Cerrado hasta el ${d}`, tonight: 'Esta noche', tomorrow: 'Mañana por la noche', evening: d => `${d} por la noche` },
+  // « all’ » devant une voyelle : l’8 (otto) et l’11 (undici)
+  it: { closedToday: 'Chiuso oggi', closedUntil: d => `Chiuso fino ${/^(?:8|11) /.test(d) ? 'all’' : 'al '}${d}`, tonight: 'Stasera', tomorrow: 'Domani sera', evening: d => `${d} sera` },
+}
+
+/** « Fermé aujourd’hui » si la fermeture se termine aujourd’hui, sinon « Fermé jusqu’au 4 janvier » */
+export function closureTitle(endsOn: string, today: string, locale: Locale = DEFAULT_LOCALE): string {
+  const text = SCHEDULE_TEXT[locale]
+  return endsOn === today ? text.closedToday : text.closedUntil(formatDayMonth(endsOn, locale))
+}
+
 /** Fermeture exceptionnelle active aujourd'hui (congés, événement…) */
 export interface ActiveClosure {
   startsOn: string
@@ -231,22 +297,22 @@ export interface ActiveClosure {
   note: string | null
   endsLabel: string
   isSingleDay: boolean
-  /** « Fermé aujourd’hui » si la fermeture se termine aujourd’hui, sinon « Fermé jusqu’au <endsLabel> » */
+  /** Titre en français ; `closureTitle` le donne dans les autres langues */
   title: string
+  i18n?: Translations<'note'> | null
 }
 
 export function activeClosure(state: Tonight): ActiveClosure | null {
   const exception = state.today.exception
   if (exception?.kind !== 'closed') return null
-  const endsLabel = formatDayMonthFr(exception.endsOn)
-  const endsToday = exception.endsOn === state.today.date
   return {
     startsOn: exception.startsOn,
     endsOn: exception.endsOn,
     note: exception.note?.trim() || null,
-    endsLabel,
+    endsLabel: formatDayMonthFr(exception.endsOn),
     isSingleDay: exception.startsOn === exception.endsOn,
-    title: endsToday ? 'Fermé aujourd’hui' : `Fermé jusqu’au ${endsLabel}`,
+    title: closureTitle(exception.endsOn, state.today.date),
+    i18n: exception.i18n,
   }
 }
 
@@ -255,26 +321,29 @@ export interface NextOpening {
   date: string
   weekday: Weekday
   dayName: string
-  /** « Ce soir », « Demain soir », « Samedi soir » ou « Mardi 5 janvier » */
+  /** « Ce soir », « Demain soir », « Samedi soir » ou « Mardi 5 janvier » ; `openingDayLabel` pour les autres langues */
   label: string
   isTonight: boolean
   location: ScheduleLocation
   /** Nom officiel de la commune (« Vic-la-Gardiole ») */
   city: string
   citySlug: string
+  opensAt: string
   openingLabel: string
 }
 
-function relativeLabel(today: string, date: string, weekday: Weekday, forceFullDate = false): string {
-  const name = WEEKDAY_SLUGS[weekday]
+/** Jour d'ouverture vu d'aujourd'hui ; `fullDate` impose la date complète (pendant une fermeture) */
+export function openingDayLabel(date: string, today: string, { fullDate = false, locale = DEFAULT_LOCALE }: { fullDate?: boolean, locale?: Locale } = {}): string {
+  const text = SCHEDULE_TEXT[locale]
+  const name = weekdayName(isoWeekday(date), locale)
   const capitalized = `${name.charAt(0).toUpperCase()}${name.slice(1)}`
   const delta = diffDays(today, date)
-  if (forceFullDate || delta >= 7 || delta < 0) {
-    return `${capitalized} ${formatDayMonthFr(date)}`
+  if (fullDate || delta >= 7 || delta < 0) {
+    return `${capitalized} ${formatDayMonth(date, locale)}`
   }
-  if (delta === 0) return 'Ce soir'
-  if (delta === 1) return 'Demain soir'
-  return `${capitalized} soir`
+  if (delta === 0) return text.tonight
+  if (delta === 1) return text.tomorrow
+  return text.evening(capitalized)
 }
 
 /** Ce soir s'il reste du service, sinon le prochain jour ouvert */
@@ -282,16 +351,17 @@ export function nextOpening(state: Tonight): NextOpening | null {
   const { today, status, next } = state
   const day = today.open && today.location && status !== 'closed-now' ? today : next
   if (!day?.location) return null
-  const forceFullDate = today.exception?.kind === 'closed'
+  const opensAt = day.opensAt ?? '18:00'
   return {
     date: day.date,
     weekday: day.weekday,
     dayName: WEEKDAY_SLUGS[day.weekday],
-    label: relativeLabel(today.date, day.date, day.weekday, forceFullDate),
+    label: openingDayLabel(day.date, today.date, { fullDate: today.exception?.kind === 'closed' }),
     isTonight: day.date === today.date,
     location: day.location,
     city: officialCity(day.location.city),
     citySlug: citySlug(day.location.city),
-    openingLabel: formatHour(day.opensAt ?? '18:00'),
+    opensAt,
+    openingLabel: formatHour(opensAt),
   }
 }

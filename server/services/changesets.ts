@@ -1,4 +1,5 @@
 import { desc, eq, inArray, sql } from 'drizzle-orm'
+import { CHANGESETS_LIMIT } from '../../shared/domain/constants'
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
 import { type ChangeDiff, diffChanges, loadNames } from './changes'
@@ -40,7 +41,7 @@ async function publishedChanges(db: Database, ids: string[]) {
 }
 
 /** Liste rapide : un brouillon n'est pas relu ici, voir `reviewDraft` */
-export async function loadChangesets(db: Database, status: ChangesetStatus, limit = 30): Promise<ChangesetView[]> {
+export async function loadChangesets(db: Database, status: ChangesetStatus, limit = CHANGESETS_LIMIT): Promise<ChangesetView[]> {
   const rows = await db.select().from(s.changesets).where(eq(s.changesets.status, status))
     .orderBy(desc(status === 'draft' ? s.changesets.createdAt : s.changesets.decidedAt)).limit(limit)
   const published = await publishedChanges(db, status === 'published' ? rows.map(r => r.id) : [])

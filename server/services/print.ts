@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, isNull, or } from 'drizzle-orm'
-import { addDays, isoDateInParis, isoWeekday, isWithin } from '../../shared/domain/dates'
+import { addDays, isoDateInParis, isoWeekday, isWithin, parseParisTimestamp } from '../../shared/domain/dates'
 import type { PrintModel } from '../../shared/domain/print'
 import { nextOpenDay, resolveRange, type ScheduleData, typicalWeek } from '../../shared/domain/schedule'
 import * as s from '../database/schema'
@@ -34,22 +34,20 @@ async function findMessage(db: Database, id: string | undefined, kind: MessageRo
   const rows = await db.select().from(s.modalMessages)
     .where(and(eq(s.modalMessages.kind, kind), isNull(s.modalMessages.archivedAt), eq(s.modalMessages.enabled, true)))
     .orderBy(desc(s.modalMessages.priority), desc(s.modalMessages.updatedAt))
-  return messageView(rows.find(m => (!m.startsAt || m.startsAt.slice(0, 10) <= to) && (!m.endsAt || m.endsAt.slice(0, 10) >= from)))
+  // Fin exclue des deux côtés : un message qui s'arrête à minuit ne couvre pas le jour qui commence
+  const start = parseParisTimestamp(from)
+  const end = parseParisTimestamp(addDays(to, 1))
+  return messageView(rows.find(m => (!m.startsAt || parseParisTimestamp(m.startsAt) < end) && (!m.endsAt || parseParisTimestamp(m.endsAt) > start)))
 }
 
 async function loadCommon(db: Database, today: string) {
   const [settings, schedule] = await Promise.all([loadSettings(db), loadScheduleData(db)])
-  const contact = (settings['site.contact'] ?? {}) as { phone?: string, email?: string, instagram?: string, facebook?: string }
+  const { phone, email, instagram, facebook } = settings['site.contact']
   return {
     schedule,
     common: {
       today,
-      contact: {
-        phone: contact.phone ?? '',
-        email: contact.email ?? '',
-        instagram: contact.instagram ?? '',
-        facebook: contact.facebook ?? '',
-      },
+      contact: { phone, email, instagram, facebook },
       typicalWeek: typicalWeek(schedule, today).byLocation,
     },
   }
@@ -69,7 +67,7 @@ async function loadCarte(db: Database, params: Record<string, string>, today: st
     featured: featured.filter(f => f.showOnMenu).map(f => ({ id: f.id, title: f.title, pitch: f.pitch, i18n: f.i18n, pizza: f.pizza })),
     supplements: supplements.map(x => ({ id: x.id, label: x.label, priceCents: x.priceCents, i18n: x.i18n })),
     drinks: drinks.map(d => ({ id: d.id, name: d.name, volume: d.volume, category: d.category, priceCents: d.priceCents, i18n: d.i18n })),
-    desserts: settings['site.features']?.desserts
+    desserts: settings['site.features'].desserts
       ? desserts.map(d => ({ id: d.id, name: d.name, description: d.description, priceCents: d.priceCents, allergens: d.allergens, i18n: d.i18n }))
       : [],
   }

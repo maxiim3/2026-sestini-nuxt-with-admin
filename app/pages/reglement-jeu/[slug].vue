@@ -2,12 +2,11 @@
 import {
   CONTEST_VILLAGE_LABELS,
   CONTEST_VILLAGES,
-  formatParisDate,
-  formatParisDateTime,
   PRIZE_ESTIMATED_VALUES,
   PRIZE_LABELS,
   type PrizePlan,
 } from '~~/shared/domain/contest'
+import { formatParisDate, formatParisDateTime } from '~~/shared/domain/dates'
 
 definePageMeta({ i18n: false })
 
@@ -30,7 +29,7 @@ const slug = computed(() => String(route.params.slug ?? ''))
 const { data: contest } = await useFetch<PublicContestResponse>(() => `/api/public/contests/${encodeURIComponent(slug.value)}`, {
   key: () => `contest-rules-${slug.value}`,
 })
-const contact = useContact()
+const { contact } = useSiteSettings()
 
 useSeoMeta({
   title: () => contest.value ? `Règlement · ${contest.value.title} · Sestini Pizza` : 'Règlement du jeu · Sestini Pizza',

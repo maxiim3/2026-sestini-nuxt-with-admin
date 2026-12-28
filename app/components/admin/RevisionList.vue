@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SETTING_LABELS } from '~~/shared/settings'
+import { SETTING_LABELS } from '~~/shared/domain/settings'
 
 export interface Revision {
   id: string

@@ -32,7 +32,7 @@
 
 | Feature | Entry |
 | --- | --- |
-| Multilingual public site & PWA | `app/pages/index.vue`, `app/pages/la-carte.vue`, `app/pages/nous-trouver.vue` |
+| Multilingual public site & PWA (town pages, FAQ, savoir-faire and surroundings in French only) | `app/pages/index.vue`, `app/pages/la-carte.vue`, `app/pages/nous-trouver.vue` |
 | Admin workspace (Atelier) | `app/pages/atelier/index.vue` |
 | AI content management (MCP) | `server/mcp/tools/` via `/mcp` |
 | Printable menus & flyers | `app/pages/print/[modele].vue` via `/api/print/[modele]` |

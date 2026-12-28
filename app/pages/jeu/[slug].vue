@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import {
-  formatParisDate,
-  parseParisTimestamp,
   PRIZE_LABELS,
   type ContestPhase,
   type ContestVillage,
   type PrizePlan,
 } from '~~/shared/domain/contest'
+import { formatParisDate, parseParisTimestamp } from '~~/shared/domain/dates'
 
 definePageMeta({ i18n: false })
 

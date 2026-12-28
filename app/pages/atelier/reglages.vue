@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DEFAULT_BRAND } from '~~/shared/domain/brand'
+import { DEFAULT_SETTINGS, SETTING_LABELS, settingProblems } from '~~/shared/domain/settings'
 import type { Operation } from '~~/shared/schemas'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
@@ -7,51 +7,37 @@ useHead({ title: 'Réglages · Atelier' })
 
 const { user } = useUserSession()
 const toast = useToast()
-const { data: settings, status } = await useFetch<Record<string, unknown>>('/api/admin/settings', { key: 'admin-settings' })
+const { data: settings, status } = await useFetch('/api/admin/settings', { key: 'admin-settings' })
 const { data: users, refresh: refreshUsers } = await useFetch('/api/admin/users', { key: 'admin-users' })
 const { apply, pending } = useAdminWrite()
 
-interface Form {
-  brand: { name: string, shortName: string, tagline: string }
-  contact: { phone: string, email: string, instagram: string, facebook: string, company: string, siret: string, address: string }
-  features: { desserts: boolean, reviews: boolean, featuredOnHome: boolean }
-  pitch: { title: string, text: string }
-}
+const KEYS = { brand: 'site.brand', contact: 'site.contact', features: 'site.features', pitch: 'site.pitch' } as const
+type Section = keyof typeof KEYS
+const SECTIONS = Object.keys(KEYS) as Section[]
 
-function read<T extends object>(key: string): Partial<T> {
-  return (settings.value?.[key] ?? {}) as Partial<T>
-}
-function fromSettings(): Form {
-  const brand = read<Form['brand']>('site.brand')
-  const contact = read<Form['contact']>('site.contact')
-  const features = read<Form['features']>('site.features')
-  const pitch = read<Form['pitch']>('site.pitch')
+function fromSettings() {
+  const current = settings.value ?? DEFAULT_SETTINGS
   return {
-    brand: { name: brand.name ?? DEFAULT_BRAND.name, shortName: brand.shortName ?? DEFAULT_BRAND.shortName, tagline: brand.tagline ?? DEFAULT_BRAND.tagline },
-    contact: {
-      phone: contact.phone ?? '',
-      email: contact.email ?? '',
-      instagram: contact.instagram ?? '',
-      facebook: contact.facebook ?? '',
-      company: contact.company ?? '',
-      siret: contact.siret ?? '',
-      address: contact.address ?? '',
-    },
-    features: { desserts: features.desserts ?? false, reviews: features.reviews ?? true, featuredOnHome: features.featuredOnHome ?? true },
-    pitch: { title: pitch.title ?? '', text: pitch.text ?? '' },
+    brand: { ...current['site.brand'] },
+    contact: { ...current['site.contact'] },
+    features: { ...current['site.features'] },
+    pitch: { ...current['site.pitch'] },
   }
 }
 
-const form = ref<Form>(fromSettings())
+const form = ref(fromSettings())
 watch(settings, () => {
   form.value = fromSettings()
 })
 
-const KEYS = { brand: 'site.brand', contact: 'site.contact', features: 'site.features', pitch: 'site.pitch' } as const
-type Section = keyof typeof KEYS
-const changed = computed(() => {
+/** Seuls les champs modifiés partent : une valeur affichée par défaut n'est jamais enregistrée à l'insu du gérant */
+const changes = computed(() => {
   const base = fromSettings()
-  return (Object.keys(KEYS) as Section[]).filter(k => JSON.stringify(form.value[k]) !== JSON.stringify(base[k]))
+  return SECTIONS.map((section) => {
+    const before: Record<string, unknown> = base[section]
+    const patch = Object.fromEntries(Object.entries(form.value[section]).filter(([field, value]) => value !== before[field]))
+    return { key: KEYS[section], patch }
+  }).filter(({ patch }) => Object.keys(patch).length)
 })
 
 const FEATURES = [
@@ -60,24 +46,11 @@ const FEATURES = [
   { key: 'desserts', label: 'Desserts', description: 'Affiche la catégorie desserts sur la carte (à activer quand elle est prête).' },
 ] as const
 
-const problems = computed(() => {
-  const list: string[] = []
-  if (!form.value.brand.name.trim()) list.push('Le nom complet de l\'enseigne ne peut pas être vide.')
-  const c = form.value.contact
-  if (c.email && !/^\S+@\S+\.\S+$/.test(c.email)) list.push('L\'adresse e-mail ne semble pas valide.')
-  for (const [label, value] of [['Instagram', c.instagram], ['Facebook', c.facebook]] as const) {
-    if (value && !/^https?:\/\//.test(value)) list.push(`Le lien ${label} doit commencer par https://`)
-  }
-  if (!form.value.pitch.title.trim()) list.push('Le titre de présentation ne peut pas être vide.')
-  return list
-})
+const problems = computed(() => changes.value.flatMap(({ key, patch }) =>
+  settingProblems(key, undefined, patch).map(p => `${SETTING_LABELS[p.field]} : ${p.message}`)))
 
 async function save(mode: 'publish' | 'draft') {
-  const ops: Operation[] = changed.value.map(section => ({
-    op: 'setSetting',
-    key: KEYS[section],
-    value: { ...read<Record<string, unknown>>(KEYS[section]), ...form.value[section] },
-  }))
+  const ops: Operation[] = changes.value.map(({ key, patch }) => ({ op: 'setSetting', key, value: patch }))
   if (!ops.length) return
   await apply('Réglages du site', ops, { mode })
 }
@@ -87,6 +60,7 @@ const isOwner = computed(() => user.value?.role === 'owner')
 const ROLE_LABELS = { owner: 'Propriétaire', editor: 'Éditeur' } as const
 const newUser = ref<{ email: string, name: string, role: 'owner' | 'editor' }>({ email: '', name: '', role: 'editor' })
 const adding = ref(false)
+useUnsavedChanges(() => changes.value.length > 0 || Boolean(newUser.value.email.trim() || newUser.value.name.trim()))
 const emailOk = computed(() => /^\S+@\S+\.\S+$/.test(newUser.value.email.trim()))
 
 async function addUser() {
@@ -171,21 +145,21 @@ async function removeUser() {
             <UFormField label="Nom complet">
               <UInput
                 v-model="form.brand.name"
-                :placeholder="DEFAULT_BRAND.name"
+                :placeholder="DEFAULT_SETTINGS['site.brand'].name"
                 class="w-full"
               />
             </UFormField>
             <UFormField label="Nom court">
               <UInput
                 v-model="form.brand.shortName"
-                :placeholder="DEFAULT_BRAND.shortName"
+                :placeholder="DEFAULT_SETTINGS['site.brand'].shortName"
                 class="w-full"
               />
             </UFormField>
             <UFormField label="Accroche">
               <UInput
                 v-model="form.brand.tagline"
-                :placeholder="DEFAULT_BRAND.tagline"
+                :placeholder="DEFAULT_SETTINGS['site.brand'].tagline"
                 class="w-full"
               />
             </UFormField>
@@ -207,7 +181,7 @@ async function removeUser() {
                 v-model="form.contact.phone"
                 type="tel"
                 icon="i-lucide-phone"
-                placeholder="07 88 52 91 78"
+                :placeholder="DEFAULT_SETTINGS['site.contact'].phone"
                 class="w-full"
               />
             </UFormField>
@@ -277,7 +251,7 @@ async function removeUser() {
               Présentation
             </h2>
             <p class="text-xs text-stone-500">
-              Le titre et le texte qui présentent {{ form.brand.name || DEFAULT_BRAND.name }}.
+              Le titre et le texte qui présentent {{ form.brand.name || DEFAULT_SETTINGS['site.brand'].name }}.
             </p>
           </template>
           <div class="space-y-4">
@@ -321,7 +295,10 @@ async function removeUser() {
                   {{ f.description }}
                 </p>
               </div>
-              <USwitch v-model="form.features[f.key]" />
+              <USwitch
+                v-model="form.features[f.key]"
+                :aria-label="f.label"
+              />
             </li>
           </ul>
         </UCard>
@@ -331,13 +308,14 @@ async function removeUser() {
         class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3"
       >
         <p
+          role="status"
           class="text-sm"
           :class="problems.length ? 'text-red-600' : 'text-stone-500'"
         >
           <template v-if="problems.length">
             {{ problems[0] }}
           </template>
-          <template v-else-if="changed.length">
+          <template v-else-if="changes.length">
             Modifications non enregistrées.
           </template>
           <template v-else>
@@ -346,7 +324,7 @@ async function removeUser() {
         </p>
         <AdminPublishBar
           :loading="pending"
-          :disabled="!changed.length || problems.length > 0"
+          :disabled="!changes.length || problems.length > 0"
           @save="save"
         />
       </div>

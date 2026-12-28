@@ -1,9 +1,9 @@
-import { resolveBrand } from './brand'
-import { formatPrice } from './money'
+import { priceRange as priceRangeOf } from './money'
 import type { ScheduleLocation, TypicalDay, TypicalWeek } from './schedule'
+import type { SiteSettings } from './settings'
 
 export interface CitySnapshotInput {
-  settings?: Record<string, unknown>
+  settings: SiteSettings
   typicalWeek: Pick<TypicalWeek, 'byCity'>
   menu?: {
     sections: Array<{ pizzas: Array<{ priceCents: number }> }>
@@ -101,24 +101,6 @@ export function citySlug(city: string): string {
     .replace(/(^-|-$)/g, '')
 }
 
-function getBrandName(snap: CitySnapshotInput): string {
-  return resolveBrand(snap.settings).name
-}
-
-function getPhone(snap: CitySnapshotInput): string {
-  const contact = (snap.settings?.['site.contact'] ?? {}) as { phone?: string }
-  return contact.phone ?? '07 88 52 91 78'
-}
-
-function computePriceRange(snap: CitySnapshotInput): string {
-  const prices = [
-    ...(snap.menu?.sections.flatMap(s => s.pizzas.map(p => p.priceCents)) ?? []),
-    ...(snap.featured?.map(f => f.pizza.priceCents) ?? []),
-  ]
-  if (!prices.length) return '€€'
-  return `${formatPrice(Math.min(...prices))} - ${formatPrice(Math.max(...prices))}`
-}
-
 function formatDaysList(days: CityDaySchedule[]): string {
   return days.map(d => `le ${d.dayName}`).join(' et ')
 }
@@ -181,9 +163,9 @@ function buildCityFaq(brand: string, city: string, location: ScheduleLocation, d
 
 /** Construit les pages villes françaises depuis la semaine type (uniquement les communes avec créneau régulier) */
 export function getCityPages(snap: CitySnapshotInput): CityPageData[] {
-  const brand = getBrandName(snap)
-  const phone = getPhone(snap)
-  const priceRange = computePriceRange(snap)
+  const brand = snap.settings['site.brand'].name
+  const phone = snap.settings['site.contact'].phone
+  const priceRange = priceRangeOf(snap) ?? '€€'
 
   return snap.typicalWeek.byCity
     .filter(({ days }) => days.length > 0)
@@ -205,4 +187,11 @@ export function getCityPages(snap: CitySnapshotInput): CityPageData[] {
 
 export function getCityPageBySlug(slug: string, snap: CitySnapshotInput): CityPageData | undefined {
   return getCityPages(snap).find(page => page.slug === slug)
+}
+
+/** Erreur d'une page commune absente : des données non chargées donnent un 500, pour que la page ne soit pas désindexée */
+export function missingCityPageError(dataLoaded: boolean) {
+  return dataLoaded
+    ? { statusCode: 404, statusMessage: 'Commune introuvable' }
+    : { statusCode: 500, statusMessage: 'Données du site indisponibles' }
 }

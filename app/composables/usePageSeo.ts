@@ -15,7 +15,7 @@ export function usePageSeo(options: {
   const { locale } = useI18n()
   const route = useRoute()
   const site = useSiteConfig()
-  const brand = useBrand()
+  const { brand } = useSiteSettings()
   const isFrOnlyOg = computed(() => options.og === 'city' || options.og === 'editorial')
   const ogSlug = computed(() => (isFrOnlyOg.value ? 'home' : options.og))
   const ogLang = computed(() => (isFrOnlyOg.value ? 'fr' : locale.value))
@@ -42,8 +42,11 @@ export function usePageSeo(options: {
 /** Données structurées schema.org, servies par /api/public/seo */
 export function useJsonLd(kind: 'restaurant' | 'menu' | { type: 'city', slug: string }) {
   const isCity = typeof kind === 'object'
-  const key = isCity ? `seo-city-${kind.slug}` : 'seo'
-  const query = isCity ? { type: 'city', slug: kind.slug } : undefined
+  const { locale } = useI18n()
+  // Seule la carte est traduite ; les autres pages partagent la même réponse
+  const menuLocale = kind === 'menu' && locale.value !== 'fr' ? locale.value : undefined
+  const key = isCity ? `seo-city-${kind.slug}` : menuLocale ? `seo-${menuLocale}` : 'seo'
+  const query = isCity ? { type: 'city', slug: kind.slug } : menuLocale ? { locale: menuLocale } : undefined
   const request = useFetch<Record<string, unknown>>('/api/public/seo', {
     key,
     query,

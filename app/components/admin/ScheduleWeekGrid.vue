@@ -37,7 +37,7 @@ function toggle(index: number, open: boolean) {
     <div
       v-for="(day, i) in model"
       :key="day.weekday"
-      class="grid items-center gap-x-3 gap-y-2 p-3 sm:grid-cols-[9rem_minmax(0,1fr)_7.5rem_7.5rem]"
+      class="grid grid-cols-1 items-center gap-x-3 gap-y-2 p-3 sm:grid-cols-[9rem_minmax(0,1fr)_7.5rem_7.5rem]"
       :class="!day.open && 'bg-stone-50'"
     >
       <label class="flex items-center gap-3">
@@ -58,16 +58,17 @@ function toggle(index: number, open: boolean) {
           :items="items"
           class="w-full"
           placeholder="Lieu"
+          :aria-label="`Lieu, ${WEEKDAY_LABELS[day.weekday]}`"
           @update:model-value="v => patch(i, { locationId: String(v) })"
         />
-        <div class="grid grid-cols-2 gap-3 sm:contents">
+        <div class="grid grid-cols-2 items-end gap-3 sm:contents">
           <label class="space-y-0.5">
             <span class="text-xs text-stone-500 sm:hidden">Ouverture</span>
             <UInput
               :model-value="day.opensAt"
               type="time"
               class="w-full"
-              aria-label="Ouverture"
+              :aria-label="`Ouverture, ${WEEKDAY_LABELS[day.weekday]}`"
               @update:model-value="v => patch(i, { opensAt: String(v) })"
             />
           </label>
@@ -77,7 +78,7 @@ function toggle(index: number, open: boolean) {
               :model-value="day.closesAt ?? ''"
               type="time"
               class="w-full"
-              aria-label="Fermeture (facultatif)"
+              :aria-label="`Fermeture (facultatif), ${WEEKDAY_LABELS[day.weekday]}`"
               @update:model-value="v => patch(i, { closesAt: v ? String(v) : null })"
             />
           </label>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { MODAL_KINDS, type ModalKind } from '~~/shared/domain/constants'
-import { pickModalMessage } from '~~/shared/domain/modal'
+import { isoToParisInput, parisInputToIso } from '~~/shared/domain/dates'
+import { modalWindow, pickModalMessage } from '~~/shared/domain/modal'
 import type { AdminRows } from '../../composables/useAdminEntity'
 
 definePageMeta({ layout: 'admin', middleware: 'admin', i18n: false })
@@ -38,8 +39,8 @@ const STATUS: Record<StatusKey, { label: string, color: 'success' | 'warning' | 
 }
 function statusOf(m: Message): StatusKey {
   if (!m.enabled) return 'disabled'
-  if (m.endsAt && now.value >= m.endsAt) return 'expired'
-  if (m.startsAt && m.startsAt > now.value) return 'scheduled'
+  const phase = modalWindow(m, now.value)
+  if (phase !== 'active') return phase
   return m.id === shownId.value ? 'active' : 'waiting'
 }
 const ORDER: Record<StatusKey, number> = { active: 0, waiting: 1, scheduled: 2, disabled: 3, expired: 4 }
@@ -121,6 +122,7 @@ function blank(): Form {
 }
 const open = ref(false)
 const form = ref<Form>(blank())
+const panelOpen = useUnsavedForm(open, () => form.value)
 
 function openNew(template?: Partial<Form>) {
   form.value = { ...blank(), ...structuredClone(template ?? {}) }
@@ -231,9 +233,12 @@ async function restore(m: Message) {
     <template #actions>
       <UButton
         icon="i-lucide-plus"
-        label="Nouveau message"
+        aria-label="Nouveau message"
         @click="openNew()"
-      />
+      >
+        <span class="sm:hidden">Nouveau</span>
+        <span class="hidden sm:inline">Nouveau message</span>
+      </UButton>
     </template>
 
     <section class="space-y-3">
@@ -392,7 +397,7 @@ async function restore(m: Message) {
     </UCollapsible>
 
     <USlideover
-      v-model:open="open"
+      v-model:open="panelOpen"
       :title="form.id ? 'Modifier le message' : 'Nouveau message'"
       description="L'aperçu montre le bandeau tel que vos visiteurs le verront."
       :ui="{ content: 'sm:max-w-5xl' }"

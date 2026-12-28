@@ -3,7 +3,12 @@ export type Locale = (typeof LOCALES)[number]
 export const DEFAULT_LOCALE: Locale = 'fr'
 export const TRANSLATED_LOCALES = LOCALES.filter(l => l !== DEFAULT_LOCALE) as Exclude<Locale, 'fr'>[]
 
+export const LANGUAGE_TAGS: Record<Locale, string> = { fr: 'fr-FR', en: 'en-GB', es: 'es-ES', it: 'it-IT' }
+
 export const TIMEZONE = 'Europe/Paris'
+
+/** Nombre de changements chargés au plus dans une liste de l'atelier */
+export const CHANGESETS_LIMIT = 30
 
 /** Jours ISO : 1 = lundi … 7 = dimanche */
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
@@ -75,3 +80,5 @@ export type ModalKind = (typeof MODAL_KINDS)[number]
 
 /** Commun à toutes les pizzas, d'après la carte de Sestini : « Toutes nos pizzas contiennent du soja, du gluten et du lait » */
 export const DOUGH_ALLERGENS: Allergen[] = ['soja', 'gluten', 'lait']
+
+export const GOOGLE_REVIEW_URL = 'https://g.page/r/CStzPiF6WEp3EAE/review'

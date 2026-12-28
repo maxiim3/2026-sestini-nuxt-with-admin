@@ -35,5 +35,5 @@ flowchart LR
 - **Vercel & Vercel Blob**: hosting, branch previews, ISR, and public media storage (`NUXT_BLOB_TOKEN` / `BLOB_READ_WRITE_TOKEN`); falls back to local disk when unset.
 - **Turso**: production libSQL database (`NUXT_DB_URL`, `NUXT_DB_AUTH_TOKEN`); falls back to `.data/sestini.db` locally or `/tmp/sestini.db` on Vercel.
 - **Resend**: sends magic-link and notification emails (`NUXT_RESEND_API_KEY`, `NUXT_RESEND_FROM`); falls back to console and `devOutbox` when unset.
-- **PostHog**: EU cookie-less audience analytics (`NUXT_PUBLIC_POSTHOG_KEY`) and admin/MCP stats (`NUXT_POSTHOG_PERSONAL_API_KEY`, `NUXT_POSTHOG_PROJECT_ID`); returns flagged demo data when unset.
-- **Google Places**: optional reviews adapter (`server/services/reviews.ts`), currently mocked when `googlePlaces` keys are unset.
+- **PostHog**: EU cookie-less audience analytics (`NUXT_PUBLIC_POSTHOG_KEY`) and admin/MCP stats (`NUXT_POSTHOG_PERSONAL_API_KEY`, `NUXT_POSTHOG_PROJECT_ID`); returns flagged demo data when unset or down.
+- **Google Places**: optional reviews adapter (`server/services/reviews.ts`), shows reviews of 4 stars and more, cached 10 days per server instance; after a failure it keeps the previous reviews and waits 5 minutes before calling again. No call when "Avis clients" is off; no reviews section when the `googlePlaces` keys are unset or there is no review to show.
