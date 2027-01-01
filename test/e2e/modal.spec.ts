@@ -17,7 +17,7 @@ test('annonce : ses boutons mènent quelque part dans chaque langue', async ({ p
   const { modal } = await (await request.get('/api/public/site')).json()
   try {
     expect(modal.title).toBe('Annonce e2e')
-    await page.addInitScript(() => localStorage.setItem('mich:intro-rebrand:v1', JSON.stringify({ views: 99 })))
+    await page.addInitScript(() => localStorage.setItem('mich:intro-rebrand:v2', JSON.stringify({ views: 99 })))
     for (const [home, menu, banner, more] of [
       ['/', '/la-carte', 'Annonce en cours', 'En savoir plus'],
       ['/en', '/en/menu', 'Current announcement', 'Find out more'],

@@ -33,6 +33,7 @@ const { markIntroPlayed, setIntroActive } = useIntroGate()
 
 const visible = ref(false)
 const phase = ref<IntroPhase>('veil')
+const step = ref<1 | 2>(1)
 const showSkip = ref(false)
 const instantPose = ref(false)
 const reducedMotion = ref(false)
@@ -215,6 +216,13 @@ function cleanup(): void {
   setBackgroundInert(false)
   document.body.style.overflow = ''
   setIntroActive(false)
+}
+
+function goToStep(nextStep: 1 | 2): void {
+  step.value = nextStep
+  nextTick(() => {
+    ctaBtn.value?.focus()
+  })
 }
 
 function close(): void {
@@ -571,8 +579,9 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <!-- Annonce en 4 blocs stagger (2950->5000ms) -->
+          <!-- Étape 1 : Annonce Mich Pizza en 4 blocs stagger (2950->5000ms) -->
           <div
+            v-if="step === 1"
             class="mt-4 flex w-full flex-col items-center space-y-4 sm:mt-5"
             :class="isRevealed ? 'pointer-events-auto' : 'pointer-events-none'"
             :aria-hidden="isRevealed ? undefined : 'true'"
@@ -611,24 +620,113 @@ onBeforeUnmount(() => {
 
             <!-- Bloc 4 : Réouverture + CTA -->
             <div
-              class="intro-reveal-block intro-reveal-4 flex flex-col items-center gap-5 pt-1"
+              class="intro-reveal-block intro-reveal-4 flex flex-col items-center gap-4 pt-1"
               :class="isRevealed && 'intro-reveal-block--visible'"
             >
               <p class="text-pretty font-medium text-[#ecbc55] sm:text-lg">
                 {{ t('intro.block3') }}
               </p>
+              <div class="flex flex-col items-center gap-3 sm:flex-row">
+                <button
+                  ref="ctaBtn"
+                  type="button"
+                  data-testid="intro-cta"
+                  :tabindex="isRevealed ? undefined : -1"
+                  :aria-hidden="isRevealed ? undefined : 'true'"
+                  class="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[#ecbc55]/30 bg-prod-accent px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-prod-primary transition-colors duration-150 hover:border-[#ecbc55]/55 hover:bg-prod-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coconut-300 active:scale-95 sm:text-sm"
+                  @click="close"
+                >
+                  {{ t('intro.cta') }}
+                </button>
+                <button
+                  type="button"
+                  data-testid="intro-next-meze"
+                  :tabindex="isRevealed ? undefined : -1"
+                  :aria-hidden="isRevealed ? undefined : 'true'"
+                  class="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-[#f9efd9]/25 bg-[#141718]/70 px-5 py-2.5 text-xs font-medium tracking-wide text-[#f9efd9]/90 transition hover:border-[#ecbc55]/60 hover:text-[#ecbc55] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coconut-300 sm:text-sm"
+                  @click="goToStep(2)"
+                >
+                  <span>{{ t('intro.nextStep') }}</span>
+                  <Icon
+                    name="i-lucide-arrow-right"
+                    aria-hidden="true"
+                    class="size-4"
+                  />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Étape 2 : Carte dédiée au restaurant de Jérémy & Valérie à Mèze -->
+          <div
+            v-else
+            data-testid="intro-meze"
+            class="mt-5 flex w-full max-w-md flex-col items-center space-y-4 sm:mt-6"
+          >
+            <div class="space-y-2">
+              <p class="eyebrow text-[#ecbc55]">
+                {{ t('intro.mezeEyebrow') }}
+              </p>
+              <h2
+                id="intro-rebrand-title"
+                class="text-balance font-cinzel text-2xl font-bold tracking-wide text-[#f9efd9] sm:text-3xl"
+              >
+                {{ t('intro.mezeTitle') }}
+              </h2>
+            </div>
+
+            <div class="w-full space-y-3 rounded-2xl border border-[#e0aa3e]/35 bg-[#141718]/80 px-6 py-5 text-center shadow-lg">
+              <p class="font-medium text-[#ecbc55] sm:text-base">
+                {{ t('intro.mezeLead') }}
+              </p>
+              <p class="text-pretty text-sm leading-relaxed text-[#f9efd9]/90 sm:text-base">
+                {{ t('intro.mezeText') }}
+              </p>
+              <p class="pt-1 text-pretty text-sm font-semibold text-[#ecbc55] sm:text-base">
+                {{ t('intro.mezeDate') }}
+              </p>
+            </div>
+
+            <div class="flex flex-col items-center gap-3 pt-1 sm:flex-row">
               <button
                 ref="ctaBtn"
                 type="button"
                 data-testid="intro-cta"
-                :tabindex="isRevealed ? undefined : -1"
-                :aria-hidden="isRevealed ? undefined : 'true'"
                 class="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center justify-center rounded-full border border-[#ecbc55]/30 bg-prod-accent px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-prod-primary transition-colors duration-150 hover:border-[#ecbc55]/55 hover:bg-prod-warning focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coconut-300 active:scale-95 sm:text-sm"
                 @click="close"
               >
                 {{ t('intro.cta') }}
               </button>
+              <button
+                type="button"
+                data-testid="intro-back"
+                class="inline-flex min-h-[44px] cursor-pointer touch-manipulation items-center justify-center gap-1.5 rounded-full border border-[#f9efd9]/25 px-5 py-2.5 text-xs font-medium tracking-wide text-[#f9efd9]/80 transition hover:border-[#ecbc55]/60 hover:text-[#f9efd9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coconut-300 sm:text-sm"
+                @click="goToStep(1)"
+              >
+                <Icon
+                  name="i-lucide-arrow-left"
+                  aria-hidden="true"
+                  class="size-4"
+                />
+                <span>{{ t('intro.back') }}</span>
+              </button>
             </div>
+          </div>
+
+          <!-- Indicateur d'étape (visible une fois l'intro révélée) -->
+          <div
+            v-if="isRevealed"
+            aria-hidden="true"
+            class="mt-6 flex items-center gap-2"
+          >
+            <span
+              class="h-1.5 rounded-full transition-all duration-300"
+              :class="step === 1 ? 'w-6 bg-[#ecbc55]' : 'w-1.5 bg-[#f9efd9]/30'"
+            />
+            <span
+              class="h-1.5 rounded-full transition-all duration-300"
+              :class="step === 2 ? 'w-6 bg-[#ecbc55]' : 'w-1.5 bg-[#f9efd9]/30'"
+            />
           </div>
         </div>
 
