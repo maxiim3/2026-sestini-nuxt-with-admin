@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const INTRO_STORAGE_KEY = 'mich:intro-rebrand:v1'
+const INTRO_STORAGE_KEY = 'mich:intro-rebrand:v2'
 const INTRO_SESSION_KEY = 'mich:intro:session'
 
 test('1re visite, Passer l\'animation, CTA et absence bandeau WelcomeModal y compris après navigation SPA', async ({ browser }, testInfo) => {
@@ -31,6 +31,14 @@ test('1re visite, Passer l\'animation, CTA et absence bandeau WelcomeModal y com
   await expect(intro.getByRole('heading', { name: 'Sestini Pizza devient Mich Pizza' })).toBeVisible()
   await expect(intro.locator('p:not(.sr-only)', { hasText: /Villeneuve-lès-Maguelone/ })).toBeVisible()
   await expect(intro.locator('p:not(.sr-only)', { hasText: /Réouverture début janvier/ })).toBeVisible()
+
+  // Étape 2 : carte dédiée au restaurant de Jérémy & Valérie à Mèze
+  await intro.getByTestId('intro-next-meze').click()
+  await expect(intro.getByTestId('intro-meze')).toBeVisible()
+  await expect(intro.getByRole('heading', { name: 'Jérémy & Valérie ouvrent leur restaurant' })).toBeVisible()
+  await expect(intro.getByTestId('intro-meze')).toContainText(/fin février \/ début mars 2027/)
+  await intro.getByTestId('intro-back').click()
+  await expect(intro.getByRole('heading', { name: 'Sestini Pizza devient Mich Pizza' })).toBeVisible()
 
   // Fermeture par le CTA .btn-fire
   const ctaBtn = page.getByTestId('intro-cta')
@@ -107,10 +115,10 @@ test('4e visite (views: 3) : l\'intro ne se joue plus et WelcomeModal reprend le
   await context.close()
 })
 
-test('date expirée (2027-02-08) : l\'intro ne se joue pas', async ({ browser }, testInfo) => {
+test('date expirée (2027-03-16) : l\'intro ne se joue pas', async ({ browser }, testInfo) => {
   const context = await browser.newContext({ baseURL: testInfo.project.use.baseURL })
   const page = await context.newPage()
-  await page.clock.setFixedTime(new Date('2027-02-08T00:00:00+01:00'))
+  await page.clock.setFixedTime(new Date('2027-03-16T00:00:00+01:00'))
 
   await page.goto('/', { waitUntil: 'networkidle' })
   await expect(page.getByTestId('intro-rebrand')).toHaveCount(0)
@@ -156,6 +164,7 @@ test('accessibilité clavier : focus initial, piège Tab dans le dialog et ferme
   const closeBtn = page.getByTestId('intro-close')
   const skipBtn = page.getByTestId('intro-skip')
   const ctaBtn = page.getByTestId('intro-cta')
+  const nextMezeBtn = page.getByTestId('intro-next-meze')
 
   await expect(intro).toBeVisible({ timeout: 10_000 })
   await expect(closeBtn).toBeFocused()
@@ -172,11 +181,13 @@ test('accessibilité clavier : focus initial, piège Tab dans le dialog et ferme
   const activeInsideDuringAnim = await page.evaluate(() => Boolean(document.activeElement?.closest('[data-testid="intro-rebrand"]')))
   expect(activeInsideDuringAnim).toBe(true)
 
-  // Passage à l'état posé : le focus arrive sur le CTA, Tab boucle entre CTA et Croix dans le dialog
+  // Passage à l'état posé : le focus arrive sur le CTA, Tab boucle entre CTA, Étape 2 et Croix dans le dialog
   await skipBtn.click()
   await expect(intro).toHaveAttribute('data-phase', 'settled')
   await expect(ctaBtn).toBeFocused()
 
+  await page.keyboard.press('Tab')
+  await expect(nextMezeBtn).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(closeBtn).toBeFocused()
   await page.keyboard.press('Tab')

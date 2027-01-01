@@ -6,7 +6,7 @@ test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true
 const BROWN = 'rgb(128, 57, 32)'
 const GOLD = 'rgb(229, 185, 100)'
 
-const skipIntro = (page: Page) => page.addInitScript(() => localStorage.setItem('mich:intro-rebrand:v1', JSON.stringify({ views: 99 })))
+const skipIntro = (page: Page) => page.addInitScript(() => localStorage.setItem('mich:intro-rebrand:v2', JSON.stringify({ views: 99 })))
 const outline = (page: Page) => page.evaluate(() => getComputedStyle(document.activeElement!).outlineColor)
 
 test('le contour de focus se voit sur la crème comme sur le noir', async ({ page }) => {
