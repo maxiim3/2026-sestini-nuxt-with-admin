@@ -5,7 +5,7 @@ import { loadRevisions } from '../../server/services/admin'
 import { commitOperations, proposeChangeset, type Actor } from '../../server/services/operations'
 import { freshDb, mcpClient, type TestDb } from './helpers/mcp'
 
-const human: Actor = { type: 'user', id: null, label: 'Maxime' }
+const human: Actor = { type: 'user', id: null, label: 'Maxime', role: 'owner' }
 const price = (id: string, priceCents: number) => ({ op: 'update', entity: 'pizza', id, data: { priceCents } })
 
 let db: TestDb

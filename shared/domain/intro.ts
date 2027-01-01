@@ -1,7 +1,7 @@
-export const INTRO_STORAGE_KEY = 'mich:intro-rebrand:v1'
+export const INTRO_STORAGE_KEY = 'mich:intro-rebrand:v2'
 export const INTRO_SESSION_KEY = 'mich:intro:session'
 export const INTRO_DEFAULT_MAX_VIEWS = 3
-export const INTRO_DEFAULT_ENDS_AT = '2027-02-07T23:59:59+01:00'
+export const INTRO_DEFAULT_ENDS_AT = '2027-03-15T23:59:59+01:00'
 
 export interface IntroRecord {
   views: number
@@ -97,7 +97,7 @@ export function writeIntroRecord(storage: StorageWriter | null | undefined, reco
  * Détermine si l'animation de transition Sestini Pizza -> Mich Pizza doit se jouer.
  * - `record === undefined` (storage KO / JSON invalide) => `false`.
  * - `record === null` (1re visite) => 0 vue.
- * - Active jusqu'à `endsAt` inclus (par défaut `2027-02-07T23:59:59+01:00`).
+ * - Active jusqu'à `endsAt` inclus (par défaut `2027-03-15T23:59:59+01:00`).
  */
 export function shouldPlayIntro({
   now,

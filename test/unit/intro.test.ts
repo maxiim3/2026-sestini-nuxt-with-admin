@@ -13,18 +13,18 @@ import {
 
 describe('shared/domain/intro', () => {
   describe('shouldPlayIntro — bornes de dates', () => {
-    it('joue le 2027-02-07 à 23:59:59+01:00 inclus', () => {
+    it('joue le 2027-03-15 à 23:59:59+01:00 inclus', () => {
       expect(shouldPlayIntro({
-        now: '2027-02-07T23:59:59+01:00',
+        now: '2027-03-15T23:59:59+01:00',
         record: null,
         endsAt: INTRO_DEFAULT_ENDS_AT,
         maxViews: INTRO_DEFAULT_MAX_VIEWS,
       })).toBe(true)
     })
 
-    it('ne joue plus le 2027-02-08 à 00:00:00+01:00', () => {
+    it('ne joue plus le 2027-03-16 à 00:00:00+01:00', () => {
       expect(shouldPlayIntro({
-        now: '2027-02-08T00:00:00+01:00',
+        now: '2027-03-16T00:00:00+01:00',
         record: null,
         endsAt: INTRO_DEFAULT_ENDS_AT,
         maxViews: INTRO_DEFAULT_MAX_VIEWS,
@@ -131,6 +131,14 @@ describe('shared/domain/intro', () => {
       expect(writeIntroRecord(memoryStorage, { views: 1 })).toBe(true)
       expect(map.get(INTRO_STORAGE_KEY)).toBe('{"views":1}')
       expect(readIntroRecord(memoryStorage)).toEqual({ ok: true, record: { views: 1 } })
+    })
+
+    it('utilise la clé v2 et ignore l’ancienne clé v1 pour rejouer l’intro mise à jour', () => {
+      expect(INTRO_STORAGE_KEY).toBe('mich:intro-rebrand:v2')
+      const legacyStorage = {
+        getItem: (key: string) => (key === 'mich:intro-rebrand:v1' ? '{"views":3}' : null),
+      }
+      expect(readIntroRecord(legacyStorage)).toEqual({ ok: true, record: null })
     })
   })
 

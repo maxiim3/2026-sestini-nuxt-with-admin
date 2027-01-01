@@ -7,8 +7,8 @@ import { loadTonightControl, setTonight } from '../../server/services/tonight'
 import { resolveDay } from '../../shared/domain/schedule'
 import { freshDb, type TestDb } from './helpers/mcp'
 
-const human: Actor = { type: 'user', id: null, label: 'Maxime' }
-const agent: Actor = { type: 'token', id: 't', label: 'IA' }
+const human: Actor = { type: 'user', id: null, label: 'Maxime', role: 'owner' }
+const agent: Actor = { type: 'token', id: 't', label: 'IA', role: 'owner' }
 const TODAY = '2026-10-21' // mercredi, jour de service
 const NOW = new Date('2026-10-21T14:00:00Z')
 let db: TestDb

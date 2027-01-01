@@ -10,7 +10,7 @@ import { validateBackup } from '../../shared/backup'
 import { DEFAULT_SETTINGS, nextSetting, parseSettings, settingProblems, toE164 } from '../../shared/domain/settings'
 import { freshDb, mcpClient, type TestDb } from './helpers/mcp'
 
-const human: Actor = { type: 'user', id: null, label: 'test' }
+const human: Actor = { type: 'user', id: null, label: 'test', role: 'owner' }
 
 describe('téléphone E.164', () => {
   it.each([

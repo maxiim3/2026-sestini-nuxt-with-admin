@@ -12,13 +12,17 @@ flowchart LR
   Resend["Resend · auth.md"]
   PostHog["PostHog"]
   Places["Google Places"]
+  OVH["OVH DNS"]
+  Figma["Figma · ui.md"]
 
   Agent -- cli --> GitHub
   Agent -- cli --> Issues
   Agent -- cli --> Vercel
+  Agent -- mcp --> Figma
   Human -- "human only" --> Turso
   Human -- "human only" --> Resend
   Human -- "human only" --> PostHog
+  Human -- "human only" --> OVH
 
   App -- http --> Turso
   App -- http --> Resend
@@ -37,3 +41,5 @@ flowchart LR
 - **Resend**: sends magic-link and notification emails (`NUXT_RESEND_API_KEY`, `NUXT_RESEND_FROM`); falls back to console and `devOutbox` when unset.
 - **PostHog**: EU cookie-less audience analytics (`NUXT_PUBLIC_POSTHOG_KEY`) and admin/MCP stats (`NUXT_POSTHOG_PERSONAL_API_KEY`, `NUXT_POSTHOG_PROJECT_ID`); returns flagged demo data when unset or down.
 - **Google Places**: optional reviews adapter (`server/services/reviews.ts`), shows reviews of 4 stars and more, cached 10 days per server instance; after a failure it keeps the previous reviews and waits 5 minutes before calling again. No call when "Avis clients" is off; no reviews section when the `googlePlaces` keys are unset or there is no review to show.
+- **OVH**: DNS for `mich-pizza.fr` and `sestini-pizza.fr`.
+- **Figma**: source of the print designs.

@@ -16,6 +16,7 @@
 - Place unit tests in `test/unit/*.test.ts` and browser specs in `test/e2e/*.spec.ts`.
 - Narrowest run: `pnpm exec vitest run test/unit/<file>.test.ts` or `pnpm exec playwright test test/e2e/<file>.spec.ts`.
 - Focus, noms des commandes et débordement à 320 px : `test/e2e/accessibility.spec.ts` ; y ajouter tout nouvel écran de l'atelier.
+- One database serves a whole e2e run, retries included: a test that creates data gives it a unique slug.
 
 ## Browser QA
 

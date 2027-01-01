@@ -24,6 +24,13 @@ describe('jetons MCP', () => {
     expect(await login(token)).toMatchObject({ scopes: ['read'] })
   })
 
+  it('un jeton porte le rôle de sa personne', async () => {
+    const { token } = await createApiToken(userId, 'Rôle', ['read'], 30)
+    expect(await login(token)).toMatchObject({ role: 'owner' })
+    await db.update(schema.users).set({ role: 'editor' })
+    expect(await login(token)).toMatchObject({ role: 'editor' })
+  })
+
   it('les jetons sestini_ existants restent valables', async () => {
     const token = `sestini_${randomToken()}`
     await db.insert(schema.apiTokens).values({ userId, name: 'Ancien', prefix: 'sestini_abc', tokenHash: await sha256(token), scopes: ['read'] })

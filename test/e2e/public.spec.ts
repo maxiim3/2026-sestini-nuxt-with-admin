@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const getItem = Storage.prototype.getItem
     Storage.prototype.getItem = function (key: string) {
-      if (key === 'mich:intro-rebrand:v1') return JSON.stringify({ views: 99 })
+      if (key === 'mich:intro-rebrand:v2') return JSON.stringify({ views: 99 })
       return key.startsWith('sestini:notice:') ? '1' : getItem.call(this, key)
     }
   })
@@ -28,7 +28,7 @@ test('accueil', async ({ page }) => {
 test('modale de bienvenue', async ({ browser }, testInfo) => {
   const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
   await page.addInitScript(() => {
-    localStorage.setItem('mich:intro-rebrand:v1', JSON.stringify({ views: 99 }))
+    localStorage.setItem('mich:intro-rebrand:v2', JSON.stringify({ views: 99 }))
   })
   await page.goto('/', { waitUntil: 'networkidle' })
   const dialog = page.getByRole('dialog')

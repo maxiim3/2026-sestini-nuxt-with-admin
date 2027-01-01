@@ -4,8 +4,8 @@ import * as schema from '../../server/database/schema'
 import { applyOperations, commitOperations, proposeChangeset, type Actor } from '../../server/services/operations'
 import { freshDb, mcpClient, type TestDb } from './helpers/mcp'
 
-const human: Actor = { type: 'user', id: null, label: 'Maxime' }
-const agent: Actor = { type: 'token', id: 't', label: 'IA' }
+const human: Actor = { type: 'user', id: null, label: 'Maxime', role: 'owner' }
+const agent: Actor = { type: 'token', id: 't', label: 'IA', role: 'owner' }
 let db: TestDb
 let call: Awaited<ReturnType<typeof mcpClient>>
 beforeEach(async () => {

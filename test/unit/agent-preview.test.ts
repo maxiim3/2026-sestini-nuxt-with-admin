@@ -5,7 +5,7 @@ import { exportBackup } from '../../server/services/backup'
 import { commitOperations, proposeChangeset, publishChangeset, type Actor } from '../../server/services/operations'
 import { freshDb, mcpClient, type TestDb } from './helpers/mcp'
 
-const human: Actor = { type: 'user', id: null, label: 'Maxime' }
+const human: Actor = { type: 'user', id: null, label: 'Maxime', role: 'owner' }
 const update = (id: string, data: Record<string, unknown>) => ({ op: 'update', entity: 'pizza', id, data })
 
 let db: TestDb
