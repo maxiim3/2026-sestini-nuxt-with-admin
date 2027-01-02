@@ -6,4 +6,4 @@
 cp docs/agent/mcp.json .mcp.json
 ```
 
-Ne copie pas `sestini-atelier.SKILL.md` : c'est l'ancienne version en un seul fichier. La version à jour est déjà installée dans `.claude/skills/sestini-atelier/` (le dossier garde son nom, ADR-0001 § 6).
+Ne copie pas `sestini-atelier.SKILL.md` : c'est l'ancienne version en un seul fichier. La version à jour est installée dans `.claude/skills/mich-pizza/` (renommée depuis `sestini-atelier` dans `#93`).

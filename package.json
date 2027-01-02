@@ -1,12 +1,12 @@
 {
-  "name": "sestini-pizza",
+  "name": "mich-pizza-2027-astro",
   "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "Sestini Pizza : site Nuxt, admin pilotable par IA (MCP), PWA",
+  "description": "Mich Pizza : site Nuxt, admin pilotable par IA (MCP), PWA",
   "repository": {
     "type": "git",
-    "url": "https://github.com/maxiim3/2026-sestini-nuxt-with-admin"
+    "url": "https://github.com/maxiim3/mich-pizza-2027-astro"
   },
   "packageManager": "pnpm@10.18.0",
   "engines": {

@@ -18,8 +18,8 @@ const shouldShowBanner = computed(() => hasContent.value && (isAnnouncement.valu
 const reopenSignal = useState<number>('welcome-modal-reopen', () => 0)
 
 const storageKey = computed(() => {
-  if (modal.value) return `sestini:notice:${modal.value.id}:${modal.value.updatedAt}`
-  if (featured.value.length) return `sestini:notice:pdm:${featured.value.map(f => f.id).join('-')}`
+  if (modal.value) return `mich:notice:${modal.value.id}:${modal.value.updatedAt}`
+  if (featured.value.length) return `mich:notice:pdm:${featured.value.map(f => f.id).join('-')}`
   return ''
 })
 

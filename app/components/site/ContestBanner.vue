@@ -21,7 +21,7 @@ const dismissed = ref(true)
 const contest = computed(() => data.value?.contest ?? null)
 
 function storageKey(slug: string) {
-  return `sestini:contest-banner-dismissed:${slug}`
+  return `mich:contest-banner-dismissed:${slug}`
 }
 
 watch(contest, (current) => {

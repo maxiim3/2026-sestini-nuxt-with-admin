@@ -35,8 +35,9 @@ describe('sauvegarde', () => {
     db = await freshDb()
   })
 
-  it('exporte tout le contenu, sans comptes ni jetons', async () => {
+  it('exporte tout le contenu au format mich-pizza-backup, sans comptes ni jetons', async () => {
     const backup = await exportBackup(db)
+    expect(backup.format).toBe('mich-pizza-backup')
     expect(backup.pizzas.length).toBeGreaterThan(0)
     expect(backup.menus.some(m => m.items.length > 0)).toBe(true)
     expect(Object.keys(backup)).not.toEqual(expect.arrayContaining(['users']))
@@ -89,13 +90,34 @@ describe('sauvegarde', () => {
     await applyImport(db, plan, 'Restauration', actor)
     expect(planImport(await exportBackup(db), reload(saved)).operations).toEqual([])
   })
+  it('restaure une sauvegarde legacy au format sestini-sauvegarde', async () => {
+    const saved = await exportBackup(db)
+    const legacyRaw = { ...JSON.parse(JSON.stringify(saved)), format: 'sestini-sauvegarde' }
+    const validated = validateBackup(legacyRaw)
+    expect(validated.ok).toBe(true)
+    if (!validated.ok) return
+
+    const [menu] = saved.menus.filter(m => m.status === 'active')
+    await applyImport(db, planImport(saved, { ...reload(saved), menus: saved.menus.map(m => m.slug === menu!.slug ? { ...m, items: m.items.slice(2) } : m) }), 'Casse', actor)
+    const plan = planImport(await exportBackup(db), validated.backup)
+    expect(plan.changes).toEqual([expect.objectContaining({ section: 'menus', kind: 'update', fields: ['Pizzas'] })])
+    await applyImport(db, plan, 'Restauration legacy', actor)
+    expect(planImport(await exportBackup(db), validated.backup).operations).toEqual([])
+  })
 })
 
 describe('validation d’un fichier', () => {
   it('refuse un fichier qui n’est pas une sauvegarde', () => {
     const result = validateBackup({ hello: 'world' })
     expect(result.ok).toBe(false)
-    if (!result.ok) expect(result.errors[0]).toMatch(/pas une sauvegarde du site Sestini/)
+    if (!result.ok) expect(result.errors[0]).toMatch(/pas une sauvegarde du site Mich Pizza/)
+  })
+
+  it('refuse un format de sauvegarde inconnu', async () => {
+    const backup = { ...JSON.parse(JSON.stringify(await exportBackup(await freshDb()))), format: 'format-inconnu' }
+    const result = validateBackup(backup)
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.errors[0]).toMatch(/pas une sauvegarde du site Mich Pizza/)
   })
 
   it('signale les sections manquantes et les erreurs de champ en français', async () => {

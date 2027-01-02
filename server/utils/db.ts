@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { createClient, type Client } from '@libsql/client'
 import { drizzle, type LibSQLDatabase } from 'drizzle-orm/libsql'
 import * as schema from '../database/schema'
@@ -5,8 +6,28 @@ import * as schema from '../database/schema'
 export { schema }
 export type Database = LibSQLDatabase<typeof schema>
 
+const DEFAULT_LOCAL_DB_PATH = '.data/mich.db'
+const LEGACY_LOCAL_DB_PATH = '.data/sestini.db'
+const DEFAULT_VERCEL_DB_URL = 'file:/tmp/mich.db'
+
 let client: Client | undefined
 let db: Database | undefined
+
+/**
+ * Résout l'URL de la base sans dépendre du runtime Nuxt.
+ * En local, conserve un éventuel `.data/sestini.db` si `.data/mich.db` n'existe pas encore.
+ */
+export function resolveDefaultDatabaseUrl(
+  env: { dbUrl?: string, vercel?: string },
+  exists: (path: string) => boolean = existsSync,
+): string {
+  if (env.dbUrl) return env.dbUrl
+  if (env.vercel) return DEFAULT_VERCEL_DB_URL
+  if (!exists(DEFAULT_LOCAL_DB_PATH) && exists(LEGACY_LOCAL_DB_PATH)) {
+    return `file:${LEGACY_LOCAL_DB_PATH}`
+  }
+  return `file:${DEFAULT_LOCAL_DB_PATH}`
+}
 
 /**
  * URL de la base : Turso en production (NUXT_DB_URL + NUXT_DB_AUTH_TOKEN),
@@ -15,8 +36,7 @@ let db: Database | undefined
  */
 export function databaseUrl(): string {
   const config = useRuntimeConfig()
-  if (config.db.url) return config.db.url
-  return process.env.VERCEL ? 'file:/tmp/sestini.db' : 'file:.data/sestini.db'
+  return resolveDefaultDatabaseUrl({ dbUrl: config.db.url, vercel: process.env.VERCEL })
 }
 
 export function isDemoDatabase(): boolean {

@@ -21,7 +21,10 @@ import {
  * (lisibles dans un tableur). Comptes, jetons, liens de connexion et journal
  * ne sont jamais exportés.
  */
-export const BACKUP_FORMAT = 'sestini-sauvegarde'
+export const BACKUP_FORMAT = 'mich-pizza-backup'
+export const LEGACY_BACKUP_FORMATS = ['sestini-sauvegarde'] as const
+export const ACCEPTED_BACKUP_FORMATS = [BACKUP_FORMAT, ...LEGACY_BACKUP_FORMATS] as const
+const BACKUP_FORMAT_ERROR = 'Ce fichier n\'est pas une sauvegarde du site Mich Pizza'
 export const BACKUP_VERSION = 1
 
 const slugRef = z.string().min(1)
@@ -133,7 +136,7 @@ const shape = Object.fromEntries(BACKUP_SECTIONS.map(section => [section, z.arra
 }
 
 const backupObject = z.object({
-  format: z.literal(BACKUP_FORMAT, { error: 'Ce fichier n\'est pas une sauvegarde du site Sestini' }),
+  format: z.enum(ACCEPTED_BACKUP_FORMATS, { error: BACKUP_FORMAT_ERROR }),
   version: z.literal(BACKUP_VERSION, { error: `Version de sauvegarde non prise en charge (attendue : ${BACKUP_VERSION})` }),
   exportedAt: z.string().optional(),
   settings: z.record(z.string(), z.unknown()),
@@ -235,7 +238,10 @@ const MAX_ERRORS = 30
 /** Valide un fichier déjà lu (objet JS) et renvoie des erreurs en français */
 export function validateBackup(raw: unknown, locate: Locator = jsonLocator(raw)): BackupValidation {
   // Pas une sauvegarde du tout : inutile de lister chaque section manquante
-  if ((raw as { format?: unknown } | null)?.format !== BACKUP_FORMAT) return { ok: false, errors: ['Ce fichier n\'est pas une sauvegarde du site Sestini'] }
+  const format = (raw as { format?: unknown } | null)?.format
+  if (typeof format !== 'string' || !(ACCEPTED_BACKUP_FORMATS as readonly string[]).includes(format)) {
+    return { ok: false, errors: [BACKUP_FORMAT_ERROR] }
+  }
   const parsed = backupSchema.safeParse(raw, { error: z.locales.fr().localeError })
   if (parsed.success) return { ok: true, backup: parsed.data }
   const errors = parsed.error.issues.slice(0, MAX_ERRORS).map((issue) => {

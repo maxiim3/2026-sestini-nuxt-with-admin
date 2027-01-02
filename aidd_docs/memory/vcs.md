@@ -2,7 +2,7 @@
 
 ## Platform
 
-- Platform: GitHub (`maxiim3/2026-sestini-nuxt-with-admin`), accessed by agents via `gh` CLI.
+- Platform: GitHub (`maxiim3/mich-pizza-2027-astro`), accessed by agents via `gh` CLI.
 
 ## Branches
 

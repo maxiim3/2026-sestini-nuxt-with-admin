@@ -16,4 +16,4 @@
 ## Compatibility
 
 - Keep public read contracts (`/api/public/site`, `/api/public/widget`, `/api/print/[modele]`) backwards-compatible with cached PWA clients and the Windows/Edge widget template.
-- Keep MCP tool names and scope semantics aligned with `.claude/skills/sestini-atelier/SKILL.md` and `docs/MCP.md`.
+- Keep MCP tool names and scope semantics aligned with `.claude/skills/mich-pizza/SKILL.md` and `docs/MCP.md`.

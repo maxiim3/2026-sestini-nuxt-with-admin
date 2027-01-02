@@ -25,7 +25,7 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       PORT: String(port),
-      NUXT_DB_URL: 'file:.data/e2e/sestini.db',
+      NUXT_DB_URL: 'file:.data/e2e/mich.db',
       NUXT_SESSION_PASSWORD: 'e2e-session-password-at-least-32-characters',
       NUXT_E2E_OUTBOX: '1',
     },
