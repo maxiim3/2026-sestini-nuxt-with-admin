@@ -27,6 +27,7 @@ logs
 
 # Agents
 .claude/worktrees/
+.worktrees/
 
 # Vercel
 .vercel

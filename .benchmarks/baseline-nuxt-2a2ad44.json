@@ -1,0 +1,1238 @@
+{
+  "commit": "2a2ad44",
+  "branch": "migration-astro/main",
+  "build": {
+    "durationSec": 23.2,
+    "outputMb": 30,
+    "publicMb": 6,
+    "nuxtAssetsMb": 3,
+    "serverMb": 23,
+    "unitTests": "30 files / 360 passed (3.06s)"
+  },
+  "loc": {
+    "publicApp": 12664,
+    "atelier": 6904,
+    "server": 17619,
+    "shared": 2623,
+    "totalFiles": 248
+  },
+  "network": {
+    "meta": {
+      "capturedAt": "2027-01-02T13:14:09.008Z",
+      "nodeVersion": "v22.23.5",
+      "michSiteLive": "false",
+      "routes": [
+        "/",
+        "/la-carte",
+        "/nous-trouver",
+        "/pignan",
+        "/mentions-legales"
+      ],
+      "bootMs": 863
+    },
+    "endpoints": {
+      "/robots.txt": {
+        "status": 200,
+        "location": null,
+        "cacheControl": "max-age=14400, must-revalidate",
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 84
+      },
+      "/sitemap.xml": {
+        "status": 404,
+        "location": null,
+        "cacheControl": "no-cache",
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 164
+      },
+      "/llms.txt": {
+        "status": 200,
+        "location": null,
+        "cacheControl": "no-store",
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 90
+      },
+      "/appeler": {
+        "status": 302,
+        "location": "tel:+33788529178",
+        "cacheControl": null,
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 102
+      },
+      "/api/public/widget": {
+        "status": 200,
+        "location": null,
+        "cacheControl": "public, max-age=0, s-maxage=300",
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 219
+      },
+      "/api/public/site": {
+        "status": 200,
+        "location": null,
+        "cacheControl": "public, max-age=0, s-maxage=60, stale-while-revalidate=600",
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 47039
+      },
+      "/home": {
+        "status": 301,
+        "location": "/",
+        "cacheControl": null,
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 87
+      },
+      "/accueil": {
+        "status": 301,
+        "location": "/",
+        "cacheControl": null,
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 87
+      },
+      "/en/pignan": {
+        "status": 301,
+        "location": "/pignan",
+        "cacheControl": null,
+        "xRobotsTag": "noindex, nofollow",
+        "bytes": 93
+      }
+    },
+    "pages": {
+      "/": {
+        "status": 200,
+        "headers": {
+          "contentType": "text/html;charset=utf-8",
+          "xRobotsTag": "noindex, nofollow",
+          "xContentTypeOptions": "nosniff",
+          "referrerPolicy": "strict-origin-when-cross-origin",
+          "xFrameOptions": "SAMEORIGIN",
+          "permissionsPolicy": "camera=(), microphone=(), geolocation=()",
+          "cacheControl": null
+        },
+        "htmlRawBytes": 178760,
+        "htmlGzipBytes": 53998,
+        "coldTtfbMs": 90.9,
+        "warmTtfbMedianMs": 46,
+        "jsonLdCount": 1,
+        "resources": {
+          "totalCount": 52,
+          "totalRawBytes": 1855172,
+          "totalGzipBytes": 674130,
+          "js": {
+            "count": 19,
+            "rawBytes": 633542,
+            "gzipBytes": 227671
+          },
+          "topJs": [
+            {
+              "name": "/_nuxt/Cr4IYR04.js",
+              "rawBytes": 451901,
+              "gzipBytes": 160655
+            },
+            {
+              "name": "/_nuxt/BqmHsjXi.js",
+              "rawBytes": 88122,
+              "gzipBytes": 32260
+            },
+            {
+              "name": "/_nuxt/8d6a_IBE.js",
+              "rawBytes": 17055,
+              "gzipBytes": 7149
+            },
+            {
+              "name": "/_nuxt/CQbVQW7w.js",
+              "rawBytes": 18384,
+              "gzipBytes": 5769
+            },
+            {
+              "name": "/_nuxt/CVhk72pz.js",
+              "rawBytes": 15396,
+              "gzipBytes": 4113
+            },
+            {
+              "name": "/_nuxt/0OnEVnDD.js",
+              "rawBytes": 7642,
+              "gzipBytes": 3092
+            }
+          ],
+          "css": {
+            "count": 2,
+            "rawBytes": 265869,
+            "gzipBytes": 39007
+          },
+          "fonts": {
+            "count": 4,
+            "rawBytes": 93060,
+            "gzipBytes": 93060
+          },
+          "images": {
+            "count": 1,
+            "rawBytes": 59603,
+            "gzipBytes": 59603
+          },
+          "externalOrigins": [],
+          "pageErrors": []
+        },
+        "dom": {
+          "h1Count": 1,
+          "imgCount": 1,
+          "missingAlt": 0,
+          "brokenImgs": [],
+          "emptyButtons": 0,
+          "emptyLinks": 0,
+          "fcpMsLocal": 176,
+          "domContentLoadedMs": 92,
+          "loadEventMs": 134,
+          "hasIntroDialog": true
+        }
+      },
+      "/la-carte": {
+        "status": 200,
+        "headers": {
+          "contentType": "text/html;charset=utf-8",
+          "xRobotsTag": "noindex, nofollow",
+          "xContentTypeOptions": "nosniff",
+          "referrerPolicy": "strict-origin-when-cross-origin",
+          "xFrameOptions": "SAMEORIGIN",
+          "permissionsPolicy": "camera=(), microphone=(), geolocation=()",
+          "cacheControl": null
+        },
+        "htmlRawBytes": 173323,
+        "htmlGzipBytes": 46780,
+        "coldTtfbMs": 70.1,
+        "warmTtfbMedianMs": 46.5,
+        "jsonLdCount": 2,
+        "resources": {
+          "totalCount": 51,
+          "totalRawBytes": 1797324,
+          "totalGzipBytes": 619992,
+          "js": {
+            "count": 18,
+            "rawBytes": 625246,
+            "gzipBytes": 224866
+          },
+          "topJs": [
+            {
+              "name": "/_nuxt/Cr4IYR04.js",
+              "rawBytes": 451901,
+              "gzipBytes": 160655
+            },
+            {
+              "name": "/_nuxt/BqmHsjXi.js",
+              "rawBytes": 88122,
+              "gzipBytes": 32260
+            },
+            {
+              "name": "/_nuxt/8d6a_IBE.js",
+              "rawBytes": 17055,
+              "gzipBytes": 7149
+            },
+            {
+              "name": "/_nuxt/CQbVQW7w.js",
+              "rawBytes": 18384,
+              "gzipBytes": 5769
+            },
+            {
+              "name": "/_nuxt/CVhk72pz.js",
+              "rawBytes": 15396,
+              "gzipBytes": 4113
+            },
+            {
+              "name": "/_nuxt/0OnEVnDD.js",
+              "rawBytes": 7642,
+              "gzipBytes": 3092
+            }
+          ],
+          "css": {
+            "count": 2,
+            "rawBytes": 265869,
+            "gzipBytes": 39007
+          },
+          "fonts": {
+            "count": 5,
+            "rawBytes": 108548,
+            "gzipBytes": 108548
+          },
+          "images": {
+            "count": 0,
+            "rawBytes": 0,
+            "gzipBytes": 0
+          },
+          "externalOrigins": [],
+          "pageErrors": []
+        },
+        "dom": {
+          "h1Count": 1,
+          "imgCount": 0,
+          "missingAlt": 0,
+          "brokenImgs": [],
+          "emptyButtons": 0,
+          "emptyLinks": 0,
+          "fcpMsLocal": 140,
+          "domContentLoadedMs": 144,
+          "loadEventMs": 145,
+          "hasIntroDialog": true
+        }
+      },
+      "/nous-trouver": {
+        "status": 200,
+        "headers": {
+          "contentType": "text/html;charset=utf-8",
+          "xRobotsTag": "noindex, nofollow",
+          "xContentTypeOptions": "nosniff",
+          "referrerPolicy": "strict-origin-when-cross-origin",
+          "xFrameOptions": "SAMEORIGIN",
+          "permissionsPolicy": "camera=(), microphone=(), geolocation=()",
+          "cacheControl": null
+        },
+        "htmlRawBytes": 139956,
+        "htmlGzipBytes": 42625,
+        "coldTtfbMs": 48.4,
+        "warmTtfbMedianMs": 26.6,
+        "jsonLdCount": 1,
+        "resources": {
+          "totalCount": 55,
+          "totalRawBytes": 3710382,
+          "totalGzipBytes": 1110212,
+          "js": {
+            "count": 20,
+            "rawBytes": 2490716,
+            "gzipBytes": 699853
+          },
+          "topJs": [
+            {
+              "name": "https://www.openstreetmap.org/assets/embed-86008776d1864b9f85beac64e4aff6b3726a8884d5c3361bc54e66078d5ae83e.js",
+              "rawBytes": 1378094,
+              "gzipBytes": 340032
+            },
+            {
+              "name": "/_nuxt/Cr4IYR04.js",
+              "rawBytes": 451901,
+              "gzipBytes": 160655
+            },
+            {
+              "name": "blob:https://www.openstreetmap.org/7fa4ed56-8a89-4308-b395-5cda797c5e00",
+              "rawBytes": 487376,
+              "gzipBytes": 134955
+            },
+            {
+              "name": "/_nuxt/BqmHsjXi.js",
+              "rawBytes": 88122,
+              "gzipBytes": 32260
+            },
+            {
+              "name": "/_nuxt/8d6a_IBE.js",
+              "rawBytes": 17055,
+              "gzipBytes": 7149
+            },
+            {
+              "name": "/_nuxt/CQbVQW7w.js",
+              "rawBytes": 18384,
+              "gzipBytes": 5769
+            }
+          ],
+          "css": {
+            "count": 3,
+            "rawBytes": 336286,
+            "gzipBytes": 49175
+          },
+          "fonts": {
+            "count": 4,
+            "rawBytes": 93060,
+            "gzipBytes": 93060
+          },
+          "images": {
+            "count": 0,
+            "rawBytes": 0,
+            "gzipBytes": 0
+          },
+          "externalOrigins": [
+            "https://www.openstreetmap.org",
+            "https://tile.openstreetmap.org"
+          ],
+          "pageErrors": []
+        },
+        "dom": {
+          "h1Count": 1,
+          "imgCount": 0,
+          "missingAlt": 0,
+          "brokenImgs": [],
+          "emptyButtons": 0,
+          "emptyLinks": 0,
+          "fcpMsLocal": 108,
+          "domContentLoadedMs": 117,
+          "loadEventMs": 313,
+          "hasIntroDialog": true
+        }
+      },
+      "/pignan": {
+        "status": 200,
+        "headers": {
+          "contentType": "text/html;charset=utf-8",
+          "xRobotsTag": "noindex, nofollow",
+          "xContentTypeOptions": "nosniff",
+          "referrerPolicy": "strict-origin-when-cross-origin",
+          "xFrameOptions": "SAMEORIGIN",
+          "permissionsPolicy": "camera=(), microphone=(), geolocation=()",
+          "cacheControl": null
+        },
+        "htmlRawBytes": 151891,
+        "htmlGzipBytes": 45997,
+        "coldTtfbMs": 42.4,
+        "warmTtfbMedianMs": 36.1,
+        "jsonLdCount": 2,
+        "resources": {
+          "totalCount": 51,
+          "totalRawBytes": 1768700,
+          "totalGzipBytes": 606526,
+          "js": {
+            "count": 19,
+            "rawBytes": 633542,
+            "gzipBytes": 227671
+          },
+          "topJs": [
+            {
+              "name": "/_nuxt/Cr4IYR04.js",
+              "rawBytes": 451901,
+              "gzipBytes": 160655
+            },
+            {
+              "name": "/_nuxt/BqmHsjXi.js",
+              "rawBytes": 88122,
+              "gzipBytes": 32260
+            },
+            {
+              "name": "/_nuxt/8d6a_IBE.js",
+              "rawBytes": 17055,
+              "gzipBytes": 7149
+            },
+            {
+              "name": "/_nuxt/CQbVQW7w.js",
+              "rawBytes": 18384,
+              "gzipBytes": 5769
+            },
+            {
+              "name": "/_nuxt/CVhk72pz.js",
+              "rawBytes": 15396,
+              "gzipBytes": 4113
+            },
+            {
+              "name": "/_nuxt/0OnEVnDD.js",
+              "rawBytes": 7642,
+              "gzipBytes": 3092
+            }
+          ],
+          "css": {
+            "count": 2,
+            "rawBytes": 265869,
+            "gzipBytes": 39007
+          },
+          "fonts": {
+            "count": 4,
+            "rawBytes": 93060,
+            "gzipBytes": 93060
+          },
+          "images": {
+            "count": 0,
+            "rawBytes": 0,
+            "gzipBytes": 0
+          },
+          "externalOrigins": [],
+          "pageErrors": []
+        },
+        "dom": {
+          "h1Count": 1,
+          "imgCount": 0,
+          "missingAlt": 0,
+          "brokenImgs": [],
+          "emptyButtons": 0,
+          "emptyLinks": 0,
+          "fcpMsLocal": 152,
+          "domContentLoadedMs": 85,
+          "loadEventMs": 121,
+          "hasIntroDialog": true
+        }
+      },
+      "/mentions-legales": {
+        "status": 200,
+        "headers": {
+          "contentType": "text/html;charset=utf-8",
+          "xRobotsTag": "noindex, nofollow",
+          "xContentTypeOptions": "nosniff",
+          "referrerPolicy": "strict-origin-when-cross-origin",
+          "xFrameOptions": "SAMEORIGIN",
+          "permissionsPolicy": "camera=(), microphone=(), geolocation=()",
+          "cacheControl": null
+        },
+        "htmlRawBytes": 131590,
+        "htmlGzipBytes": 41359,
+        "coldTtfbMs": 32.4,
+        "warmTtfbMedianMs": 25.6,
+        "jsonLdCount": 1,
+        "resources": {
+          "totalCount": 51,
+          "totalRawBytes": 1743369,
+          "totalGzipBytes": 600420,
+          "js": {
+            "count": 19,
+            "rawBytes": 628512,
+            "gzipBytes": 226203
+          },
+          "topJs": [
+            {
+              "name": "/_nuxt/Cr4IYR04.js",
+              "rawBytes": 451901,
+              "gzipBytes": 160655
+            },
+            {
+              "name": "/_nuxt/BqmHsjXi.js",
+              "rawBytes": 88122,
+              "gzipBytes": 32260
+            },
+            {
+              "name": "/_nuxt/8d6a_IBE.js",
+              "rawBytes": 17055,
+              "gzipBytes": 7149
+            },
+            {
+              "name": "/_nuxt/CQbVQW7w.js",
+              "rawBytes": 18384,
+              "gzipBytes": 5769
+            },
+            {
+              "name": "/_nuxt/CVhk72pz.js",
+              "rawBytes": 15396,
+              "gzipBytes": 4113
+            },
+            {
+              "name": "/_nuxt/0OnEVnDD.js",
+              "rawBytes": 7642,
+              "gzipBytes": 3092
+            }
+          ],
+          "css": {
+            "count": 2,
+            "rawBytes": 265869,
+            "gzipBytes": 39007
+          },
+          "fonts": {
+            "count": 4,
+            "rawBytes": 93060,
+            "gzipBytes": 93060
+          },
+          "images": {
+            "count": 0,
+            "rawBytes": 0,
+            "gzipBytes": 0
+          },
+          "externalOrigins": [],
+          "pageErrors": []
+        },
+        "dom": {
+          "h1Count": 1,
+          "imgCount": 0,
+          "missingAlt": 0,
+          "brokenImgs": [],
+          "emptyButtons": 0,
+          "emptyLinks": 0,
+          "fcpMsLocal": 124,
+          "domContentLoadedMs": 71,
+          "loadEventMs": 101,
+          "hasIntroDialog": true
+        }
+      }
+    },
+    "overflow320": {
+      "/": {
+        "scrollWidth": 320,
+        "overflows": false
+      },
+      "/la-carte": {
+        "scrollWidth": 320,
+        "overflows": false
+      },
+      "/nous-trouver": {
+        "scrollWidth": 320,
+        "overflows": false
+      },
+      "/pignan": {
+        "scrollWidth": 320,
+        "overflows": false
+      },
+      "/mentions-legales": {
+        "scrollWidth": 320,
+        "overflows": false
+      }
+    }
+  },
+  "lighthouse": {
+    "meta": {
+      "capturedAt": "2027-01-02T13:13:54.961Z",
+      "michSiteLive": "false",
+      "preset": "mobile (Lighthouse default)",
+      "runsPerRoute": 3,
+      "note": "Fresh browser profile (no localStorage pre-seed); MICH_SITE_LIVE=false intentionally affects SEO robots/indexability audit."
+    },
+    "routes": {
+      "/": {
+        "median": {
+          "performance": 65,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "fcpMs": 5592,
+          "lcpMs": 5592,
+          "tbtMs": 57,
+          "cls": 0.0032,
+          "siMs": 5592,
+          "ttfbMs": 90,
+          "totalByteWeight": 1798191
+        },
+        "runs": [
+          {
+            "performance": 65,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 5592,
+            "lcpMs": 5592,
+            "tbtMs": 92,
+            "cls": 0.0031,
+            "siMs": 5592,
+            "ttfbMs": 264,
+            "totalByteWeight": 1798191,
+            "lcpElement": null
+          },
+          {
+            "performance": 65,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 5647,
+            "lcpMs": 5647,
+            "tbtMs": 57,
+            "cls": 0.0032,
+            "siMs": 5647,
+            "ttfbMs": 61,
+            "totalByteWeight": 1798191,
+            "lcpElement": null
+          },
+          {
+            "performance": 86,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 3159,
+            "lcpMs": 3159,
+            "tbtMs": 49,
+            "cls": 0.0032,
+            "siMs": 3870,
+            "ttfbMs": 90,
+            "totalByteWeight": 1853881,
+            "lcpElement": null
+          }
+        ],
+        "failedAuditsSample": {
+          "performance": [
+            {
+              "id": "first-contentful-paint",
+              "score": 0.05,
+              "title": "First Contentful Paint",
+              "displayValue": "5.6 s"
+            },
+            {
+              "id": "largest-contentful-paint",
+              "score": 0.18,
+              "title": "Largest Contentful Paint",
+              "displayValue": "5.6 s"
+            },
+            {
+              "id": "total-blocking-time",
+              "score": 0.98,
+              "title": "Total Blocking Time",
+              "displayValue": "90 ms"
+            },
+            {
+              "id": "speed-index",
+              "score": 0.53,
+              "title": "Speed Index",
+              "displayValue": "5.6 s"
+            },
+            {
+              "id": "document-latency-insight",
+              "score": 0.5,
+              "title": "Document request latency",
+              "displayValue": "Est savings of 117 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "score": 0,
+              "title": "Network dependency tree",
+              "displayValue": null
+            },
+            {
+              "id": "render-blocking-insight",
+              "score": 0,
+              "title": "Render-blocking requests",
+              "displayValue": "Est savings of 1,470 ms"
+            },
+            {
+              "id": "interactive",
+              "score": 0.28,
+              "title": "Time to Interactive",
+              "displayValue": "9.8 s"
+            },
+            {
+              "id": "max-potential-fid",
+              "score": 0.84,
+              "title": "Max Potential First Input Delay",
+              "displayValue": "150 ms"
+            },
+            {
+              "id": "unused-css-rules",
+              "score": 0,
+              "title": "Reduce unused CSS",
+              "displayValue": "Est savings of 17 KiB"
+            }
+          ],
+          "seo": [
+            {
+              "id": "is-crawlable",
+              "score": 0,
+              "title": "Page is blocked from indexing",
+              "displayValue": null
+            }
+          ]
+        }
+      },
+      "/la-carte": {
+        "median": {
+          "performance": 85,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "fcpMs": 3159,
+          "lcpMs": 3159,
+          "tbtMs": 58,
+          "cls": 0.0036,
+          "siMs": 4170,
+          "ttfbMs": 57,
+          "totalByteWeight": 1775523
+        },
+        "runs": [
+          {
+            "performance": 65,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 5653,
+            "lcpMs": 5653,
+            "tbtMs": 76,
+            "cls": 0.0036,
+            "siMs": 5653,
+            "ttfbMs": 68,
+            "totalByteWeight": 1775523,
+            "lcpElement": null
+          },
+          {
+            "performance": 85,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 3159,
+            "lcpMs": 3159,
+            "tbtMs": 53,
+            "cls": 0.0036,
+            "siMs": 4170,
+            "ttfbMs": 57,
+            "totalByteWeight": 1775523,
+            "lcpElement": null
+          },
+          {
+            "performance": 86,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 3156,
+            "lcpMs": 3156,
+            "tbtMs": 58,
+            "cls": 0.0036,
+            "siMs": 3755,
+            "ttfbMs": 51,
+            "totalByteWeight": 1775523,
+            "lcpElement": null
+          }
+        ],
+        "failedAuditsSample": {
+          "performance": [
+            {
+              "id": "first-contentful-paint",
+              "score": 0.05,
+              "title": "First Contentful Paint",
+              "displayValue": "5.7 s"
+            },
+            {
+              "id": "largest-contentful-paint",
+              "score": 0.17,
+              "title": "Largest Contentful Paint",
+              "displayValue": "5.7 s"
+            },
+            {
+              "id": "total-blocking-time",
+              "score": 0.99,
+              "title": "Total Blocking Time",
+              "displayValue": "80 ms"
+            },
+            {
+              "id": "speed-index",
+              "score": 0.52,
+              "title": "Speed Index",
+              "displayValue": "5.7 s"
+            },
+            {
+              "id": "document-latency-insight",
+              "score": 0.5,
+              "title": "Document request latency",
+              "displayValue": "Est savings of 113 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "score": 0,
+              "title": "Network dependency tree",
+              "displayValue": null
+            },
+            {
+              "id": "render-blocking-insight",
+              "score": 0,
+              "title": "Render-blocking requests",
+              "displayValue": "Est savings of 1,640 ms"
+            },
+            {
+              "id": "interactive",
+              "score": 0.28,
+              "title": "Time to Interactive",
+              "displayValue": "9.7 s"
+            },
+            {
+              "id": "max-potential-fid",
+              "score": 0.82,
+              "title": "Max Potential First Input Delay",
+              "displayValue": "160 ms"
+            },
+            {
+              "id": "unused-css-rules",
+              "score": 0,
+              "title": "Reduce unused CSS",
+              "displayValue": "Est savings of 17 KiB"
+            }
+          ],
+          "seo": [
+            {
+              "id": "is-crawlable",
+              "score": 0,
+              "title": "Page is blocked from indexing",
+              "displayValue": null
+            }
+          ]
+        }
+      },
+      "/nous-trouver": {
+        "median": {
+          "performance": 87,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "fcpMs": 3006,
+          "lcpMs": 3006,
+          "tbtMs": 30,
+          "cls": 0.0014,
+          "siMs": 4509,
+          "ttfbMs": 41,
+          "totalByteWeight": 2105352
+        },
+        "runs": [
+          {
+            "performance": 87,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 3011,
+            "lcpMs": 3011,
+            "tbtMs": 34,
+            "cls": 0.0014,
+            "siMs": 4546,
+            "ttfbMs": 52,
+            "totalByteWeight": 2144768,
+            "lcpElement": null
+          },
+          {
+            "performance": 88,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 2855,
+            "lcpMs": 2855,
+            "tbtMs": 28,
+            "cls": 0.0014,
+            "siMs": 4509,
+            "ttfbMs": 37,
+            "totalByteWeight": 2105347,
+            "lcpElement": null
+          },
+          {
+            "performance": 87,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 3006,
+            "lcpMs": 3006,
+            "tbtMs": 30,
+            "cls": 0.0014,
+            "siMs": 4478,
+            "ttfbMs": 41,
+            "totalByteWeight": 2105352,
+            "lcpElement": null
+          }
+        ],
+        "failedAuditsSample": {
+          "performance": [
+            {
+              "id": "first-contentful-paint",
+              "score": 0.49,
+              "title": "First Contentful Paint",
+              "displayValue": "3.0 s"
+            },
+            {
+              "id": "largest-contentful-paint",
+              "score": 0.78,
+              "title": "Largest Contentful Paint",
+              "displayValue": "3.0 s"
+            },
+            {
+              "id": "speed-index",
+              "score": 0.71,
+              "title": "Speed Index",
+              "displayValue": "4.5 s"
+            },
+            {
+              "id": "document-latency-insight",
+              "score": 0.5,
+              "title": "Document request latency",
+              "displayValue": "Est savings of 92 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "score": 0,
+              "title": "Network dependency tree",
+              "displayValue": null
+            },
+            {
+              "id": "render-blocking-insight",
+              "score": 0,
+              "title": "Render-blocking requests",
+              "displayValue": "Est savings of 1,570 ms"
+            },
+            {
+              "id": "interactive",
+              "score": 0.2,
+              "title": "Time to Interactive",
+              "displayValue": "11.1 s"
+            },
+            {
+              "id": "max-potential-fid",
+              "score": 0.93,
+              "title": "Max Potential First Input Delay",
+              "displayValue": "120 ms"
+            },
+            {
+              "id": "unused-css-rules",
+              "score": 0,
+              "title": "Reduce unused CSS",
+              "displayValue": "Est savings of 17 KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "score": 0.5,
+              "title": "Reduce unused JavaScript",
+              "displayValue": "Est savings of 165 KiB"
+            }
+          ],
+          "seo": [
+            {
+              "id": "is-crawlable",
+              "score": 0,
+              "title": "Page is blocked from indexing",
+              "displayValue": null
+            }
+          ]
+        }
+      },
+      "/pignan": {
+        "median": {
+          "performance": 88,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 66,
+          "fcpMs": 3007,
+          "lcpMs": 3007,
+          "tbtMs": 37,
+          "cls": 0.0007,
+          "siMs": 3692,
+          "ttfbMs": 54,
+          "totalByteWeight": 1796254
+        },
+        "runs": [
+          {
+            "performance": 88,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 3007,
+            "lcpMs": 3007,
+            "tbtMs": 47,
+            "cls": 0.0006,
+            "siMs": 3692,
+            "ttfbMs": 72,
+            "totalByteWeight": 1796254,
+            "lcpElement": null
+          },
+          {
+            "performance": 88,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 3007,
+            "lcpMs": 3007,
+            "tbtMs": 37,
+            "cls": 0.0007,
+            "siMs": 3637,
+            "ttfbMs": 54,
+            "totalByteWeight": 1796254,
+            "lcpElement": null
+          },
+          {
+            "performance": 88,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 66,
+            "fcpMs": 3008,
+            "lcpMs": 3008,
+            "tbtMs": 34,
+            "cls": 0.0007,
+            "siMs": 4007,
+            "ttfbMs": 47,
+            "totalByteWeight": 1796254,
+            "lcpElement": null
+          }
+        ],
+        "failedAuditsSample": {
+          "performance": [
+            {
+              "id": "first-contentful-paint",
+              "score": 0.49,
+              "title": "First Contentful Paint",
+              "displayValue": "3.0 s"
+            },
+            {
+              "id": "largest-contentful-paint",
+              "score": 0.78,
+              "title": "Largest Contentful Paint",
+              "displayValue": "3.0 s"
+            },
+            {
+              "id": "speed-index",
+              "score": 0.85,
+              "title": "Speed Index",
+              "displayValue": "3.7 s"
+            },
+            {
+              "id": "document-latency-insight",
+              "score": 0.5,
+              "title": "Document request latency",
+              "displayValue": "Est savings of 99 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "score": 0,
+              "title": "Network dependency tree",
+              "displayValue": null
+            },
+            {
+              "id": "render-blocking-insight",
+              "score": 0,
+              "title": "Render-blocking requests",
+              "displayValue": "Est savings of 1,560 ms"
+            },
+            {
+              "id": "interactive",
+              "score": 0.3,
+              "title": "Time to Interactive",
+              "displayValue": "9.5 s"
+            },
+            {
+              "id": "max-potential-fid",
+              "score": 0.91,
+              "title": "Max Potential First Input Delay",
+              "displayValue": "130 ms"
+            },
+            {
+              "id": "unused-css-rules",
+              "score": 0,
+              "title": "Reduce unused CSS",
+              "displayValue": "Est savings of 17 KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "score": 0.5,
+              "title": "Reduce unused JavaScript",
+              "displayValue": "Est savings of 165 KiB"
+            }
+          ],
+          "seo": [
+            {
+              "id": "is-crawlable",
+              "score": 0,
+              "title": "Page is blocked from indexing",
+              "displayValue": null
+            }
+          ]
+        }
+      },
+      "/mentions-legales": {
+        "median": {
+          "performance": 89,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 58,
+          "fcpMs": 2862,
+          "lcpMs": 2862,
+          "tbtMs": 29,
+          "cls": 0.0008,
+          "siMs": 3938,
+          "ttfbMs": 38,
+          "totalByteWeight": 1770922
+        },
+        "runs": [
+          {
+            "performance": 89,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 58,
+            "fcpMs": 2857,
+            "lcpMs": 2857,
+            "tbtMs": 24,
+            "cls": 0.0008,
+            "siMs": 3919,
+            "ttfbMs": 48,
+            "totalByteWeight": 1770922,
+            "lcpElement": null
+          },
+          {
+            "performance": 67,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 58,
+            "fcpMs": 5335,
+            "lcpMs": 5335,
+            "tbtMs": 36,
+            "cls": 0.0008,
+            "siMs": 5335,
+            "ttfbMs": 35,
+            "totalByteWeight": 1770922,
+            "lcpElement": null
+          },
+          {
+            "performance": 89,
+            "accessibility": 100,
+            "bestPractices": 100,
+            "seo": 58,
+            "fcpMs": 2862,
+            "lcpMs": 2862,
+            "tbtMs": 29,
+            "cls": 0.0008,
+            "siMs": 3938,
+            "ttfbMs": 38,
+            "totalByteWeight": 1770922,
+            "lcpElement": null
+          }
+        ],
+        "failedAuditsSample": {
+          "performance": [
+            {
+              "id": "first-contentful-paint",
+              "score": 0.54,
+              "title": "First Contentful Paint",
+              "displayValue": "2.9 s"
+            },
+            {
+              "id": "largest-contentful-paint",
+              "score": 0.82,
+              "title": "Largest Contentful Paint",
+              "displayValue": "2.9 s"
+            },
+            {
+              "id": "speed-index",
+              "score": 0.82,
+              "title": "Speed Index",
+              "displayValue": "3.9 s"
+            },
+            {
+              "id": "document-latency-insight",
+              "score": 0.5,
+              "title": "Document request latency",
+              "displayValue": "Est savings of 86 KiB"
+            },
+            {
+              "id": "network-dependency-tree-insight",
+              "score": 0,
+              "title": "Network dependency tree",
+              "displayValue": null
+            },
+            {
+              "id": "render-blocking-insight",
+              "score": 0,
+              "title": "Render-blocking requests",
+              "displayValue": "Est savings of 1,580 ms"
+            },
+            {
+              "id": "interactive",
+              "score": 0.33,
+              "title": "Time to Interactive",
+              "displayValue": "9.1 s"
+            },
+            {
+              "id": "max-potential-fid",
+              "score": 0.97,
+              "title": "Max Potential First Input Delay",
+              "displayValue": "100 ms"
+            },
+            {
+              "id": "unused-css-rules",
+              "score": 0,
+              "title": "Reduce unused CSS",
+              "displayValue": "Est savings of 17 KiB"
+            },
+            {
+              "id": "unused-javascript",
+              "score": 0.5,
+              "title": "Reduce unused JavaScript",
+              "displayValue": "Est savings of 166 KiB"
+            }
+          ],
+          "seo": [
+            {
+              "id": "is-crawlable",
+              "score": 0,
+              "title": "Page is blocked from indexing",
+              "displayValue": null
+            },
+            {
+              "id": "meta-description",
+              "score": 0,
+              "title": "Document does not have a meta description",
+              "displayValue": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

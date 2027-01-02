@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mich Pizza — Nuxt 4 Baseline Benchmark vs Astro 100/100 Targets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  header {
+    border-bottom: 1px solid var(--border, #e5e5e5);
+    padding-bottom: 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  h1 {
+    margin: 0;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 650;
+    font-size: clamp(20px, 3vw, 26px);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .sub { margin: 0; color: var(--muted-foreground, #525252); font-size: 13px; }
+  code {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+    font-size: 12px;
+    background: var(--muted, #f3f3f3);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* KPI Row */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } body { padding: 16px; } }
+  .kpi {
+    background: var(--card, #fafafa);
+    border: 1px solid var(--border, #e5e5e5);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-label { font-size: 12px; color: var(--muted-foreground, #525252); font-weight: 500; }
+  .kpi-val {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.1;
+  }
+  .kpi-target {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11.5px;
+    color: var(--muted-foreground, #525252);
+  }
+  .warn { color: var(--destructive, #dc2626); }
+  .ok { color: var(--chart-1, #16a34a); }
+
+  /* Card Panels */
+  .panel {
+    background: var(--card, #fafafa);
+    border: 1px solid var(--border, #e5e5e5);
+    border-radius: var(--radius, 10px);
+    padding: 18px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel h2 {
+    margin: 0;
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 16px;
+    font-weight: 650;
+  }
+  .panel-note { margin: 0; font-size: 12.5px; color: var(--muted-foreground, #525252); }
+
+  /* Horizontal Bar Comparison */
+  .bars { display: flex; flex-direction: column; gap: 12px; }
+  .bar-row { display: flex; flex-direction: column; gap: 4px; }
+  .bar-meta {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    font-size: 12.5px;
+  }
+  .bar-route { font-family: var(--font-mono, monospace); font-weight: 600; }
+  .bar-nums { font-family: var(--font-mono, monospace); font-size: 12px; color: var(--muted-foreground, #525252); }
+  .track {
+    position: relative;
+    height: 22px;
+    background: var(--muted, #eaeaea);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border, #e0e0e0);
+  }
+  .fill {
+    height: 100%;
+    border-radius: 5px;
+    display: flex; align-items: center; padding-left: 8px;
+    font-size: 11px; font-weight: 600; color: #ffffff;
+    white-space: nowrap;
+  }
+  .fill-js { background: var(--chart-5, #dc2626); }
+  .fill-osm { background: var(--chart-4, #d97706); }
+  .target-line {
+    position: absolute; top: 0; bottom: 0; width: 2px;
+    background: var(--chart-1, #16a34a);
+    z-index: 2;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px;
+    color: var(--muted-foreground, #525252);
+  }
+  .swatch {
+    display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+    margin-right: 6px; vertical-align: middle;
+  }
+
+  /* Tables */
+  .table-wrap {
+    border: 1px solid var(--border, #e5e5e5);
+    border-radius: var(--radius, 10px);
+    overflow-x: auto;
+    background: var(--background, #ffffff);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td {
+    text-align: left; padding: 9px 11px;
+    border-bottom: 1px solid var(--border, #e5e5e5);
+    vertical-align: middle; white-space: nowrap;
+  }
+  th {
+    background: var(--muted, #f3f3f3);
+    font-weight: 600;
+    color: var(--foreground, #171717);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-family: var(--font-mono, monospace); }
+  .pill {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-family: var(--font-mono, monospace); font-size: 11px; font-weight: 600;
+  }
+  .pill-bad {
+    background: color-mix(in srgb, var(--chart-5, #dc2626) 15%, transparent);
+    color: var(--foreground, #171717);
+    border: 1px solid color-mix(in srgb, var(--chart-5, #dc2626) 40%, transparent);
+  }
+  .pill-mid {
+    background: color-mix(in srgb, var(--chart-4, #d97706) 16%, transparent);
+    color: var(--foreground, #171717);
+    border: 1px solid color-mix(in srgb, var(--chart-4, #d97706) 40%, transparent);
+  }
+  .pill-good {
+    background: color-mix(in srgb, var(--chart-1, #16a34a) 15%, transparent);
+    color: var(--foreground, #171717);
+    border: 1px solid color-mix(in srgb, var(--chart-1, #16a34a) 45%, transparent);
+  }
+
+  /* Two-column findings */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } }
+  .finding-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--muted-foreground, #525252); }
+  .finding-list strong { color: var(--foreground, #171717); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Nuxt 4 Baseline Benchmark — Mich Pizza (<code>2a2ad44</code>)</h1>
+    <p class="sub">
+      Branch <code>migration-astro/main</code> · Node 22.23.5 · Local production server (<code>MICH_SITE_LIVE=false</code>) · 3-run Lighthouse mobile median · Captured 2027-01-02
+    </p>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi">
+      <span class="kpi-label">Home Lighthouse Perf</span>
+      <span class="kpi-val warn">65 / 100</span>
+      <span class="kpi-target">Target: 100 (median of 3)</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Home LCP (mobile)</span>
+      <span class="kpi-val warn">5.59 s</span>
+      <span class="kpi-target">Target: ≤ 1.80 s</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Client JS gzip (public)</span>
+      <span class="kpi-val warn">228 KB</span>
+      <span class="kpi-target">Target: ≤ 30 KB (≤ 10 KB static)</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Build / .output / Tests</span>
+      <span class="kpi-val">23.2 s</span>
+      <span class="kpi-target">30 MB output · 360/360 unit pass</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Lighthouse Mobile — Median of 3 Runs (Nuxt 4.6.4 vs Target)</h2>
+    <p class="panel-note">
+      SEO reads 66* because <code>MICH_SITE_LIVE=false</code> intentionally blocks crawling (<code>noindex</code>). Real bug caught: <code>/mentions-legales</code> also misses <code>&lt;meta name="description"&gt;</code> (58). Re-run SEO gate with <code>MICH_SITE_LIVE=true</code> after migration.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Route</th>
+            <th class="num">Perf (runs)</th>
+            <th class="num">A11y</th>
+            <th class="num">Best P.</th>
+            <th class="num">SEO*</th>
+            <th class="num">FCP / LCP</th>
+            <th class="num">TBT</th>
+            <th class="num">CLS</th>
+            <th class="num">SI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/</code></td>
+            <td class="num"><span class="pill pill-bad">65</span> <span style="color:var(--muted-foreground,#737373)">(65,65,86)</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num">66*</td>
+            <td class="num warn">5,592 ms</td>
+            <td class="num warn">57 ms</td>
+            <td class="num ok">0.0032</td>
+            <td class="num">5,592 ms</td>
+          </tr>
+          <tr>
+            <td><code>/la-carte</code></td>
+            <td class="num"><span class="pill pill-mid">85</span> <span style="color:var(--muted-foreground,#737373)">(65,85,86)</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num">66*</td>
+            <td class="num warn">3,159 ms</td>
+            <td class="num warn">58 ms</td>
+            <td class="num ok">0.0036</td>
+            <td class="num">4,170 ms</td>
+          </tr>
+          <tr>
+            <td><code>/nous-trouver</code></td>
+            <td class="num"><span class="pill pill-mid">87</span> <span style="color:var(--muted-foreground,#737373)">(87,88,87)</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num">66*</td>
+            <td class="num warn">3,006 ms</td>
+            <td class="num ok">30 ms</td>
+            <td class="num ok">0.0014</td>
+            <td class="num">4,509 ms</td>
+          </tr>
+          <tr>
+            <td><code>/pignan</code></td>
+            <td class="num"><span class="pill pill-mid">88</span> <span style="color:var(--muted-foreground,#737373)">(88,88,88)</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num">66*</td>
+            <td class="num warn">3,007 ms</td>
+            <td class="num ok">37 ms</td>
+            <td class="num ok">0.0007</td>
+            <td class="num">3,692 ms</td>
+          </tr>
+          <tr>
+            <td><code>/mentions-legales</code></td>
+            <td class="num"><span class="pill pill-mid">89</span> <span style="color:var(--muted-foreground,#737373)">(89,67,89)</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num"><span class="pill pill-good">100</span></td>
+            <td class="num"><span class="pill pill-bad">58*</span></td>
+            <td class="num warn">2,862 ms</td>
+            <td class="num ok">29 ms</td>
+            <td class="num ok">0.0008</td>
+            <td class="num">3,938 ms</td>
+          </tr>
+          <tr style="background:color-mix(in srgb, var(--chart-1,#16a34a) 8%, transparent); font-weight:600;">
+            <td>Astro target (#95)</td>
+            <td class="num ok">100</td>
+            <td class="num ok">100</td>
+            <td class="num ok">100</td>
+            <td class="num ok">100</td>
+            <td class="num ok">≤ 1,800 ms</td>
+            <td class="num ok">≤ 50 ms</td>
+            <td class="num ok">≤ 0.02</td>
+            <td class="num">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Client JavaScript Gzipped vs Astro Budget (scale max: 700 KB gzip)</h2>
+    <div class="bars">
+      <div class="bar-row">
+        <div class="bar-meta"><span class="bar-route">/ (Home)</span><span class="bar-nums">227.7 KB gzip · 19 files (7.6× over 30 KB budget)</span></div>
+        <div class="track">
+          <div class="fill fill-js" style="width:32.5%">227.7 KB</div>
+          <div class="target-line" style="left:4.3%" title="30 KB target"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span class="bar-route">/la-carte</span><span class="bar-nums">224.9 KB gzip · 18 files (7.5× over 30 KB budget)</span></div>
+        <div class="track">
+          <div class="fill fill-js" style="width:32.1%">224.9 KB</div>
+          <div class="target-line" style="left:4.3%" title="30 KB target"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span class="bar-route">/pignan (static SEO)</span><span class="bar-nums">227.7 KB gzip · 19 files (22.8× over 10 KB budget)</span></div>
+        <div class="track">
+          <div class="fill fill-js" style="width:32.5%">227.7 KB</div>
+          <div class="target-line" style="left:1.4%" title="10 KB static target"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span class="bar-route">/mentions-legales (static)</span><span class="bar-nums">226.2 KB gzip · 19 files (22.6× over 10 KB budget)</span></div>
+        <div class="track">
+          <div class="fill fill-js" style="width:32.3%">226.2 KB</div>
+          <div class="target-line" style="left:1.4%" title="10 KB static target"></div>
+        </div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta"><span class="bar-route">/nous-trouver (+ OSM embed)</span><span class="bar-nums">699.9 KB gzip · 20 files (+475 KB third-party OSM!)</span></div>
+        <div class="track">
+          <div class="fill fill-js" style="width:32.1%"></div>
+          <div class="fill fill-osm" style="width:67.9%; position:absolute; top:0; left:32.1%; border-radius:0 5px 5px 0;">+475 KB OpenStreetMap JS + worker</div>
+          <div class="target-line" style="left:4.3%" title="30 KB target"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--chart-5,#dc2626)"></i>First-party Nuxt JS (entry chunk alone = 160.7 KB gzip)</span>
+      <span><i class="swatch" style="background:var(--chart-4,#d97706)"></i>Third-party OpenStreetMap iframe JS + blob worker</span>
+      <span><i class="swatch" style="background:var(--chart-1,#16a34a)"></i>Astro budget line (10 KB static / 30 KB interactive)</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Network, Payload &amp; Codebase Footprint</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Route</th>
+            <th class="num">HTML raw / gzip</th>
+            <th class="num">CSS gzip</th>
+            <th class="num">Fonts</th>
+            <th class="num">Cold / Warm TTFB</th>
+            <th class="num">JSON-LD</th>
+            <th class="num">320px</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>/</code></td><td class="num">178.8 / 54.0 KB</td><td class="num">39.0 KB</td><td class="num">93.1 KB (4)</td><td class="num">90.9 / 46.0 ms</td><td class="num">1</td><td class="num ok">OK</td></tr>
+          <tr><td><code>/la-carte</code></td><td class="num">173.3 / 46.8 KB</td><td class="num">39.0 KB</td><td class="num">108.5 KB (5)</td><td class="num">70.1 / 46.5 ms</td><td class="num">2</td><td class="num ok">OK</td></tr>
+          <tr><td><code>/nous-trouver</code></td><td class="num">140.0 / 42.6 KB</td><td class="num">49.2 KB</td><td class="num">93.1 KB (4)</td><td class="num">48.4 / 26.6 ms</td><td class="num">1</td><td class="num ok">OK</td></tr>
+          <tr><td><code>/pignan</code></td><td class="num">151.9 / 46.0 KB</td><td class="num">39.0 KB</td><td class="num">93.1 KB (4)</td><td class="num">42.4 / 36.1 ms</td><td class="num">2</td><td class="num ok">OK</td></tr>
+          <tr><td><code>/mentions-legales</code></td><td class="num">131.6 / 41.4 KB</td><td class="num">39.0 KB</td><td class="num">93.1 KB (4)</td><td class="num">32.4 / 25.6 ms</td><td class="num">1</td><td class="num ok">OK</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="panel-note">
+      LOC breakdown: <code>12,664</code> public <code>app/</code> · <code>6,904</code> <code>atelier/</code> (deleted in #96) · <code>17,619</code> <code>server/</code> · <code>2,623</code> <code>shared/</code> · Server boot: <code>863 ms</code> · Zero external font requests · All security headers, 301 redirects, and <code>MICH_SITE_LIVE=false</code> guards verified pass.
+    </p>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>What this audit caught (fix in Astro)</h2>
+      <ul class="finding-list">
+        <li><strong>Render-blocking CSS (est. −1.47 to −1.64 s):</strong> 256 KB raw / 39 KB gzip CSS on every route from unused UI kit styles.</li>
+        <li><strong>Heavy entry JS (160.7 KB gzip):</strong> single chunk bundles Vue runtime, 49 lucide refs, PostHog, and router even on static pages.</li>
+        <li><strong><code>/nous-trouver</code> OSM iframe:</strong> adds 475 KB gzip JS + worker on load; replace with click-to-load facade or static map.</li>
+        <li><strong><code>/mentions-legales</code> SEO = 58:</strong> missing <code>&lt;meta name="description"&gt;</code>.</li>
+        <li><strong>Uncompressed local HTML:</strong> raw <code>node</code> server omits gzip/brotli (LH flags 86–117 KiB); compare behind matching compression after migration.</li>
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Important repo findings on <code>origin/main</code></h2>
+      <ul class="finding-list">
+        <li><strong>Intro window extended to <code>2027-03-15</code>:</strong> commit <code>8f9acee</code> (<code>feat/intro-meze</code>) announces Jérémy &amp; Valérie's restaurant in Mèze using <code>mich:intro-rebrand:v2</code>. Issue #95 assumed <code>2027-02-07</code> — decide whether to port it.</li>
+        <li><strong>Native <code>libsql</code> tracing gap:</strong> Nitro omitted <code>@libsql/darwin-arm64</code> from <code>.output/server/node_modules/@libsql/</code> (required <code>NODE_PATH</code> to boot locally). Verify Astro/Vercel bundling.</li>
+        <li><strong>Already healthy (keep at 100):</strong> A11y = 100, Best Practices = 100, CLS ≤ 0.0036, zero 320px overflow, zero page errors, zero Google Fonts requests.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+</body>
+</html>
