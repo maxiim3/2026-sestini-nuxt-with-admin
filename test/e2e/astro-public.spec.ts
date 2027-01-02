@@ -187,6 +187,11 @@ test('versions traduites et mentions légales avec meta description', async ({ p
     await expect(page.locator('main')).not.toContainText(/Commander|Où nous trouver|Dès 18h|Fermé/)
   }
 
+  await page.goto('/en')
+  await expect(page.locator('main a[href="/en/menu"]')).toHaveCount(2)
+  await expect(page.locator('main a[href="/en/find-us"]')).toHaveCount(1)
+  await expect(page.locator('main a[href="/la-carte"], main a[href="/nous-trouver"]')).toHaveCount(0)
+
   for (const legalPath of ['/mentions-legales', '/en/legal-notice', '/es/aviso-legal', '/it/note-legali']) {
     await page.goto(legalPath)
     const desc = await page.locator('meta[name="description"]').getAttribute('content')

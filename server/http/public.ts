@@ -74,7 +74,7 @@ function xmlEscape(value: string): string {
     .replace(/'/g, '&apos;')
 }
 
-function queryToRecord(params: URLSearchParams): Record<string, string> {
+export function queryToRecord(params: URLSearchParams): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [key, value] of params.entries()) out[key] = value
   return out
@@ -247,13 +247,15 @@ export async function handleMedia(
   const data = await readMedia(decoded)
   if (!data) return new Response('Not Found', { status: 404 })
   const ext = decoded.split('.').pop()?.toLowerCase() ?? ''
-  return new Response(new Uint8Array(data), {
-    status: 200,
-    headers: {
-      'Content-Type': MEDIA_TYPES[ext] ?? 'application/octet-stream',
-      'Cache-Control': IMMUTABLE_CACHE_CONTROL,
-    },
-  })
+  const contentType = MEDIA_TYPES[ext] ?? 'application/octet-stream'
+  const headers: Record<string, string> = {
+    'Content-Type': contentType,
+    'Cache-Control': IMMUTABLE_CACHE_CONTROL,
+  }
+  if (contentType === 'application/octet-stream') {
+    headers['Content-Disposition'] = 'attachment'
+  }
+  return new Response(new Uint8Array(data), { status: 200, headers })
 }
 
 export async function handlePublicSite(

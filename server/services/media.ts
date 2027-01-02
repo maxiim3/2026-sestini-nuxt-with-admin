@@ -1,7 +1,7 @@
 import * as s from '../database/schema'
 import type { Database } from '../utils/db'
 
-const MAX_BYTES = 8 * 1024 * 1024
+export const MEDIA_MAX_BYTES = 8 * 1024 * 1024
 
 /** Fichier refusé : `status` est le code HTTP à renvoyer */
 export class MediaError extends Error {
@@ -13,6 +13,11 @@ export class MediaError extends Error {
 export interface MediaPart { name?: string, filename?: string, data: Buffer }
 type Store = (file: { filename: string, type: string, data: Buffer }) => Promise<{ url: string, pathname: string }>
 
+/** Journalise une tentative d'import de média via l'endpoint agent */
+export async function recordMediaAudit(db: Database, input: object, error?: string) {
+  await db.insert(s.auditLog).values({ tokenId: null, userId: null, tool: 'upload_media', input, ok: !error, error })
+}
+
 /** Vérifie la signature du fichier plutôt que le type déclaré par le client */
 function sniff(data: Buffer): string | null {
   if (data[0] === 0xFF && data[1] === 0xD8 && data[2] === 0xFF) return 'image/jpeg'
@@ -23,14 +28,14 @@ function sniff(data: Buffer): string | null {
 }
 
 /**
- * Range une photo dans la médiathèque (atelier et agents).
+ * Range une photo dans la médiathèque (agents).
  * Champs multipart : file, alt, tags séparés par des virgules, width, height.
  */
 export async function addMedia(db: Database, parts: MediaPart[] | undefined, store: Store) {
   const file = parts?.find(p => p.name === 'file' && p.filename)
   const type = file ? sniff(file.data) : null
   if (!file || !type) throw new MediaError('Formats acceptés : JPEG, PNG, WebP, AVIF', 400)
-  if (file.data.length > MAX_BYTES) throw new MediaError('Image trop lourde (8 Mo maximum)', 413)
+  if (file.data.length > MEDIA_MAX_BYTES) throw new MediaError('Image trop lourde (8 Mo maximum)', 413)
   const field = (name: string) => parts?.find(p => p.name === name)?.data.toString('utf8').trim() || null
 
   const stored = await store({ filename: file.filename!, type, data: file.data })

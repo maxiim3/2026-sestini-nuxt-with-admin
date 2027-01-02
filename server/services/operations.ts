@@ -477,9 +477,10 @@ export async function publishChangeset(db: Database, id: string, actor: Actor, o
       const result = await run(tx, parseOperations(changeset.operations), actor, { changesetId: id, message: changeset.title })
       const stale = await staleReason(tx, changeset.base, result.log)
       if (stale) throw new OperationError(stale)
+      const applied = await toResult(tx, result, actor, { confirmSensitive: options.confirmSensitive === true })
       await tx.update(s.changesets).set({ status: 'published', decidedAt: new Date().toISOString(), decidedBy: actor.label, error: null })
         .where(eq(s.changesets.id, id))
-      return toResult(tx, result, actor, { confirmSensitive: options.confirmSensitive === true })
+      return applied
     })
   }
   catch (error) {

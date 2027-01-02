@@ -183,7 +183,7 @@
           </li>
           {#each sec.items as pizza (pizza.id)}
             <li class="w-full">
-              <article id={sec.prefix ? `${sec.prefix}-${pizza.slug}` : pizza.slug} class="prod-fade-up flex scroll-mt-24 flex-col gap-0.5 py-2" aria-labelledby={sec.prefix ? `pizza-${sec.prefix}-${pizza.slug}` : `pizza-${pizza.slug}`}>
+              <article id={sec.prefix ? `${sec.prefix}-${pizza.slug}` : pizza.slug} class="menu-card flex scroll-mt-24 flex-col gap-0.5 py-2" aria-labelledby={sec.prefix ? `pizza-${sec.prefix}-${pizza.slug}` : `pizza-${pizza.slug}`}>
                 <header class="flex items-center justify-between gap-2">
                   <h3 id={sec.prefix ? `pizza-${sec.prefix}-${pizza.slug}` : `pizza-${pizza.slug}`} class="max-w-[70vw] font-cinzel text-sm font-bold uppercase text-prod-primary-content xs:text-base md:text-lg lg:text-xl">{pizza.name}</h3>
                   <span aria-hidden="true" class="mx-2 flex-grow border border-dashed border-prod-base-100/60"></span>
@@ -229,3 +229,26 @@
     <p class="mt-2 max-w-2xl rounded-lg border border-prod-base-100/20 bg-prod-base-100/5 px-4 py-3 text-center text-xs leading-relaxed text-prod-primary-content/90 sm:text-sm">{labels.alcoholNotice}</p>
   </section>
 </div>
+
+<style>
+  @keyframes menu-card-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .menu-card {
+    animation: menu-card-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-card {
+      animation: none;
+    }
+  }
+</style>

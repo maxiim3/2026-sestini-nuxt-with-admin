@@ -94,8 +94,8 @@ function sheetOf(name: string, columns: Column[], rows: Rec[]): Sheet {
 }
 
 const README = [
-  'Sauvegarde du contenu du site Sestini Pizza, un onglet par type de données.',
-  'Pour modifier le site : changez les cellules, enregistrez, puis importez le fichier dans l\'atelier (page Sauvegarde). Un récapitulatif s\'affiche avant toute écriture.',
+  'Sauvegarde du contenu du site Mich Pizza, un onglet par type de données.',
+  'Export généré via l\'outil MCP export_backup ou la CLI pnpm mich backup (l\'import de classeur passe par le service de sauvegarde serveur).',
   'Ne modifiez pas la colonne « Id » : elle relie chaque ligne à la base. Pour ajouter une ligne, laissez « Id » vide.',
   'Une ligne supprimée du fichier est archivée sur le site (supprimée pour les pizzas du moment, exceptions et messages). Pour masquer sans supprimer, mettez « oui » dans « Archivé ».',
   'Les liens entre onglets passent par le slug : ingrédients d\'une pizza (séparés par des virgules), pizzas d\'une carte, lieu d\'un créneau ou d\'une exception.',
