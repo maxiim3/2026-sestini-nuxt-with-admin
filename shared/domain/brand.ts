@@ -19,15 +19,15 @@ export const DEFAULT_BRAND: BrandDefaults = {
   mailFrom: 'Mich Pizza <atelier@mich-pizza.fr>',
 } as const
 
-/** URL canonique du site, pilotée par `NUXT_SITE_URL` (sans slash final). */
+/** URL canonique du site, pilotée par `SITE_URL` (repli `NUXT_SITE_URL`, sans slash final). */
 export function resolveSiteUrl(env?: Record<string, string | undefined>): string {
-  const raw = env?.NUXT_SITE_URL?.trim()
+  const raw = env?.SITE_URL?.trim() || env?.NUXT_SITE_URL?.trim()
   if (!raw) return DEFAULT_BRAND.siteUrl
   return raw.replace(/\/+$/, '')
 }
 
-/** Expéditeur Resend, piloté par `NUXT_RESEND_FROM`. */
+/** Expéditeur Resend, piloté par `RESEND_FROM` (repli `NUXT_RESEND_FROM`). */
 export function resolveMailFrom(env?: Record<string, string | undefined>): string {
-  const raw = env?.NUXT_RESEND_FROM?.trim()
+  const raw = env?.RESEND_FROM?.trim() || env?.NUXT_RESEND_FROM?.trim()
   return raw || DEFAULT_BRAND.mailFrom
 }

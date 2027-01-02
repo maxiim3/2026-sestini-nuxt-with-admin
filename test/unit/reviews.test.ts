@@ -119,7 +119,7 @@ describe('avis Google', () => {
 describe('lecture de la fiche Google Places', () => {
   it('n’appelle pas Google et n’invente aucun avis sans clé ou sans fiche', async () => {
     const fetch = vi.fn()
-    vi.stubGlobal('$fetch', fetch)
+    vi.stubGlobal('fetch', fetch)
     for (const config of [{ apiKey: '', placeId: 'fiche' }, { apiKey: 'cle', placeId: '' }]) {
       expect(await createGoogleReviews(googlePlacesReader(config))()).toEqual(UNAVAILABLE)
     }
@@ -127,18 +127,22 @@ describe('lecture de la fiche Google Places', () => {
   })
 
   it('extrait les avis de la réponse, avec une attente limitée', async () => {
-    const fetch = vi.fn(async (_url: string, _options: object) => ({ status: 'OK', result: { reviews: [review('A')] } }))
-    vi.stubGlobal('$fetch', fetch)
+    const fetch = vi.fn(async (_url: string | URL, _options?: RequestInit) => new Response(JSON.stringify({ status: 'OK', result: { reviews: [review('A')] } }), { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
     const { reviews, source } = await createGoogleReviews(googlePlacesReader({ apiKey: 'cle', placeId: 'fiche' }))()
     expect(source).toBe('google')
     expect(reviews).toEqual([review('A')])
-    expect(fetch.mock.calls[0]![1]).toMatchObject({ query: { place_id: 'fiche', key: 'cle' }, timeout: 4000, retry: 0 })
+    const calledUrl = new URL(String(fetch.mock.calls[0]![0]))
+    expect(calledUrl.origin + calledUrl.pathname).toBe('https://maps.googleapis.com/maps/api/place/details/json')
+    expect(calledUrl.searchParams.get('place_id')).toBe('fiche')
+    expect(calledUrl.searchParams.get('key')).toBe('cle')
+    expect(fetch.mock.calls[0]![1]?.signal).toBeInstanceOf(AbortSignal)
   })
 
   it.each(['REQUEST_DENIED', 'OVER_QUERY_LIMIT'])('traite le refus %s comme une panne et n’écrit que son statut', async (status) => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const fetch = vi.fn(async () => ({ status, error_message: 'clé cle-secrete refusée', result: { reviews: [review('A')] } }))
-    vi.stubGlobal('$fetch', fetch)
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ status, error_message: 'clé cle-secrete refusée', result: { reviews: [review('A')] } }), { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
     const load = createGoogleReviews(googlePlacesReader({ apiKey: 'cle-secrete', placeId: 'fiche' }), () => 0)
     expect(await load()).toEqual(UNAVAILABLE)
     await load()
@@ -148,13 +152,13 @@ describe('lecture de la fiche Google Places', () => {
 
   it('ne traite pas une fiche sans résultat comme une panne', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    vi.stubGlobal('$fetch', vi.fn(async () => ({ status: 'ZERO_RESULTS' })))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ status: 'ZERO_RESULTS' }), { status: 200 })))
     expect(await createGoogleReviews(googlePlacesReader({ apiKey: 'cle', placeId: 'fiche' }))()).toEqual(UNAVAILABLE)
     expect(log).not.toHaveBeenCalled()
   })
 })
 
-/** Le vrai gestionnaire de /api/public/reviews : seuls Google et les auto-imports de Nitro sont simulés. */
+/** Le vrai gestionnaire de /api/public/reviews via le seam Web Standard. */
 describe('réponse publique des avis', () => {
   async function callEndpoint({ enabled, answer }: { enabled?: boolean, answer: object }) {
     vi.resetModules()
@@ -164,16 +168,14 @@ describe('réponse publique des avis', () => {
       await db.insert(schema.settings).values({ key: 'site.features', value })
         .onConflictDoUpdate({ target: schema.settings.key, set: { value } })
     }
-    const fetch = vi.fn(async () => answer)
-    const setHeader = vi.fn()
-    vi.stubGlobal('$fetch', fetch)
-    vi.stubGlobal('readyDb', async () => db)
-    vi.stubGlobal('defineEventHandler', (handler: unknown) => handler)
-    vi.stubGlobal('setResponseHeader', setHeader)
-    vi.stubGlobal('useRuntimeConfig', () => ({ googlePlaces: { apiKey: 'cle', placeId: 'fiche' } }))
-    const { default: handler } = await import('../../server/api/public/reviews.get')
-    const body = await (handler as unknown as (event: object) => Promise<unknown>)({})
-    return { body, fetch, cacheControl: setHeader.mock.calls[0]![2] }
+    const fetch = vi.fn(async () => new Response(JSON.stringify(answer), { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
+    vi.stubEnv('GOOGLE_PLACES_API_KEY', 'cle')
+    vi.stubEnv('GOOGLE_PLACES_PLACE_ID', 'fiche')
+    const { handlePublicReviews } = await import('../../server/http/public')
+    const res = await handlePublicReviews({ getDb: async () => db })
+    const body = await res.json()
+    return { body, fetch, cacheControl: res.headers.get('Cache-Control') }
   }
   const answer = { status: 'OK', result: { reviews: [review('A')] } }
 

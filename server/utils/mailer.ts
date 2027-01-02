@@ -1,5 +1,6 @@
-import type { H3Event } from 'h3'
 import { Resend } from 'resend'
+import { type AppEnv, readEnv } from './env'
+import { createHttpError } from './http'
 
 export interface Mail {
   to: string
@@ -30,7 +31,7 @@ export function resendMailer(config: { apiKey: string, from: string }): Mailer {
   return {
     async send({ to, subject, html, text }) {
       const { error } = await new Resend(config.apiKey).emails.send({ from: config.from, to, subject, html, text })
-      if (error) throw createError({ statusCode: 502, statusMessage: `Envoi de l'e-mail impossible : ${error.message}` })
+      if (error) throw createHttpError(502, `Envoi de l'e-mail impossible : ${error.message}`)
       return { delivered: true }
     },
   }
@@ -39,8 +40,9 @@ export function resendMailer(config: { apiKey: string, from: string }): Mailer {
 export function outboxMailer(outbox: OutboxMail[] = devOutbox): Mailer {
   return {
     async send(mail) {
-      if (process.env.VERCEL || process.env.NODE_ENV === 'production') {
-        console.warn(`[mail] (non envoyé, NUXT_RESEND_API_KEY absente) → ${mail.to} : ${mail.subject}`)
+      const env = readEnv()
+      if (env.vercel || env.nodeEnv === 'production') {
+        console.warn(`[mail] (non envoyé, RESEND_API_KEY absente) → ${mail.to} : ${mail.subject}`)
       }
       else {
         console.info(`[mail] (non envoyé, Resend non configuré) → ${mail.to} : ${mail.subject}\n${mail.text}`)
@@ -52,16 +54,16 @@ export function outboxMailer(outbox: OutboxMail[] = devOutbox): Mailer {
   }
 }
 
-/** Resend si NUXT_RESEND_API_KEY est défini, sinon la boîte en mémoire */
-export function useMailer(): Mailer {
-  const { resend } = useRuntimeConfig()
-  return resend.apiKey ? resendMailer(resend) : outboxMailer()
+/** Resend si `RESEND_API_KEY` (ou `NUXT_RESEND_API_KEY`) est défini, sinon la boîte en mémoire */
+export function useMailer(env: AppEnv = readEnv()): Mailer {
+  return env.resend.apiKey ? resendMailer(env.resend) : outboxMailer()
 }
 
-/** Liens des e-mails publics : adresse officielle (NUXT_SITE_URL) en production, adresse de la requête ailleurs. */
-export function publicMailContext(event: H3Event): MailContext {
-  const siteUrl = process.env.VERCEL_ENV === 'production' ? getSiteConfig(event).url : undefined
-  return { mailer: useMailer(), origin: siteUrl?.replace(/\/+$/, '') || getRequestURL(event).origin }
+/** Liens des e-mails publics : adresse officielle (`SITE_URL` / `NUXT_SITE_URL`) en production, adresse de la requête ailleurs. */
+export function publicMailContext(requestOrUrl: Request | URL, env: AppEnv = readEnv(), mailer: Mailer = useMailer(env)): MailContext {
+  const requestOrigin = (requestOrUrl instanceof URL ? requestOrUrl : new URL(requestOrUrl.url)).origin
+  const origin = env.vercelEnv === 'production' ? env.siteUrl : requestOrigin
+  return { mailer, origin }
 }
 
 export function escapeHtml(text: string): string {

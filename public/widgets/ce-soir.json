@@ -8,7 +8,7 @@
     { "type": "TextBlock", "text": "${detail}", "wrap": true, "isSubtle": true }
   ],
   "actions": [
-    { "type": "Action.OpenUrl", "title": "Appeler", "url": "${phoneHref}" },
-    { "type": "Action.OpenUrl", "title": "Itinéraire", "url": "${directions}" }
+    { "type": "Action.OpenUrl", "title": "Appeler", "url": "${phoneHref}", "$when": "${phoneHref != null}" },
+    { "type": "Action.OpenUrl", "title": "Itinéraire", "url": "${directions}", "$when": "${directions != null}" }
   ]
 }

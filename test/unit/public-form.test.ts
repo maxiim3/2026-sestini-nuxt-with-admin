@@ -1,15 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { subscribeSchema } from '../../server/services/subscribers'
-import { assertRateLimit, createRateLimit, readPublicForm } from '../../server/utils/public-form'
+import { assertRequestRateLimit, createRateLimit, readPublicJsonForm } from '../../server/utils/public-form'
 
 const MINUTE = 60_000
 
 describe('garde des formulaires publics', () => {
-  beforeEach(() => {
-    vi.stubGlobal('createError', (error: object) => Object.assign(new Error('http'), error))
-    vi.stubGlobal('readBody', async (event: { body: unknown }) => event.body)
-    vi.stubGlobal('getRequestIP', (event: { ip?: string }) => event.ip)
-  })
   afterEach(() => {
     vi.unstubAllGlobals()
   })
@@ -41,15 +36,23 @@ describe('garde des formulaires publics', () => {
 
   it('répond 429 avec le même message sur chaque formulaire', () => {
     const limit = createRateLimit(1)
-    assertRateLimit({ ip: '1.2.3.4' } as never, limit)
-    expect(() => assertRateLimit({ ip: '1.2.3.4' } as never, limit)).toThrow(expect.objectContaining({
+    const req = () => new Request('https://www.mich-pizza.fr/api/public/subscribe', {
+      method: 'POST',
+      headers: { 'x-forwarded-for': '1.2.3.4, 10.0.0.1' },
+    })
+    assertRequestRateLimit(req(), limit)
+    expect(() => assertRequestRateLimit(req(), limit)).toThrow(expect.objectContaining({
       statusCode: 429,
       statusMessage: 'Trop de tentatives. Réessayez dans quelques minutes.',
     }))
   })
 
   it('lit un formulaire valide, écarte le robot et explique une erreur', async () => {
-    const read = (body: unknown) => readPublicForm({ body } as never, subscribeSchema)
+    const read = (body: unknown) => readPublicJsonForm(new Request('https://www.mich-pizza.fr/api/public/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }), subscribeSchema)
     expect(await read({ email: 'Client@exemple.fr', website: ' ' })).toMatchObject({ email: 'client@exemple.fr' })
     expect(await read({ email: 'robot@exemple.fr', website: 'https://spam.test' })).toBeNull()
     await expect(read({ email: 'non' })).rejects.toMatchObject({ statusCode: 400, statusMessage: 'Adresse e-mail invalide' })

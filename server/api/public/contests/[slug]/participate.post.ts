@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
     return { ok: true, status: 'pending_confirmation' as const, message: 'Un e-mail de confirmation vient de vous être envoyé.' }
   }
 
-  const result = await participateInContest(await readyDb(), slug, input, publicMailContext(event))
+  const result = await participateInContest(await readyDb(), slug, input, publicMailContext(getRequestURL(event)))
   if (!result.ok) throw createError({ statusCode: ERROR_STATUS[result.code], statusMessage: result.message })
 
   if (result.status === 'already_confirmed') {

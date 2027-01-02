@@ -1,8 +1,10 @@
 import type { GoogleReview, GoogleReviews } from '../../shared/types/reviews'
+import { readEnv } from '../utils/env'
 
 const CACHE_TTL_MS = 10 * 24 * 60 * 60 * 1000
 const RETRY_DELAY_MS = 5 * 60 * 1000
 const MIN_RATING = 4
+const PLACES_TIMEOUT_MS = 4000
 
 /** Refus de Google, annoncé dans une réponse HTTP 200 */
 class PlacesRefusal extends Error {}
@@ -13,12 +15,15 @@ export type ReviewsReader = () => Promise<unknown>
 export function googlePlacesReader({ apiKey, placeId }: { apiKey: string, placeId: string }): ReviewsReader {
   return async () => {
     if (!apiKey || !placeId) return []
-    const data = await $fetch<{ status?: string, result?: { reviews?: unknown } }>('https://maps.googleapis.com/maps/api/place/details/json', {
-      query: { place_id: placeId, fields: 'reviews', key: apiKey, language: 'fr' },
-      timeout: 4000,
-      // La page d'accueil attend cette réponse : pas de second essai
-      retry: 0,
-    })
+    const url = new URL('https://maps.googleapis.com/maps/api/place/details/json')
+    url.searchParams.set('place_id', placeId)
+    url.searchParams.set('fields', 'reviews')
+    url.searchParams.set('key', apiKey)
+    url.searchParams.set('language', 'fr')
+    // La page d'accueil attend cette réponse : attente courte et pas de second essai
+    const response = await fetch(url, { signal: AbortSignal.timeout(PLACES_TIMEOUT_MS) })
+    if (!response.ok) throw new PlacesRefusal(`HTTP_${response.status}`)
+    const data = await response.json() as { status?: string, result?: { reviews?: unknown } }
     if (data?.status !== 'OK' && data?.status !== 'ZERO_RESULTS') throw new PlacesRefusal(String(data?.status))
     return data.result?.reviews
   }
@@ -62,6 +67,6 @@ let siteReviews: ReturnType<typeof createGoogleReviews> | undefined
 
 /** Avis de la fiche configurée, avec un cache par instance du serveur */
 export function loadGoogleReviews(): Promise<GoogleReviews> {
-  siteReviews ??= createGoogleReviews(googlePlacesReader(useRuntimeConfig().googlePlaces))
+  siteReviews ??= createGoogleReviews(googlePlacesReader(readEnv().googlePlaces))
   return siteReviews()
 }
