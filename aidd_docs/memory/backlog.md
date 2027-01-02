@@ -1,6 +1,6 @@
 # Backlog
 
-- Tool: GitHub Issues (`maxiim3/2026-sestini-nuxt-with-admin`), reached via `gh` CLI (`docs/agents/issue-tracker.md`).
+- Tool: GitHub Issues (`maxiim3/mich-pizza-2027-astro`), reached via `gh` CLI (`docs/agents/issue-tracker.md`).
 - Authority: GitHub Issues is the sole source of truth for issues and specs; PRs are not a triage surface.
 - Relations: use GitHub native sub-issues (`--parent` / `--add-sub-issue`) and native blocking dependencies (`--blocked-by` / `--add-blocked-by`), falling back to `Part of #<n>` / `Blocked by: #<n>`.
 - Definition of Done: post a closing explanation comment before running `gh issue close <number>`.

@@ -10,7 +10,7 @@
     {
       "name": "site-demo",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "rm -rf .data/demo && mkdir -p .data/demo && NUXT_IGNORE_LOCK=1 NUXT_DB_URL=file:.data/demo/sestini.db pnpm exec nuxt dev --port 3001"],
+      "runtimeArgs": ["-c", "rm -rf .data/demo && mkdir -p .data/demo && NUXT_IGNORE_LOCK=1 NUXT_DB_URL=file:.data/demo/mich.db pnpm exec nuxt dev --port 3001"],
       "port": 3001
     }
   ]

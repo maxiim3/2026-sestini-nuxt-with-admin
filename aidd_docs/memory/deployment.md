@@ -7,7 +7,7 @@
 
 ## Environments
 
-- **Local**: `pnpm dev` with `.data/sestini.db` and in-memory `devOutbox` for magic links.
+- **Local**: `pnpm dev` with `.data/mich.db` (or legacy `.data/sestini.db` fallback) and in-memory `devOutbox` for magic links.
 - **Preview**: Vercel per-branch deployments (`preprod` and feature branches).
   Les tests sur une preview restent en lecture seule : ne rien enregistrer dans l'admin, n'envoyer aucun e-mail.
 - **Production**: Vercel from `main`, using Turso, Vercel Blob, Resend, and PostHog; public pages use ISR.

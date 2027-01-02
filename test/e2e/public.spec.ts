@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
     const getItem = Storage.prototype.getItem
     Storage.prototype.getItem = function (key: string) {
       if (key === 'mich:intro-rebrand:v2') return JSON.stringify({ views: 99 })
-      return key.startsWith('sestini:notice:') ? '1' : getItem.call(this, key)
+      return key.startsWith('mich:notice:') ? '1' : getItem.call(this, key)
     }
   })
 })
@@ -27,8 +27,12 @@ test('accueil', async ({ page }) => {
 
 test('modale de bienvenue', async ({ browser }, testInfo) => {
   const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(String(e)))
   await page.addInitScript(() => {
     localStorage.setItem('mich:intro-rebrand:v2', JSON.stringify({ views: 99 }))
+    // Une ancienne clé sestini:notice:* ne doit ni bloquer le nouveau bandeau ni provoquer d'erreur
+    localStorage.setItem('sestini:notice:legacy', '1')
   })
   await page.goto('/', { waitUntil: 'networkidle' })
   const dialog = page.getByRole('dialog')
@@ -56,6 +60,9 @@ test('modale de bienvenue', async ({ browser }, testInfo) => {
   // Fermeture persistante du bandeau
   await banner.getByRole('button', { name: 'Fermer le bandeau' }).click()
   await expect(banner).toHaveCount(0)
+  const storedKeys = await page.evaluate(() => Object.keys(localStorage))
+  expect(storedKeys.some(k => k.startsWith('mich:notice:'))).toBe(true)
+  expect(errors).toEqual([])
   await page.reload()
   await page.waitForTimeout(800)
   await expect(banner).toHaveCount(0)

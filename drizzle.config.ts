@@ -5,7 +5,7 @@ export default defineConfig({
   schema: './server/database/schema.ts',
   out: './server/database/migrations',
   dbCredentials: {
-    url: process.env.NUXT_DB_URL || 'file:.data/sestini.db',
+    url: process.env.NUXT_DB_URL || 'file:.data/mich.db',
     authToken: process.env.NUXT_DB_AUTH_TOKEN,
   },
 })

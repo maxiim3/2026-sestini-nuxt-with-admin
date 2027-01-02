@@ -4,7 +4,7 @@
 
 - SQLite / libSQL via Drizzle ORM (`drizzle-orm`) and `@libsql/client`, configured in `drizzle.config.ts` and instantiated in `server/utils/db.ts`.
 - Schema lives in `server/database/schema.ts`; SQL migrations live in `server/database/migrations/` and are bundled as Nitro `serverAssets`.
-- Production connects to Turso (`NUXT_DB_URL`, `NUXT_DB_AUTH_TOKEN`); local dev uses `.data/sestini.db`, and unconfigured Vercel falls back to an ephemeral `/tmp/sestini.db`.
+- Production connects to Turso (`NUXT_DB_URL`, `NUXT_DB_AUTH_TOKEN`); local dev uses `.data/mich.db` (falling back to `.data/sestini.db` if only the legacy file exists), and unconfigured Vercel falls back to an ephemeral `/tmp/mich.db`.
 
 ## Model
 

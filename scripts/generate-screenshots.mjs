@@ -66,7 +66,7 @@ async function shot(path, file, viewport, scale, { waitForMap = false } = {}) {
     await page.addInitScript(() => {
       const original = Storage.prototype.getItem
       Storage.prototype.getItem = function (key) {
-        return key.startsWith('sestini:notice:') ? '1' : original.call(this, key)
+        return key.startsWith('mich:notice:') ? '1' : original.call(this, key)
       }
     })
     await page.goto(base + path, { waitUntil: 'networkidle' })

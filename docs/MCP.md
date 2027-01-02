@@ -81,7 +81,7 @@ claude mcp add --transport http mich-pizza https://www.mich-pizza.fr/mcp \
   pas écraser une modification plus récente.
 - Prix : `priceEuros` dans les outils dédiés, `priceCents` dans `apply_operations`.
 
-Le skill [`.claude/skills/sestini-atelier`](../.claude/skills/sestini-atelier/SKILL.md) décrit les
+Le skill [`.claude/skills/mich-pizza`](../.claude/skills/mich-pizza/SKILL.md) décrit les
 recettes courantes pour un agent Claude Code.
 
 ## Photos

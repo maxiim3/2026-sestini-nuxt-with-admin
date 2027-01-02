@@ -22,4 +22,4 @@
 
 - Entry: `pnpm build && pnpm test:e2e` starts `.output/server/index.mjs` on `http://localhost:3456` (overridable with `E2E_PORT`).
 - Auth: E2E sets `NUXT_E2E_OUTBOX=1` so magic links appear in `/api/auth/dev-outbox` without sending real emails.
-- State: `playwright.config.ts` wipes `.data/e2e` before each run and boots against a fresh `file:.data/e2e/sestini.db` seeded automatically.
+- State: `playwright.config.ts` wipes `.data/e2e` before each run and boots against a fresh `file:.data/e2e/mich.db` seeded automatically.

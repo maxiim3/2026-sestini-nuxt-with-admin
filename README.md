@@ -1,10 +1,10 @@
-# Sestini Pizza — 2026
+# Mich Pizza
 
-Site de [Sestini Pizza](https://www.sestini-pizza.fr), camion pizza au feu de bois près de Montpellier :
+Site de [Mich Pizza](https://www.mich-pizza.fr), camion pizza au feu de bois près de Montpellier :
 site public multilingue, **atelier** (administration) et **serveur MCP** pour piloter le contenu par IA.
 
 - Cahier des charges : [`docs/CDC.md`](docs/CDC.md)
-- Serveur MCP : [`docs/MCP.md`](docs/MCP.md) · skill Claude Code : [`.claude/skills/sestini-atelier`](.claude/skills/sestini-atelier/SKILL.md)
+- Serveur MCP : [`docs/MCP.md`](docs/MCP.md) · skill Claude Code : [`.claude/skills/mich-pizza`](.claude/skills/mich-pizza/SKILL.md)
 - Guide pour les agents : [`AGENTS.md`](AGENTS.md)
 
 ## Démarrer
@@ -14,7 +14,7 @@ pnpm install
 pnpm dev            # http://localhost:3000
 ```
 
-Sans configuration, la base est un fichier SQLite local (`.data/sestini.db`), créée et remplie au
+Sans configuration, la base est un fichier SQLite local (`.data/mich.db`, ou l'ancien `.data/sestini.db` s'il est seul présent), créée et remplie au
 premier démarrage avec la carte actuelle. L'atelier est sur `/atelier` : en développement, le lien de
 connexion s'affiche à l'écran (aucun e-mail n'est envoyé).
 
@@ -40,7 +40,7 @@ Toutes facultatives : chaque service a un mode dégradé pour le développement.
 | `NUXT_DB_URL`, `NUXT_DB_AUTH_TOKEN` | Base Turso (`libsql://…`) | Fichier local ; sur Vercel, base de démo dans `/tmp` (perdue à chaque démarrage) |
 | `NUXT_SESSION_PASSWORD` | Chiffrement des sessions (≥ 32 caractères) | Générée en dev ; **obligatoire en production** |
 | `NUXT_RESEND_API_KEY` | Envoi des liens de connexion | Lien affiché dans les logs |
-| `NUXT_RESEND_FROM` | Expéditeur (domaine vérifié chez Resend) | `Sestini Pizza <atelier@sestini-pizza.fr>` |
+| `NUXT_RESEND_FROM` | Expéditeur (domaine vérifié chez Resend) | `Mich Pizza <atelier@mich-pizza.fr>` |
 | `NUXT_BLOB_TOKEN` | Vercel Blob (photos), store **public** ; `BLOB_READ_WRITE_TOKEN` (créée par Vercel) est aussi lue | Photos sur le disque, perdues sur Vercel |
 | `NUXT_PUBLIC_POSTHOG_KEY`, `NUXT_PUBLIC_POSTHOG_HOST` | Mesure d'audience (sans cookie) | Pas de mesure |
 | `NUXT_POSTHOG_PERSONAL_API_KEY`, `NUXT_POSTHOG_PROJECT_ID` | Stats dans l'atelier et via MCP | Données de démo, signalées comme telles |

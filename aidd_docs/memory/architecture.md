@@ -40,7 +40,7 @@
 
 ## Gotchas
 
-- Internal keys (`sestini:*` storage keys, `.data/sestini.db`, `package.json` name, `.claude/skills/sestini-atelier`) remain unrenamed intentionally to avoid breaking existing sessions and data.
+- Renamed in `#93`: storage keys (`mich:*`), default local DB (`.data/mich.db`, falling back to `.data/sestini.db` if only the legacy file exists), `BACKUP_FORMAT` (`mich-pizza-backup`, still accepting legacy `sestini-sauvegarde` on restore), `package.json` name (`mich-pizza-2027-astro`), and skill `.claude/skills/mich-pizza`. Existing `sestini_*` MCP tokens remain accepted.
 - Production does not run `server/database/seed.ts` automatically on populated databases; data transitions happen through `/atelier`.
 - Horloge de Paris : l'heure sautée en mars est décalée d'une heure (02:30 → 03:30) ; l'heure doublée en octobre désigne la seconde (heure d'hiver), car un champ `datetime-local` ne distingue pas les deux.
 

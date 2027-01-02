@@ -45,7 +45,7 @@ un historique : l'historique est géré par les révisions en base.
 
 ### Issue tracker
 
-Issues and specs are tracked in GitHub Issues (`maxiim3/2026-sestini-nuxt-with-admin`) via `gh`. See `docs/agents/issue-tracker.md`.
+Issues and specs are tracked in GitHub Issues (`maxiim3/mich-pizza-2027-astro`) via `gh`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

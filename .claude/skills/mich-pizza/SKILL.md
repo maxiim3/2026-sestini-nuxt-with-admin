@@ -1,6 +1,6 @@
 ---
-name: sestini-atelier
-description: Met à jour le contenu du site Mich Pizza (carte, horaires, fermetures, messages), crée ses affiches et lit l'audience, sans toucher au code.
+name: mich-pizza
+description: Met à jour le contenu du site Mich Pizza (carte, horaires, fermetures, messages du bandeau), crée ses affiches et lit l'audience, sans toucher au code.
 ---
 
 # Piloter le site Mich Pizza
