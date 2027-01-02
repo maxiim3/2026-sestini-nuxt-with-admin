@@ -33,15 +33,20 @@ test('1re visite, Passer l\'animation, CTA et absence bandeau WelcomeModal y com
   await expect(intro.locator('p:not(.sr-only)', { hasText: /Villeneuve-lès-Maguelone/ })).toBeVisible()
   await expect(intro.locator('p:not(.sr-only)', { hasText: /Réouverture début janvier/ })).toBeVisible()
 
-  // Étape 2 : carte dédiée au restaurant à Mèze
+  // Étape 2 : carte dédiée au restaurant Sestini à Mèze
   const nextStepBtn = intro.getByTestId('intro-next-meze')
   await expect(nextStepBtn).toHaveAccessibleName('Et Sestini Pizza ?')
   await nextStepBtn.click()
   await expect(intro.getByTestId('intro-meze')).toBeVisible()
-  await expect(intro.getByRole('heading', { name: 'Retrouvez-nous dans notre restaurant' })).toBeVisible()
+  await expect(intro.locator('.intro-wordmark-sestini')).toHaveClass(/intro-wordmark-sestini--in/)
+  await expect(intro.locator('.intro-wordmark-mich')).toHaveClass(/intro-wordmark-mich--out/)
+  await expect(intro.getByRole('heading', { name: 'Un restaurant à Mèze' })).toBeVisible()
+  await expect(intro.getByTestId('intro-meze')).toContainText(/Sestini vous accueille prochainement dans son restaurant à Mèze/)
   await expect(intro.getByTestId('intro-meze')).toContainText(/pâte à pizza contemporaine/)
   await expect(intro.getByTestId('intro-meze')).toContainText(/début mars 2027/)
+  await expect(intro.getByTestId('intro-meze')).toContainText(/sestini-pizza\.fr/)
   await intro.getByTestId('intro-back').click()
+  await expect(intro.locator('.intro-wordmark-mich')).toHaveClass(/intro-wordmark-mich--in/)
   await expect(intro.getByRole('heading', { name: 'Sestini Pizza devient Mich Pizza' })).toBeVisible()
 
   // Fermeture par le CTA .btn-fire
