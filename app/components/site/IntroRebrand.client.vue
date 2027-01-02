@@ -657,7 +657,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <!-- Étape 2 : Carte dédiée au restaurant de Jérémy & Valérie à Mèze -->
+          <!-- Étape 2 : Carte dédiée au restaurant à Mèze -->
           <div
             v-else
             data-testid="intro-meze"

@@ -28,15 +28,19 @@ test('1re visite, Passer l\'animation, CTA et absence bandeau WelcomeModal y com
 
   await expect(intro).toHaveAttribute('data-phase', 'settled')
   await expect(skipBtn).toHaveCount(0)
+  await expect(intro.locator('p', { hasText: /MÊMES HABITUDES/ })).toBeVisible()
   await expect(intro.getByRole('heading', { name: 'Sestini Pizza devient Mich Pizza' })).toBeVisible()
   await expect(intro.locator('p:not(.sr-only)', { hasText: /Villeneuve-lès-Maguelone/ })).toBeVisible()
   await expect(intro.locator('p:not(.sr-only)', { hasText: /Réouverture début janvier/ })).toBeVisible()
 
-  // Étape 2 : carte dédiée au restaurant de Jérémy & Valérie à Mèze
-  await intro.getByTestId('intro-next-meze').click()
+  // Étape 2 : carte dédiée au restaurant à Mèze
+  const nextStepBtn = intro.getByTestId('intro-next-meze')
+  await expect(nextStepBtn).toHaveAccessibleName('Et Sestini Pizza ?')
+  await nextStepBtn.click()
   await expect(intro.getByTestId('intro-meze')).toBeVisible()
-  await expect(intro.getByRole('heading', { name: 'Jérémy & Valérie ouvrent leur restaurant' })).toBeVisible()
-  await expect(intro.getByTestId('intro-meze')).toContainText(/fin février \/ début mars 2027/)
+  await expect(intro.getByRole('heading', { name: 'Retrouvez-nous dans notre restaurant' })).toBeVisible()
+  await expect(intro.getByTestId('intro-meze')).toContainText(/pâte à pizza contemporaine/)
+  await expect(intro.getByTestId('intro-meze')).toContainText(/début mars 2027/)
   await intro.getByTestId('intro-back').click()
   await expect(intro.getByRole('heading', { name: 'Sestini Pizza devient Mich Pizza' })).toBeVisible()
 
