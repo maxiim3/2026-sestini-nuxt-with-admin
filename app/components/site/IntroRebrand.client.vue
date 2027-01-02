@@ -397,8 +397,9 @@ onBeforeUnmount(() => {
 
         <!-- Scène centrale -->
         <div class="relative z-10 mx-auto flex w-full max-w-xl flex-col items-center text-center">
-          <!-- Logo (emblème immobile + wordmark SESTINI PIZZA -> MICH PIZZA) -->
+          <!-- Logo (emblème immobile + wordmark SESTINI PIZZA -> MICH PIZZA, étape 1 uniquement) -->
           <div
+            v-if="step === 1"
             class="intro-logo-stage flex w-full max-w-[300px] flex-col items-center sm:max-w-[340px]"
             :class="isRevealed ? 'intro-logo-stage--raised' : 'intro-logo-stage--centered'"
           >
@@ -657,23 +658,18 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <!-- Étape 2 : Carte dédiée au restaurant de Jérémy & Valérie à Mèze -->
+          <!-- Étape 2 : Carte dédiée au restaurant Sestini à Mèze -->
           <div
             v-else
             data-testid="intro-meze"
-            class="mt-5 flex w-full max-w-md flex-col items-center space-y-4 sm:mt-6"
+            class="flex w-full max-w-md flex-col items-center space-y-5"
           >
-            <div class="space-y-2">
-              <p class="eyebrow text-[#ecbc55]">
-                {{ t('intro.mezeEyebrow') }}
-              </p>
-              <h2
-                id="intro-rebrand-title"
-                class="text-balance font-cinzel text-2xl font-bold tracking-wide text-[#f9efd9] sm:text-3xl"
-              >
-                {{ t('intro.mezeTitle') }}
-              </h2>
-            </div>
+            <h2
+              id="intro-rebrand-title"
+              class="text-balance font-cinzel text-3xl font-bold tracking-[0.08em] text-[#f9efd9] sm:text-4xl"
+            >
+              {{ t('intro.mezeTitle') }}
+            </h2>
 
             <div class="w-full space-y-3 rounded-2xl border border-[#e0aa3e]/35 bg-[#141718]/80 px-6 py-5 text-center shadow-lg">
               <p class="font-medium text-[#ecbc55] sm:text-base">
@@ -684,6 +680,9 @@ onBeforeUnmount(() => {
               </p>
               <p class="pt-1 text-pretty text-sm font-semibold text-[#ecbc55] sm:text-base">
                 {{ t('intro.mezeDate') }}
+              </p>
+              <p class="text-pretty text-xs leading-relaxed text-[#f9efd9]/75 sm:text-sm">
+                {{ t('intro.mezeMore') }}
               </p>
             </div>
 
