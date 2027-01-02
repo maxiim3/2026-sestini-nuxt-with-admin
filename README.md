@@ -1,8 +1,9 @@
 # Mich Pizza
 
 Site de [Mich Pizza](https://www.mich-pizza.fr), camion pizza au feu de bois près de Montpellier :
-site public multilingue, **atelier** (administration) et **serveur MCP** pour piloter le contenu par IA.
+site public multilingue **Astro 7 + Svelte 5** et **serveur MCP** (`/mcp`, jeton Bearer unique `MICH_MCP_TOKEN`) pour piloter le contenu par IA ou CLI (`pnpm mich`).
 
+- Architecture : [`docs/adr/0004-architecture-astro-et-mcp-bearer.md`](docs/adr/0004-architecture-astro-et-mcp-bearer.md)
 - Cahier des charges : [`docs/CDC.md`](docs/CDC.md)
 - Serveur MCP : [`docs/MCP.md`](docs/MCP.md) · skill Claude Code : [`.claude/skills/mich-pizza`](.claude/skills/mich-pizza/SKILL.md)
 - Guide pour les agents : [`AGENTS.md`](AGENTS.md)
@@ -11,60 +12,53 @@ site public multilingue, **atelier** (administration) et **serveur MCP** pour pi
 
 ```bash
 pnpm install
-pnpm dev            # http://localhost:3000
+pnpm dev            # http://localhost:4321
 ```
 
-Sans configuration, la base est un fichier SQLite local (`.data/mich.db`, ou l'ancien `.data/sestini.db` s'il est seul présent), créée et remplie au
-premier démarrage avec la carte actuelle. L'atelier est sur `/atelier` : en développement, le lien de
-connexion s'affiche à l'écran (aucun e-mail n'est envoyé).
+Sans configuration, la base est un fichier SQLite local (`.data/mich.db`, repli sur `.data/sestini.db` s'il est seul présent), migrée et remplie au premier démarrage avec la carte actuelle.
+Pour activer `/mcp` et `POST /api/agent/media` en local, définissez `MICH_MCP_TOKEN` dans `.env` ou votre shell.
 
 ## Ce qu'il y a dedans
 
 | Partie | Où | Notes |
 |---|---|---|
-| Site public | `app/pages`, `app/components/site`, `app/components/menu` | FR / EN / ES / IT, SSR, design « Crema & Nero » (voir `docs/CDC.md` § 4) |
-| Atelier | `app/pages/atelier`, `app/components/admin` | Nuxt UI, connexion par lien magique |
-| Domaine | `shared/` | Planning en couches, messages programmés (bandeau), schémas Zod des opérations |
-| Base | `server/database` | Drizzle + libSQL (fichier local ou Turso) |
-| Écritures | `server/services/operations.ts` | Transactions, révisions, brouillons |
-| API | `server/api` | `public/*` (site), `admin/*` (session), `auth/*` |
-| MCP | `server/mcp`, `server/middleware/mcp-auth.ts` | Jetons personnels, brouillon par défaut |
-| PWA / SEO | `nuxt.config.ts`, `server/services/seo.ts` | Manifeste, widget, JSON-LD, `llms.txt`, OG |
+| Site public | `src/pages`, `src/components`, `src/layouts` | Astro 7 + îlots Svelte 5, FR / EN / ES / IT, SSR/ISR, design « Crema & Nero » |
+| Domaine | `shared/` | Planning en couches, bandeau, réglages typés (ADR-0002), schémas Zod |
+| Base | `server/database` | Drizzle + libSQL (fichier local ou Turso), migration `0004_drop_auth_tables` |
+| Écritures | `server/services/operations.ts` | Transactions, révisions, brouillons, confirmation en deux étapes (`confirmSensitive`) |
+| API publique | `src/pages/api/public/*`, `src/pages/api/print/*` | Site, SEO, avis, widget, newsletter, impression |
+| MCP & médias | `src/pages/mcp.ts`, `src/pages/api/agent/media.ts`, `server/mcp/` | Bearer unique `MICH_MCP_TOKEN`, 19 outils MCP, `pnpm mich` |
+| Impression | `src/pages/print/[modele].astro` | Fiches A5 / A4 / A3 prêtes pour PDF |
 
 ## Variables d'environnement
 
-Toutes facultatives : chaque service a un mode dégradé pour le développement.
-
 | Variable | Rôle | Sans elle |
 |---|---|---|
-| `NUXT_DB_URL`, `NUXT_DB_AUTH_TOKEN` | Base Turso (`libsql://…`) | Fichier local ; sur Vercel, base de démo dans `/tmp` (perdue à chaque démarrage) |
-| `NUXT_SESSION_PASSWORD` | Chiffrement des sessions (≥ 32 caractères) | Générée en dev ; **obligatoire en production** |
-| `NUXT_RESEND_API_KEY` | Envoi des liens de connexion | Lien affiché dans les logs |
-| `NUXT_RESEND_FROM` | Expéditeur (domaine vérifié chez Resend) | `Mich Pizza <atelier@mich-pizza.fr>` |
-| `NUXT_BLOB_TOKEN` | Vercel Blob (photos), store **public** ; `BLOB_READ_WRITE_TOKEN` (créée par Vercel) est aussi lue | Photos sur le disque, perdues sur Vercel |
-| `NUXT_PUBLIC_POSTHOG_KEY`, `NUXT_PUBLIC_POSTHOG_HOST` | Mesure d'audience (sans cookie) | Pas de mesure |
-| `NUXT_POSTHOG_PERSONAL_API_KEY`, `NUXT_POSTHOG_PROJECT_ID` | Stats dans l'atelier et via MCP | Données de démo, signalées comme telles |
+| `DB_URL`, `DB_AUTH_TOKEN` | Base Turso (`libsql://…`) | Fichier local ; sur Vercel, base de démo dans `/tmp` |
+| `MICH_MCP_TOKEN` | Secret Bearer unique pour `/mcp` et `POST /api/agent/media` | `/mcp` et `/api/agent/media` répondent `503` |
+| `SITE_URL`, `MICH_SITE_LIVE` | Domaine canonique et garde d'indexation (`false` par défaut) | `https://www.mich-pizza.fr` en `noindex` |
+| `RESEND_API_KEY`, `RESEND_FROM` | E-mails publics (newsletter / jeu dormant) | Boîte en mémoire (logs) |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob (photos), store **public** | Photos sur le disque local (`/media/…`) |
+| `POSTHOG_KEY`, `POSTHOG_HOST`, `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID` | Stats via MCP (`get_analytics`) | Données de démo signalées comme telles |
+| `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACES_PLACE_ID` | Avis Google Places | Liste vide sans erreur |
+| `ISR_BYPASS_TOKEN` | Secret optionnel d'invalidation ISR Vercel | Cache ISR 60 s |
+
+Les anciens alias `NUXT_*` listés dans `.env.example` restent lus en transition.
 
 ## Commandes
 
 | Commande | Rôle |
 |---|---|
-| `pnpm dev` / `pnpm build` / `pnpm preview` | Développement, build, aperçu du build |
-| `pnpm lint` / `pnpm typecheck` / `pnpm test` | Qualité (lancés par la CI) |
-| `pnpm db:generate` | Nouvelle migration après un changement de `server/database/schema.ts` |
-| `pnpm assets:brand` | Régénère icônes PWA et images de partage depuis le logo |
-| `pnpm assets:screenshots` | Captures du manifeste PWA (site lancé, `BASE_URL`) |
-
-## Flux Git et versions
-
-- `main` = production, `preprod` = préproduction, travail sur `feat/*`, `fix/*`, `chore/*` → PR vers `preprod`.
-- Commits [conventionnels](https://www.conventionalcommits.org/fr/) vérifiés par commitlint (husky).
-- **release-please** prépare sur `main` une PR de version avec `CHANGELOG.md` ; la fusionner crée le tag
-  et la release GitHub. Versions `0.x` jusqu'à la bascule du domaine (`1.0.0`).
+| `pnpm dev` / `pnpm build` / `pnpm preview` | Développement, build, aperçu |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | ESLint, `astro check`, Vitest |
+| `pnpm test:e2e` / `pnpm test:budgets` | Playwright (public + CLI/MCP + 404 admin) et budgets de taille |
+| `pnpm mich` | Client CLI du serveur MCP |
+| `pnpm db:generate` | Nouvelle migration après changement de `server/database/schema.ts` |
+| `pnpm assets:brand` / `pnpm assets:screenshots` | Icônes PWA, OG et captures du manifeste |
 
 ## Déploiement (Vercel)
 
-1. Importer le dépôt dans Vercel (preset Nuxt détecté).
-2. Renseigner au minimum `NUXT_SESSION_PASSWORD`, puis `NUXT_DB_URL` / `NUXT_DB_AUTH_TOKEN` (Turso).
-3. Les migrations s'appliquent au démarrage ; une base vide est remplie avec la carte actuelle.
-4. Chaque branche a son URL de prévisualisation ; `main` part en production.
+1. Passer le **Framework Preset** Vercel de `Nuxt.js` à **`Astro`**.
+2. Renseigner `MICH_MCP_TOKEN`, `DB_URL`, `DB_AUTH_TOKEN`, `BLOB_READ_WRITE_TOKEN`.
+3. Les migrations (y compris `0004_drop_auth_tables`) s'appliquent automatiquement au premier démarrage.
+4. Basculer `MICH_SITE_LIVE=true` uniquement au lancement officiel.

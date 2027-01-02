@@ -20,10 +20,10 @@ export interface ChangesetView {
   changes: ChangeDiff[]
 }
 
-/** Relecture d'un brouillon : avant/après, raison d'une validation humaine, blocage éventuel */
+/** Relecture d'un brouillon : avant/après, raison d'une confirmation requise, blocage éventuel */
 export interface DraftReview {
   changes: ChangeDiff[]
-  needsHuman: string[]
+  needsConfirmation: string[]
   /** Pourquoi ce brouillon ne peut plus être publié (périmé, fiche disparue…) */
   blocked: string | null
 }
@@ -51,11 +51,11 @@ export async function loadChangesets(db: Database, status: ChangesetStatus, limi
 /** Relit un brouillon. L'aperçu répète les écritures dans une transaction : SQLite n'en admet qu'une à la fois */
 export async function reviewDraft(db: Database, id: string, actor: Actor): Promise<DraftReview> {
   try {
-    const { changes, needsHuman, stale } = await previewChangeset(db, id, actor)
-    return { changes, needsHuman, blocked: stale }
+    const { changes, needsConfirmation, stale } = await previewChangeset(db, id, actor)
+    return { changes, needsConfirmation, blocked: stale }
   }
   catch (error) {
-    return { changes: [], needsHuman: [], blocked: messageOf(error) }
+    return { changes: [], needsConfirmation: [], blocked: messageOf(error) }
   }
 }
 

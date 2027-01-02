@@ -85,7 +85,7 @@ describe('undo_change', () => {
 
   it('par défaut un agent propose l’annulation, périmée si la fiche change avant validation', async () => {
     const { changesetId } = await commit('Prix', { op: 'update', entity: 'pizza', id: 'la-margherita', data: { priceCents: 1200 } })
-    const call = await mcpClient(db, ['read', 'write'])
+    const call = await mcpClient(db)
     const { data } = await call('undo-change', { changesetId })
     expect(data).toMatchObject({ status: 'draft', changes: [expect.objectContaining({ name: 'La Margherita' })] })
     await commit('Entre-temps', { op: 'update', entity: 'pizza', id: 'la-margherita', data: { priceCents: 1300 } })

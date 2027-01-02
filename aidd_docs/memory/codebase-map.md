@@ -2,14 +2,13 @@
 
 Only what the folder names do not say.
 
-- Every catalog, schedule, message and settings write, from HTTP or MCP, goes through `server/services/operations.ts`.
-- `server/plugins/database.ts` runs pending migrations on boot; an empty database is seeded by `server/database/seed.ts`.
-- `app/composables/useSite.ts` loads the one public snapshot shared by all pages; `useSiteSettings()` (brand, contact, features) and `useClosure()` derive from it.
-- `shared/domain/settings.ts` : un nouveau réglage s'ajoute dans sa table `FIELDS`, sans Zod car le site public charge ce module. Lire avec `loadSettings` ; `loadStoredSettings` (valeurs brutes) est réservé à la sauvegarde.
-- `shared/schemas.ts` holds the operation schemas used by the admin, the API and MCP; `shared/domain/` holds pure logic.
-- `shared/domain/dates.ts` est la seule horloge Europe/Paris : conversions `datetime-local` ↔ UTC, changements d'heure, formatage français des instants. Ne jamais lire un horodatage naïf avec `new Date()`.
-- `app/middleware/contest.global.ts` and `runtimeConfig.public.features.contest` keep the archived contest code switched off.
-- `specialHours()` (`shared/domain/schedule.ts`) calcule les écarts à la semaine type ; `server/services/seo.ts` les publie dans le JSON-LD de l'entreprise et de chaque lieu. Un lieu ponctuel reçoit une fiche datée temporaire. L'heure de fermeture n'est jamais publiée.
-- `server/utils/public-form.ts` : limite par IP et champ piège, à utiliser pour tout nouveau formulaire public.
-- `server/routes/appeler.get.ts` is the call redirect used by the PWA shortcut and widget.
-- The shoot photos removed from the site (`public/images/neon/`) exist only in commit `712b91a`. Only branch feat/redesign-homepage-neon holds it: keep the branch or tag the commit.
+- Every catalog, schedule, message, and settings write goes through `server/services/operations.ts` (transactions, revisions, stale-draft detection, `needsConfirmation` / `confirmSensitive`).
+- `server/utils/db-ready.ts` bundles migrations via `import.meta.glob` and runs pending migrations + empty-DB seed on first database access.
+- `server/utils/mcp-auth.ts` verifies `Authorization: Bearer <MICH_MCP_TOKEN>` in constant time (SHA-256 + `timingSafeEqual`).
+- `server/mcp/server.ts` registers all 19 tools from `server/mcp/tools/` for `src/pages/mcp.ts`.
+- `src/middleware.ts` delegates security headers, `MICH_SITE_LIVE` noindex guard, `no-store` headers, 301 legacy redirects, and `FEATURES_CONTEST` 404 guard to `server/utils/site-guard.ts`.
+- `shared/domain/settings.ts` defines site settings without Zod (`docs/adr/0002-reglages-types.md`). `shared/schemas.ts` holds Zod operation schemas.
+- `shared/domain/dates.ts` is the sole Europe/Paris clock.
+- `server/utils/public-form.ts` holds per-IP rate limiting and honeypot parsing for public JSON forms.
+- `server/utils/storage.ts` writes uploaded media to Vercel Blob (when configured) or local `.data/uploads` served by `src/pages/media/[...path].ts`.
+- `server/services/backup.ts` (with `backup-sheets.ts` and `server/utils/xlsx.ts`) powers JSON/Excel backup export and import logic.

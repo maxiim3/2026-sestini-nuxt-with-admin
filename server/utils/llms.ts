@@ -1,4 +1,3 @@
-import type { H3Event } from 'h3'
 import type { Locale } from '../../shared/domain/constants'
 import { LLMS_TXT_DISABLED, NOINDEX_ROBOTS_HEADER } from '../../shared/domain/indexation'
 import { loadPublicSnapshot } from '../services/catalog'
@@ -22,19 +21,4 @@ export async function buildLlmsResponse(
   const snap = await loadPublicSnapshot(await getDb())
   headers.set('Cache-Control', 'public, max-age=0, s-maxage=600')
   return new Response(llmsTxt(snap, env.siteUrl || origin, locale), { status: 200, headers })
-}
-
-/** Adaptateur H3 conservé jusqu'au retrait de Nuxt (#96). */
-export async function sendLlmsTxt(event: H3Event, locale: Locale) {
-  setResponseHeader(event, 'Content-Type', 'text/plain; charset=utf-8')
-  const siteConfig = getSiteConfig(event)
-  const env = readEnv()
-  if (!env.siteLive || !siteConfig.indexable) {
-    setResponseHeader(event, 'Cache-Control', 'no-store')
-    setResponseHeader(event, 'X-Robots-Tag', NOINDEX_ROBOTS_HEADER)
-    return LLMS_TXT_DISABLED
-  }
-  const snap = await loadPublicSnapshot(await readyDb())
-  setResponseHeader(event, 'Cache-Control', 'public, max-age=0, s-maxage=600')
-  return llmsTxt(snap, siteConfig.url ?? getRequestURL(event).origin, locale)
 }

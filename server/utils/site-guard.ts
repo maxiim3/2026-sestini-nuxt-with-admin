@@ -32,6 +32,7 @@ const NO_STORE_PREFIXES = [
   '/print',
   '/api/agent',
   '/api/admin',
+  '/api/auth',
   '/api/print',
   '/api/public/contests',
   '/atelier',

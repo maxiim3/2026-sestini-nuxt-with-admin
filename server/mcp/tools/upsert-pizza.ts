@@ -4,6 +4,7 @@ import { slugify } from '../../../shared/domain/text'
 import { translationsSchema, type Operation } from '../../../shared/schemas'
 import { loadAdminMenus } from '../../services/admin'
 import { loadPizzas } from '../../services/catalog'
+import { defineTool, mcpWrite, publishFlag, strictInput } from '../../utils/mcp-tools'
 
 type I18n = Record<string, Record<string, string>>
 
@@ -14,7 +15,7 @@ function mergeTranslations(before: unknown, patch: Partial<I18n>): I18n {
   return out
 }
 
-export default defineMcpTool({
+export default defineTool({
   name: 'upsert_pizza',
   description: `Crée ou modifie une pizza, et peut l'ajouter à une carte (par défaut la carte active).
 - Modifier : idOrSlug + les seuls champs à changer. Tout champ omis est conservé (ingrédients et allergènes compris) ; avant / apres / extraAllergens remplacent la liste entière quand ils sont fournis ; i18n est fusionné langue par langue.
@@ -35,7 +36,7 @@ export default defineMcpTool({
     }).optional(),
     publish: z.boolean().default(false).describe(publishFlag.describe),
   }),
-  handler: async input => mcpCall('upsert_pizza', input, 'write', async (ctx) => {
+  handler: async (input, ctx) => {
     const pizzas = await loadPizzas(ctx.db)
     const key = input.idOrSlug ?? slugify(input.name ?? '')
     const existing = pizzas.find(p => p.id === key || p.slug === key)
@@ -76,5 +77,5 @@ export default defineMcpTool({
     }
     if (!ops.length) throw new Error('Aucun champ à modifier.')
     return mcpWrite(ctx, `${existing ? 'Modification' : 'Création'} de la pizza ${input.name ?? existing?.name}`, ops, input.publish)
-  }),
+  },
 })

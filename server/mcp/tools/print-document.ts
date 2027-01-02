@@ -9,6 +9,7 @@ import {
   PRINT_THEMES,
   printPath,
 } from '../../../shared/domain/print'
+import { defineTool, strictInput } from '../../utils/mcp-tools'
 
 const PDF_HOWTO = [
   'La page est au format exact (@page) : un navigateur headless produit le PDF tel quel,',
@@ -18,7 +19,7 @@ const PDF_HOWTO = [
   'Un humain ouvre l\'URL et clique « Imprimer / Enregistrer en PDF ».',
 ].join(' ')
 
-export default defineMcpTool({
+export default defineTool({
   name: 'get_print_document',
   description: [
     'Atelier d\'impression : renvoie l\'URL d\'un document imprimable (PDF A5/A4/A3) généré à partir des données réelles du site :',
@@ -38,8 +39,7 @@ export default defineMcpTool({
     params: z.record(z.string(), z.string()).optional().describe('Paramètres propres au modèle, ex. { exception: "<id>" } ou { from: "2026-11-02", to: "2026-11-10", message: "<id>" }'),
   }),
   annotations: { readOnlyHint: true },
-  handler: async input => mcpCall('get_print_document', input, 'read', async () => {
-    const origin = getRequestURL(useEvent()).origin
+  handler: async (input, { origin }) => {
     if (!input.model) {
       return {
         models: Object.values(PRINT_MODEL_SPECS).map(spec => ({
@@ -78,7 +78,6 @@ export default defineMcpTool({
         ? `Format inhabituel pour ce modèle (conseillés : ${spec.formats.join(', ')}).`
         : undefined,
       pdf: PDF_HOWTO,
-      adminUrl: `${origin}/atelier/impression`,
     }
-  }),
+  },
 })

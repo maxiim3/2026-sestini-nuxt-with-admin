@@ -15,9 +15,11 @@ export interface Actor {
   type: s.ActorType
   id: string | null
   label: string
-  /** Rôle de la personne qui écrit, ou à qui appartient le jeton */
-  role?: (typeof s.users.$inferSelect)['role']
+  /** Rôle de l'acteur qui écrit */
+  role?: 'owner' | 'editor'
 }
+
+const isAgentActor = (actor: Actor) => actor.type === 'mcp' || actor.type === 'token'
 
 type Row = Record<string, unknown> & { id: string }
 
@@ -42,10 +44,10 @@ export class OperationError extends Error {
   }
 }
 
-/** Changement sensible demandé par un agent : seul un humain connecté à l'atelier peut le publier */
-export class HumanApprovalError extends OperationError {
+/** Changement sensible demandé par un agent : exige une confirmation explicite en deux étapes */
+export class ConfirmationRequiredError extends OperationError {
   constructor(public readonly reasons: string[]) {
-    super(`validation humaine requise, ce changement ${reasons.join(' ; ')}. À publier depuis l'atelier, page Brouillons.`)
+    super(`confirmation explicite requise : ce changement ${reasons.join(' ; ')}. Relisez le brouillon avec preview_operations puis appelez decide_draft avec action: "publish" et confirmSensitive: true (ou pnpm mich drafts publish <id> --confirm).`)
   }
 }
 
@@ -310,7 +312,7 @@ async function restoreRevision(ctx: Context, rev: typeof s.revisions.$inferSelec
       await ctx.tx.delete(table).where(eq(table.id, rev.entityId))
       await record(ctx, entity, rev.entityId, 'delete', rev.after, null)
     }
-    ctx.log.at(-1)!.withdrawn = rev.authorType === 'token'
+    ctx.log.at(-1)!.withdrawn = rev.authorType === 'token' || rev.authorType === 'mcp'
     return
   }
 
@@ -348,13 +350,13 @@ function parseOperations(rawOps: unknown[]): Operation[] {
 interface RunResult {
   created: Record<string, string>
   log: Change[]
-  /** Pourquoi un humain doit valider ; vide quand c'est lui qui écrit */
-  needsHuman: string[]
+  /** Raisons exigeant une confirmation explicite ; vide pour un acteur humain direct */
+  needsConfirmation: string[]
 }
 interface RunOptions {
   changesetId?: string | null
   message?: string | null
-  /** Dire si un humain doit valider, même quand c'est lui qui relit */
+  /** Évaluer les règles de sensibilité même quand c'est un acteur humain qui relit */
   judge?: boolean
 }
 
@@ -362,7 +364,7 @@ interface RunOptions {
 async function run(tx: Tx, ops: Operation[], actor: Actor, options: RunOptions = {}): Promise<RunResult> {
   const ctx: Context = { tx, actor, changesetId: options.changesetId ?? null, message: options.message ?? null, refs: new Map(), log: [] }
   const created: Record<string, string> = {}
-  const allergens = actor.type === 'token' || options.judge ? await loadAllergens(tx) : null
+  const allergens = isAgentActor(actor) || options.judge ? await loadAllergens(tx) : null
   for (const [i, op] of ops.entries()) {
     try {
       await applyOne(ctx, op, created)
@@ -371,14 +373,19 @@ async function run(tx: Tx, ops: Operation[], actor: Actor, options: RunOptions =
       throw new OperationError(readable(error), i)
     }
   }
-  return { created, log: ctx.log, needsHuman: allergens ? await humanReasons(tx, ctx.log, allergens) : [] }
+  return { created, log: ctx.log, needsConfirmation: allergens ? await humanReasons(tx, ctx.log, allergens) : [] }
 }
 
 /** Dernier contrôle avant validation de la transaction : lever ici annule tout */
-async function toResult(tx: Tx, { created, log, needsHuman }: RunResult, actor: Actor): Promise<ApplyResult> {
+async function toResult(
+  tx: Tx,
+  { created, log, needsConfirmation }: RunResult,
+  actor: Actor,
+  options: { confirmSensitive?: boolean } = {},
+): Promise<ApplyResult> {
   if (actor.type !== 'system' && actor.role !== 'owner' && log.some(c => c.entity === 'setting')) throw new OwnerOnlyError()
-  if (needsHuman.length) throw new HumanApprovalError(needsHuman)
-  return { revisions: log.length, created, ...(actor.type === 'token' ? { changes: diffChanges(log, await loadNames(tx)) } : {}) }
+  if (needsConfirmation.length && !options.confirmSensitive) throw new ConfirmationRequiredError(needsConfirmation)
+  return { revisions: log.length, created, ...(isAgentActor(actor) ? { changes: diffChanges(log, await loadNames(tx)) } : {}) }
 }
 
 /** Exécute `fn` dans une transaction toujours annulée : la base reste intacte */
@@ -415,21 +422,21 @@ const resolveOps = async (source: OperationSource, tx: Tx) => typeof source === 
 
 /** Crée un brouillon, après une répétition complète : un brouillon enregistré est publiable en l'état */
 export async function proposeChangeset(db: Database, title: string, source: OperationSource, actor: Actor) {
-  const { rawOps, base, changes, needsHuman } = await rehearse(db, async (tx) => {
+  const { rawOps, base, changes, needsConfirmation } = await rehearse(db, async (tx) => {
     const rawOps = await resolveOps(source, tx)
-    const { log, needsHuman } = await run(tx, parseOperations(rawOps), actor)
-    return { rawOps, needsHuman, base: baseOf(log), changes: diffChanges(log, await loadNames(tx)) }
+    const { log, needsConfirmation } = await run(tx, parseOperations(rawOps), actor)
+    return { rawOps, needsConfirmation, base: baseOf(log), changes: diffChanges(log, await loadNames(tx)) }
   })
   const [changeset] = await db.insert(s.changesets).values({ ...changesetValues(title, rawOps, actor), base }).returning()
-  return { ...changeset!, changes, needsHuman }
+  return { ...changeset!, changes, needsConfirmation }
 }
 
 /** Avant/après de chaque fiche, sans rien écrire */
 export async function previewOperations(db: Database, rawOps: unknown[], actor: Actor) {
   const ops = parseOperations(rawOps)
   return rehearse(db, async (tx) => {
-    const { log, needsHuman } = await run(tx, ops, actor)
-    return { needsHuman, changes: diffChanges(log, await loadNames(tx)) }
+    const { log, needsConfirmation } = await run(tx, ops, actor)
+    return { needsConfirmation, changes: diffChanges(log, await loadNames(tx)) }
   })
 }
 
@@ -458,12 +465,12 @@ async function staleReason(tx: Tx, saved: Record<string, string> | null, log: Ch
 export async function previewChangeset(db: Database, id: string, actor: Actor) {
   const changeset = await findDraft(db, id)
   return rehearse(db, async (tx) => {
-    const { log, needsHuman } = await run(tx, parseOperations(changeset.operations), actor, { judge: true })
-    return { title: changeset.title, needsHuman, stale: await staleReason(tx, changeset.base, log), changes: diffChanges(log, await loadNames(tx)) }
+    const { log, needsConfirmation } = await run(tx, parseOperations(changeset.operations), actor, { judge: true })
+    return { title: changeset.title, needsConfirmation, stale: await staleReason(tx, changeset.base, log), changes: diffChanges(log, await loadNames(tx)) }
   })
 }
 
-export async function publishChangeset(db: Database, id: string, actor: Actor) {
+export async function publishChangeset(db: Database, id: string, actor: Actor, options: { confirmSensitive?: boolean } = {}) {
   try {
     return await db.transaction(async (tx) => {
       const changeset = await findDraft(tx, id)
@@ -472,12 +479,12 @@ export async function publishChangeset(db: Database, id: string, actor: Actor) {
       if (stale) throw new OperationError(stale)
       await tx.update(s.changesets).set({ status: 'published', decidedAt: new Date().toISOString(), decidedBy: actor.label, error: null })
         .where(eq(s.changesets.id, id))
-      return toResult(tx, result, actor)
+      return toResult(tx, result, actor, { confirmSensitive: options.confirmSensitive === true })
     })
   }
   catch (error) {
-    // Un brouillon qui attend un humain ou un propriétaire n'est pas en erreur
-    if (error instanceof HumanApprovalError || error instanceof OwnerOnlyError) throw error
+    // Un brouillon qui attend une confirmation explicite ou un propriétaire n'est pas en erreur
+    if (error instanceof ConfirmationRequiredError || error instanceof OwnerOnlyError) throw error
     await db.update(s.changesets).set({ error: error instanceof Error ? error.message : String(error) })
       .where(isDraft(id))
     throw error

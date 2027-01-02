@@ -1,9 +1,10 @@
-import { z } from 'zod'
-import { loadRevisions } from '../../services/admin'
 import { desc, eq } from 'drizzle-orm'
+import { z } from 'zod'
 import * as s from '../../database/schema'
+import { loadRevisions } from '../../services/admin'
+import { defineTool, strictInput } from '../../utils/mcp-tools'
 
-export default defineMcpTool({
+export default defineTool({
   name: 'get_history',
   description: 'Historique des modifications (révisions avec état avant/après, auteur) et brouillons. Les filtres se cumulent. Pour annuler un changement entier, préférez undo_change. Une révision peut être restaurée avec apply_operations { op: "restoreRevision", revisionId }.',
   inputSchema: strictInput({
@@ -14,8 +15,8 @@ export default defineMcpTool({
     drafts: z.enum(['draft', 'published', 'discarded']).optional().describe('Lister les brouillons de ce statut plutôt que les révisions'),
   }),
   annotations: { readOnlyHint: true },
-  handler: async input => mcpCall('get_history', input, 'read', async ({ db }) => {
+  handler: async (input, { db }) => {
     if (input.drafts) return db.select().from(s.changesets).where(eq(s.changesets.status, input.drafts)).orderBy(desc(s.changesets.createdAt)).limit(input.limit)
     return loadRevisions(db, input)
-  }),
+  },
 })

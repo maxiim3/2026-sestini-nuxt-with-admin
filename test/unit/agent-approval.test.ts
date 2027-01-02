@@ -1,11 +1,11 @@
 import { eq } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import * as schema from '../../server/database/schema'
-import { applyOperations, commitOperations, proposeChangeset, type Actor } from '../../server/services/operations'
+import { applyOperations, commitOperations, proposeChangeset, publishChangeset, type Actor } from '../../server/services/operations'
 import { freshDb, mcpClient, type TestDb } from './helpers/mcp'
 
+const agent: Actor = { type: 'mcp', id: null, label: 'owner', role: 'owner' }
 const human: Actor = { type: 'user', id: null, label: 'Maxime', role: 'owner' }
-const agent: Actor = { type: 'token', id: 't', label: 'IA', role: 'owner' }
 let db: TestDb
 let call: Awaited<ReturnType<typeof mcpClient>>
 beforeEach(async () => {
@@ -22,7 +22,7 @@ const activeMenu = async () => {
   return { id: menu!.id, items }
 }
 
-describe('un agent avec la portée publish publie seul les changements courants', () => {
+describe('le propriétaire MCP publie seul les changements courants', () => {
   it.each([
     ['un prix', { op: 'update', entity: 'pizza', id: 'la-margherita', data: { priceCents: 1200 } }],
     ['une fermeture', { op: 'create', entity: 'scheduleException', data: { kind: 'closed', startsOn: '2027-01-04', endsOn: '2027-01-05' } }],
@@ -39,7 +39,7 @@ describe('un agent avec la portée publish publie seul les changements courants'
   })
 })
 
-describe('un humain doit valider les changements sensibles', () => {
+describe('confirmation explicite requise pour les changements sensibles', () => {
   const cases: [string, () => Promise<unknown[]> | unknown[], RegExp][] = [
     ['mentions légales', () => [{ op: 'setSetting', key: 'site.contact', value: { siret: '91242225000099' } }], /contact/],
     ['téléphone', () => [{ op: 'setSetting', key: 'site.contact', value: { phone: '0611223344' } }], /contact/],
@@ -65,20 +65,23 @@ describe('un humain doit valider les changements sensibles', () => {
     const before = (await db.select().from(schema.revisions)).length
     const res = await publish(...await build())
     expect(res.data, res.text).toMatchObject({ status: 'draft' })
-    expect(res.data.needsHuman.join(' ')).toMatch(reason)
+    expect(res.data.needsConfirmation.join(' ')).toMatch(reason)
     expect(await db.select().from(schema.revisions)).toHaveLength(before)
   })
 
-  it.each(cases)('%s : decide_draft refusé à l’agent, accepté pour un humain', async (_, build, reason) => {
+  it.each(cases)('%s : decide_draft refusé sans confirmSensitive, accepté avec confirmSensitive: true', async (_, build, reason) => {
     const draft = await proposeChangeset(db, 'Sensible', await build(), agent)
-    const res = await call('drafts', { changesetId: draft.id, action: 'publish' })
-    expect(res.ok).toBe(false)
-    expect(res.text).toMatch(/validation humaine/)
-    expect(res.text).toMatch(reason)
+    const refused = await call('drafts', { changesetId: draft.id, action: 'publish' })
+    expect(refused.ok).toBe(false)
+    expect(refused.text).toMatch(/confirmSensitive|--confirm/)
+    expect(refused.text).toMatch(reason)
     const [row] = await db.select().from(schema.changesets).where(eq(schema.changesets.id, draft.id))
     expect(row).toMatchObject({ status: 'draft', error: null })
-    const { publishChangeset } = await import('../../server/services/operations')
-    await publishChangeset(db, draft.id, human)
+
+    const published = await call('drafts', { changesetId: draft.id, action: 'publish', confirmSensitive: true })
+    expect(published.ok, published.text).toBe(true)
+    const [done] = await db.select().from(schema.changesets).where(eq(schema.changesets.id, draft.id))
+    expect(done).toMatchObject({ status: 'published' })
   })
 
   it('la restauration d’une révision ne contourne pas la règle', async () => {
@@ -90,13 +93,16 @@ describe('un humain doit valider les changements sensibles', () => {
 
   it('la règle vit dans le moteur d’écriture, pas seulement dans les outils', async () => {
     const op = { op: 'setSetting', key: 'site.brand', value: { name: 'Autre' } }
-    await expect(applyOperations(db, [op], agent)).rejects.toThrow(/validation humaine/)
-    await expect(commitOperations(db, 'x', [op], agent)).rejects.toThrow(/validation humaine/)
-    await commitOperations(db, 'x', [op], human)
+    await expect(applyOperations(db, [op], agent)).rejects.toThrow(/confirmSensitive|confirmation/)
+    await expect(commitOperations(db, 'x', [op], agent)).rejects.toThrow(/confirmSensitive|confirmation/)
+
+    const draft = await proposeChangeset(db, 'Marque', [op], agent)
+    await expect(publishChangeset(db, draft.id, agent)).rejects.toThrow(/confirmSensitive|confirmation/)
+    await expect(publishChangeset(db, draft.id, agent, { confirmSensitive: true })).resolves.toMatchObject({ revisions: 1 })
   })
 
-  it('l’aperçu annonce la validation humaine', async () => {
+  it('l’aperçu annonce needsConfirmation', async () => {
     const { data } = await call('preview-operations', { operations: [{ op: 'archive', entity: 'pizza', id: 'la-margherita' }] })
-    expect(data.needsHuman).toHaveLength(1)
+    expect(data.needsConfirmation).toHaveLength(1)
   })
 })

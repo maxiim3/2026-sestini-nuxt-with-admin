@@ -5,11 +5,11 @@ import { translated, type Translations } from '../../shared/domain/i18n'
 
 /**
  * Textes et formats des documents imprimables. Les pages /print n'utilisent
- * pas @nuxtjs/i18n (langue choisie par paramètre) : les textes sont ici, dans
+ * Les fiches imprimables ne passent pas par le routeur de pages (langue choisie par paramètre) : les textes sont ici, dans
  * les quatre langues, en reprenant les libellés du site.
  */
 
-/** Libellés repris des fichiers de traduction du site (non importables ici : @nuxtjs/i18n les compile) */
+/** Libellés repris des fichiers de traduction du site */
 const SITE = {
   fr: {
     brand: {

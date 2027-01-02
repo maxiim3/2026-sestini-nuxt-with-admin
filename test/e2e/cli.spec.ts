@@ -3,52 +3,98 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { createToken, loginOwner } from './helpers'
 
 test.describe.configure({ mode: 'serial' })
 
+const TOKEN = process.env.MICH_MCP_TOKEN || 'e2e-owner-bearer-token-0123456789abcdef0123456789'
 // PNG 1 × 1 valide
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+const EXPECTED_TOOLS = [
+  'site_overview',
+  'get_menu',
+  'search_catalog',
+  'get_schedule',
+  'list_modal_messages',
+  'get_history',
+  'get_settings',
+  'list_media',
+  'export_backup',
+  'get_analytics',
+  'get_print_document',
+  'set_pizza_du_moment',
+  'upsert_pizza',
+  'add_schedule_exception',
+  'schedule_modal_message',
+  'apply_operations',
+  'preview_operations',
+  'undo_change',
+  'decide_draft',
+]
 
-let owner = ''
-let writer = ''
-let reader = ''
 let dir = ''
 let url = ''
 
-test.beforeAll(async ({ browser, request, baseURL }) => {
-  const page = await browser.newPage({ baseURL })
-  await loginOwner(page, request)
-  owner = await createToken(page, ['read', 'write', 'publish'])
-  writer = await createToken(page, ['read', 'write'])
-  reader = await createToken(page, ['read'])
-  await page.close()
+test.beforeAll(async ({ baseURL }) => {
   dir = await mkdtemp(join(tmpdir(), 'mich-cli-'))
   url = `${baseURL}/mcp`
 })
 
-/** Lance la vraie commande dans un processus séparé ; vérifie au passage qu'aucun jeton ne s'affiche */
-async function mich(args: string[], { token = owner, stdin = '', env = {} }: { token?: string, stdin?: string, env?: Record<string, string> } = {}) {
+/** Lance la vraie commande dans un processus séparé ; vérifie qu'aucun secret ne fuite */
+async function mich(args: string[], { token = TOKEN, stdin = '', env = {} }: { token?: string, stdin?: string, env?: Record<string, string> } = {}) {
   const result = await new Promise<{ code: number, out: string, err: string }>((resolve) => {
-    const child = execFile(process.execPath, ['scripts/mich.mjs', ...args], { env: { PATH: process.env.PATH, MICH_MCP_URL: url, MICH_MCP_TOKEN: token, ...env } as NodeJS.ProcessEnv }, (error, out, err) => {
+    const child = execFile(process.execPath, ['scripts/mich.mjs', ...args], {
+      env: { PATH: process.env.PATH, MICH_MCP_URL: url, MICH_MCP_TOKEN: token, ...env } as NodeJS.ProcessEnv,
+    }, (error, out, err) => {
       resolve({ code: error ? Number(error.code) : 0, out, err })
     })
     child.stdin!.end(stdin)
   })
-  for (const secret of [owner, writer, reader]) expect(result.out + result.err).not.toContain(secret)
+  expect(result.out + result.err).not.toContain(TOKEN)
   return result
 }
+
 const json = async (args: string[], options?: Parameters<typeof mich>[1]) => {
   const { code, out, err } = await mich([...args, '--json'], options)
   expect(code, err).toBe(0)
   return JSON.parse(out)
 }
+
 const price = (priceCents: number) => JSON.stringify([{ op: 'update', entity: 'pizza', id: 'la-margherita', data: { priceCents } }])
 
-test('lit : status, tools, call, preview', async () => {
+test('routes admin/atelier retirées (404 + no-store) et auth Bearer sur toutes les méthodes', async ({ request }) => {
+  for (const path of ['/atelier', '/atelier/brouillons', '/api/admin/overview', '/api/admin/tokens', '/api/auth/magic-link']) {
+    const res = await request.get(path)
+    expect(res.status(), path).toBe(404)
+    expect(res.headers()['cache-control'], path).toBe('no-store')
+  }
+
+  for (const method of ['get', 'post', 'delete'] as const) {
+    const res = await request[method]('/mcp')
+    expect(res.status(), `${method.toUpperCase()} /mcp`).toBe(401)
+    expect(res.headers()['www-authenticate']).toBe('Bearer realm="mich-pizza-mcp"')
+    expect(res.headers()['cache-control']).toBe('no-store')
+    expect(await res.text()).not.toContain(TOKEN)
+  }
+
+  for (const method of ['get', 'post'] as const) {
+    const res = await request[method]('/api/agent/media')
+    expect(res.status(), `${method.toUpperCase()} /api/agent/media`).toBe(401)
+    expect(res.headers()['www-authenticate']).toBe('Bearer realm="mich-pizza-mcp"')
+    expect(res.headers()['cache-control']).toBe('no-store')
+    expect(await res.text()).not.toContain(TOKEN)
+  }
+})
+
+test('lit : status, tools (19 outils), call, preview (arg, @file, stdin)', async () => {
   expect((await mich(['status'])).out).toMatch(/Mich Pizza[\s\S]*Ce soir[\s\S]*Brouillons/)
-  expect((await json(['status'])).access.canPublish).toBe(true)
-  expect((await json(['tools'])).map((t: { name: string }) => t.name)).toContain('undo_change')
+  const status = await json(['status'])
+  expect(status.access).toMatchObject({ label: 'owner', role: 'owner', canPublish: true })
+  expect(status.urls.drafts).toBeUndefined()
+
+  const tools = (await json(['tools'])).map((t: { name: string }) => t.name)
+  expect(tools).toHaveLength(19)
+  for (const expected of EXPECTED_TOOLS) expect(tools).toContain(expected)
+
   expect(await json(['call', 'search_catalog', '{"kind":"pizza","query":"margherita"}'])).toBeTruthy()
 
   const file = join(dir, 'ops.json')
@@ -60,32 +106,47 @@ test('lit : status, tools, call, preview', async () => {
   }
 })
 
-test('écrit : brouillon, relecture, publication, annulation, rejet', async () => {
+test('écrit : brouillon courant → publish → undo --publish ; sensible (exit 3) → refus sans --confirm → --confirm → discard', async () => {
   const draft = await json(['call', 'upsert_pizza', '{"idOrSlug":"la-margherita","priceEuros":14.75}'])
   expect(draft.status).toBe('draft')
   expect((await mich(['drafts'])).out).toContain(draft.changesetId)
   expect((await mich(['drafts', 'show', draft.changesetId])).out).toMatch(/→ 14,75/)
 
-  const refused = await mich(['drafts', 'publish', draft.changesetId], { token: writer })
-  expect(refused).toMatchObject({ code: 1, err: expect.stringMatching(/publish/) })
   expect((await mich(['drafts', 'publish', draft.changesetId])).code).toBe(0)
-
   expect((await json(['undo', draft.changesetId, '--publish'])).status).toBe('published')
 
-  const sensitive = await mich(['call', 'apply_operations', '-', '--json'], {
-    stdin: JSON.stringify({ title: 'Société', publish: true, operations: [{ op: 'setSetting', key: 'site.contact', value: { company: 'EI CLI' } }] }),
+  // Changement sensible 1 : refus sans --confirm, publication avec --confirm, puis annulation
+  const sensitive1 = await mich(['call', 'apply_operations', '-', '--json'], {
+    stdin: JSON.stringify({ title: 'Société CLI', publish: true, operations: [{ op: 'setSetting', key: 'site.contact', value: { company: 'EI CLI Confirmée' } }] }),
   })
-  expect(sensitive.code).toBe(3)
-  const { changesetId } = JSON.parse(sensitive.out)
-  expect(await mich(['drafts', 'publish', changesetId])).toMatchObject({ code: 1, err: expect.stringMatching(/validation humaine/) })
-  expect((await mich(['drafts', 'discard', changesetId])).code).toBe(0)
-  expect((await json(['drafts', 'list'])).map((d: { changesetId: string }) => d.changesetId)).not.toContain(changesetId)
+  expect(sensitive1.code).toBe(3)
+  const { changesetId: id1, needsConfirmation } = JSON.parse(sensitive1.out)
+  expect(needsConfirmation.join(' ')).toMatch(/mentions légales|contact/)
+  expect((await mich(['drafts', 'show', id1])).out).toMatch(/Confirmation explicite requise/)
+  expect(await mich(['drafts', 'publish', id1])).toMatchObject({ code: 1, err: expect.stringMatching(/confirmSensitive|--confirm/) })
+  expect((await mich(['drafts', 'publish', id1, '--confirm'])).code).toBe(0)
+  expect((await json(['call', 'get_settings']))['site.contact'].company).toBe('EI CLI Confirmée')
+
+  // Annuler une modification de réglage sensible reste en brouillon jusqu'à --confirm
+  const undoSensitive = await mich(['undo', id1, '--publish', '--json'])
+  expect(undoSensitive.code).toBe(3)
+  const undoId = JSON.parse(undoSensitive.out).changesetId
+  expect((await mich(['drafts', 'publish', undoId, '--confirm'])).code).toBe(0)
+
+  // Changement sensible 2 : rejet via discard
+  const sensitive2 = await mich(['call', 'apply_operations', '-', '--json'], {
+    stdin: JSON.stringify({ title: 'Société rejetée', publish: true, operations: [{ op: 'setSetting', key: 'site.contact', value: { company: 'EI Rejetée' } }] }),
+  })
+  expect(sensitive2.code).toBe(3)
+  const { changesetId: id2 } = JSON.parse(sensitive2.out)
+  expect((await mich(['drafts', 'discard', id2])).code).toBe(0)
+  expect((await json(['drafts', 'list'])).map((d: { changesetId: string }) => d.changesetId)).not.toContain(id2)
 })
 
 test('importe une photo, puis l’associe à une pizza par les opérations', async ({ request }) => {
   const photo = join(dir, 'pizza.png')
   await writeFile(photo, PNG)
-  const media = await json(['media', 'add', photo, '--alt', 'Une pizza', '--tags', 'pizza,test'], { token: writer })
+  const media = await json(['media', 'add', photo, '--alt', 'Une pizza', '--tags', 'pizza,test'])
   expect(media).toMatchObject({ alt: 'Une pizza', contentType: 'image/png', tags: ['pizza', 'test'] })
   expect(await (await request.get(media.url)).body()).toEqual(PNG)
 
@@ -99,7 +160,7 @@ test('importe une photo, puis l’associe à une pizza par les opérations', asy
   const heavy = join(dir, 'lourd.png')
   await writeFile(heavy, Buffer.concat([PNG, Buffer.alloc(8 * 1024 * 1024)]))
   expect(await mich(['media', 'add', heavy])).toMatchObject({ code: 1, err: expect.stringMatching(/trop lourde/) })
-  expect(await mich(['media', 'add', photo], { token: reader })).toMatchObject({ code: 1, err: expect.stringMatching(/write/) })
+  expect(await mich(['media', 'add', photo], { token: `mich_${'x'.repeat(43)}` })).toMatchObject({ code: 1, err: expect.stringMatching(/Jeton refusé/) })
   expect((await request.post('/api/agent/media', { multipart: { file: { name: 'x.png', mimeType: 'image/png', buffer: PNG } } })).status()).toBe(401)
 })
 
@@ -118,7 +179,7 @@ test('échoue clairement, sans jamais afficher de jeton', async () => {
   expect(await mich(['status'], { token: `mich_${'x'.repeat(43)}` })).toMatchObject({ code: 1, err: expect.stringMatching(/Jeton refusé/) })
   expect(await mich(['status'], { env: { MICH_MCP_URL: 'http://127.0.0.1:9/mcp' } })).toMatchObject({ code: 1, err: expect.stringMatching(/injoignable/) })
   expect(await mich(['status'], { env: { MICH_MCP_URL: 'http://exemple.test/mcp' } })).toMatchObject({ code: 2, err: expect.stringMatching(/https/) })
-  for (const args of [[], ['inconnue'], ['call', 'x', '{'], ['drafts', 'show'], ['status', '--token', owner], ['status', '--publish'], [owner]]) {
+  for (const args of [[], ['inconnue'], ['call', 'x', '{'], ['drafts', 'show'], ['status', '--token', TOKEN], ['status', '--publish'], ['status', '--confirm'], [TOKEN]]) {
     expect((await mich(args)).code, args[0]).toBe(2)
   }
   expect((await mich(['call', 'outil_inconnu'])).code).toBe(1)
