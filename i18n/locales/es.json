@@ -291,22 +291,22 @@
     "menu": "La carta"
   },
   "intro": {
-    "eyebrow": "NUEVO NOMBRE · MISMO HORNO DE LEÑA",
+    "eyebrow": "NUEVO NOMBRE · MISMAS COSTUMBRES",
     "title": "Sestini Pizza pasa a llamarse Mich Pizza",
     "block1": "Encuentra tus pizzas favoritas de siempre, en tus ubicaciones de siempre.",
     "block2": "Único cambio en Villeneuve-lès-Maguelone: ahora los martes y sábados (cerrado domingos y lunes).",
     "block3": "Reapertura a principios de enero — ¡qué ganas de volver a veros!",
-    "nextStep": "¿Y Jérémy y Valérie?",
-    "mezeEyebrow": "PRÓXIMAMENTE EN MÈZE",
-    "mezeTitle": "Jérémy y Valérie abren su restaurante",
-    "mezeLead": "Una nueva dirección italiana en Mèze",
-    "mezeText": "Encuentra a Jérémy y Valérie en el local, con pasta fresca casera y una nueva masa de pizza tradicional.",
-    "mezeDate": "Apertura prevista a finales de febrero / principios de marzo de 2027.",
+    "nextStep": "¿Y Sestini Pizza?",
+    "mezeTitle": "Sestini",
+    "mezeLead": "Sestini te da próximamente la bienvenida a su restaurante en Mèze:",
+    "mezeText": "pasta fresca casera y una nueva masa de pizza contemporánea.",
+    "mezeDate": "Apertura prevista a principios de marzo de 2027.",
+    "mezeMore": "Más información próximamente en sestini-pizza.fr.",
     "back": "Volver",
     "cta": "Descubrir Mich Pizza",
     "skip": "Saltar la animación",
     "close": "Cerrar el anuncio",
-    "srSummary": "Nuevo nombre, mismo horno de leña. Sestini Pizza pasa a llamarse Mich Pizza. Encuentra tus pizzas favoritas de siempre, en tus ubicaciones de siempre. Único cambio en Villeneuve-lès-Maguelone: ahora los martes y sábados (cerrado domingos y lunes). Reapertura a principios de enero — ¡qué ganas de volver a veros! Próximamente en Mèze: Jérémy y Valérie abren su restaurante italiano (pasta fresca casera y pizzas tradicionales) a finales de febrero / principios de marzo de 2027."
+    "srSummary": "Nuevo nombre, mismas costumbres. Sestini Pizza pasa a llamarse Mich Pizza. Encuentra tus pizzas favoritas de siempre, en tus ubicaciones de siempre. Único cambio en Villeneuve-lès-Maguelone: ahora los martes y sábados (cerrado domingos y lunes). Reapertura a principios de enero — ¡qué ganas de volver a veros! Sestini te da próximamente la bienvenida a su restaurante en Mèze: pasta fresca casera y una nueva masa de pizza contemporánea. Apertura prevista a principios de marzo de 2027. Más información próximamente en sestini-pizza.fr."
   },
   "newsletter": {
     "title": "Siga las novedades del camión",

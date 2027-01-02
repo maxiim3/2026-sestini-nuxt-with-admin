@@ -291,22 +291,22 @@
     "menu": "La Carte"
   },
   "intro": {
-    "eyebrow": "NOUVEAU NOM · MÊME FEU DE BOIS",
+    "eyebrow": "NOUVEAU NOM · MÊMES HABITUDES",
     "title": "Sestini Pizza devient Mich Pizza",
     "block1": "Retrouvez vos pizzas préférées habituelles, à vos emplacements habituels.",
     "block2": "Seul changement à Villeneuve-lès-Maguelone : désormais le mardi et le samedi (fermé le dimanche et le lundi).",
     "block3": "Réouverture début janvier — on a hâte de vous retrouver !",
-    "nextStep": "Et Jérémy & Valérie ?",
-    "mezeEyebrow": "PROCHAINEMENT À MÈZE",
-    "mezeTitle": "Jérémy & Valérie ouvrent leur restaurant",
-    "mezeLead": "Une nouvelle adresse italienne à Mèze",
-    "mezeText": "Retrouvez Jérémy & Valérie sur place, avec des pâtes fraîches maison et une toute nouvelle pâte à pizza traditionnelle.",
-    "mezeDate": "Ouverture prévue fin février / début mars 2027.",
+    "nextStep": "Et Sestini Pizza ?",
+    "mezeTitle": "Sestini",
+    "mezeLead": "Sestini vous accueille prochainement dans son restaurant à Mèze :",
+    "mezeText": "des pâtes fraîches maison et une toute nouvelle pâte à pizza contemporaine.",
+    "mezeDate": "Ouverture prévue début mars 2027.",
+    "mezeMore": "Plus d'infos prochainement sur sestini-pizza.fr.",
     "back": "Retour",
     "cta": "Découvrir Mich Pizza",
     "skip": "Passer l'animation",
     "close": "Fermer l'annonce",
-    "srSummary": "Nouveau nom, même feu de bois. Sestini Pizza devient Mich Pizza. Retrouvez vos pizzas préférées habituelles, à vos emplacements habituels. Seul changement à Villeneuve-lès-Maguelone : désormais le mardi et le samedi (fermé le dimanche et le lundi). Réouverture début janvier — on a hâte de vous retrouver ! Prochainement à Mèze : Jérémy & Valérie ouvrent leur restaurant italien (pâtes fraîches maison et pizzas traditionnelles) fin février / début mars 2027."
+    "srSummary": "Nouveau nom, mêmes habitudes. Sestini Pizza devient Mich Pizza. Retrouvez vos pizzas préférées habituelles, à vos emplacements habituels. Seul changement à Villeneuve-lès-Maguelone : désormais le mardi et le samedi (fermé le dimanche et le lundi). Réouverture début janvier — on a hâte de vous retrouver ! Sestini vous accueille prochainement dans son restaurant à Mèze : des pâtes fraîches maison et une toute nouvelle pâte à pizza contemporaine. Ouverture prévue début mars 2027. Plus d'infos prochainement sur sestini-pizza.fr."
   },
   "newsletter": {
     "title": "Suivre les actualités du camion",
