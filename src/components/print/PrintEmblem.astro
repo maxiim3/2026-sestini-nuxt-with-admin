@@ -1,0 +1,20 @@
+---
+import emblemSvg from '../../../public/brand/emblem.svg?raw'
+import type { PrintTheme } from '../../../shared/domain/print'
+
+interface Props {
+  theme: PrintTheme
+  class?: string
+}
+
+const { theme, class: className = '' } = Astro.props
+const svg = (() => {
+  if (theme === 'sombre') return emblemSvg
+  const flameStart = emblemSvg.indexOf('#E0AA3E')
+  return (emblemSvg.slice(0, flameStart).replaceAll('#F9F0DC', '#23211F') + emblemSvg.slice(flameStart))
+    .replaceAll('#444444', '#A9A49B')
+    .replaceAll('#303636', '#FCF7EE')
+})()
+---
+
+<span class:list={['pr-svg', className]} aria-hidden="true" set:html={svg} />

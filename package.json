@@ -34,7 +34,10 @@
     "assets:screenshots": "node scripts/generate-screenshots.mjs",
     "check:vue": "node scripts/check-vue-rules.mjs",
     "mich": "node scripts/mich.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:astro": "playwright test -c playwright.astro.config.ts",
+    "test:budgets:astro": "node scripts/check-astro-budgets.mjs",
+    "test:lighthouse:astro": "node scripts/check-astro-lighthouse.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

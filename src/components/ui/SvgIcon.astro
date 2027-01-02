@@ -1,0 +1,36 @@
+---
+import { ICONS, SOCIAL_ICONS, type IconName, type SocialIconName } from '../../lib/icons'
+
+interface Props {
+  name: IconName | SocialIconName
+  class?: string
+  social?: boolean
+}
+
+const { name, class: className = 'size-5', social = false } = Astro.props
+const body = social
+  ? SOCIAL_ICONS[name as SocialIconName]
+  : ICONS[name as IconName]
+---
+
+{social ? (
+  <svg
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    class={className}
+    set:html={body}
+  />
+) : (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    class={className}
+    set:html={body}
+  />
+)}

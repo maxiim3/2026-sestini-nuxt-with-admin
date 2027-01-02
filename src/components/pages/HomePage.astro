@@ -1,0 +1,526 @@
+---
+import { GOOGLE_REVIEW_URL, LANGUAGE_TAGS, type Locale } from '../../../shared/domain/constants'
+import { loadGoogleReviews } from '../../../server/services/reviews'
+import { restaurantJsonLd } from '../../../server/services/seo'
+import { directionsUrl } from '../../lib/format'
+import { formatAgo, getLocalizedSchedule, routePath, t } from '../../lib/i18n'
+import { buildSeoMeta } from '../../lib/seo'
+import type { PublicSiteContext } from '../../lib/site-data'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import NewsletterForm from '../islands/NewsletterForm.svelte'
+import ProdActionButton from '../ui/ProdActionButton.astro'
+import ProdSectionTitle from '../ui/ProdSectionTitle.astro'
+import SvgIcon from '../ui/SvgIcon.astro'
+import TonightBanner from '../ui/TonightBanner.astro'
+
+interface Props {
+  ctx: PublicSiteContext
+  locale: Locale
+}
+
+const { ctx, locale } = Astro.props
+const pathname = routePath('home', locale)
+const { closure, nextOpening, regularDays } = getLocalizedSchedule(ctx.snapshot, locale)
+
+const closedDayNames = (ctx.snapshot.typicalWeek.closedWeekdays ?? []).map(w => t(locale, `days.regular.${w}`))
+const closedDaysText = closedDayNames.length
+  ? t(locale, 'tonight.closedOn', { days: new Intl.ListFormat(LANGUAGE_TAGS[locale]).format(closedDayNames) })
+  : ''
+
+const reviewsResult = ctx.features.reviews ? await loadGoogleReviews() : { reviews: [], source: 'unavailable' as const }
+const reviews = reviewsResult.reviews
+
+const seo = buildSeoMeta({
+  siteUrl: ctx.siteUrl,
+  brandName: ctx.brand.name,
+  locale,
+  pathname,
+  routeKey: 'home',
+  title: t(locale, 'home.seoTitle', { brand: ctx.brand.name }),
+  description: t(locale, 'home.seoDescription'),
+  og: 'home',
+  jsonLd: [restaurantJsonLd(ctx.snapshot, ctx.siteUrl)],
+})
+
+const steps = [
+  { key: 'choose', icon: 'utensils' as const },
+  { key: 'order', icon: 'phone' as const },
+  { key: 'collect', icon: 'map-pin' as const },
+]
+
+const promises = [
+  { key: 'dough', icon: 'wheat' as const },
+  { key: 'fire', icon: 'flame' as const },
+  { key: 'produce', icon: 'salad' as const },
+]
+
+const newsletterLabels = {
+  title: t(locale, 'newsletter.title'),
+  text: t(locale, 'newsletter.text'),
+  label: t(locale, 'newsletter.label'),
+  placeholder: t(locale, 'newsletter.placeholder'),
+  sending: t(locale, 'newsletter.sending'),
+  submit: t(locale, 'newsletter.submit'),
+  success: t(locale, 'newsletter.success'),
+  error: t(locale, 'newsletter.error'),
+}
+---
+
+<BaseLayout ctx={ctx} locale={locale} pathname={pathname} seo={seo} preloadHero>
+  <!-- Hero : opacité 1 immédiate pour LCP instantané -->
+  <section class="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-prod-base-100 px-4 pb-14 pt-24 text-prod-primary md:pt-28">
+    <picture class="pointer-events-none absolute inset-0 size-full">
+      <source
+        type="image/avif"
+        srcset="/images/accueil-four-640.avif 640w, /images/accueil-four-1024.avif 1024w, /images/accueil-four-1600.avif 1600w"
+        sizes="100vw"
+      />
+      <source
+        type="image/webp"
+        srcset="/images/accueil-four-640.webp 640w, /images/accueil-four-1024.webp 1024w, /images/accueil-four-1600.webp 1600w"
+        sizes="100vw"
+      />
+      <img
+        src="/images/accueil-four.jpg"
+        alt=""
+        width="2000"
+        height="1335"
+        fetchpriority="high"
+        decoding="async"
+        class="size-full object-cover object-[65%_60%] opacity-50 md:object-center"
+      />
+    </picture>
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-gradient-to-b from-prod-base-100/75 via-prod-base-100/45 to-prod-base-100/95"
+    />
+
+    <div class="prod-hero-settle relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-6 text-center md:gap-8">
+      <img
+        src="/brand/logo.svg"
+        alt={ctx.brand.name}
+        width="320"
+        height="152"
+        decoding="async"
+        class="h-auto w-48 sm:w-64 md:w-80"
+      />
+
+      <h1 class="font-cinzel text-2xl font-semibold uppercase tracking-wide text-prod-primary sm:text-3xl md:text-4xl">
+        {t(locale, 'home.heroTitle')}
+      </h1>
+
+      <p class="max-w-xl text-base text-prod-primary/95 sm:text-lg">
+        {t(locale, 'home.heroLead')}
+      </p>
+
+      <TonightBanner ctx={ctx} locale={locale} placement="hero" showCityLink />
+
+      <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+        {!closure && (
+          <ProdActionButton
+            href={ctx.contact.phoneHref}
+            locale={locale}
+            variant="primary"
+            icon="phone"
+            track="call_clicked"
+            placement="hero"
+          >
+            {t(locale, 'nav.call')}
+            <br />
+            {ctx.contact.phone}
+          </ProdActionButton>
+        )}
+
+        <ProdActionButton
+          href="#ce-soir"
+          locale={locale}
+          variant="secondary"
+          icon="map-pin"
+          track="home_where_clicked"
+          placement="hero"
+        >
+          {closure ? (
+            <>
+              {t(locale, 'home.locations.top')}
+              <br />
+              {t(locale, 'home.locations.bottom')}
+            </>
+          ) : (
+            <>
+              {t(locale, 'home.findTonight.top')}
+              <br />
+              {t(locale, 'home.findTonight.bottom')}
+            </>
+          )}
+        </ProdActionButton>
+
+        <ProdActionButton
+          href="/la-carte"
+          locale={locale}
+          variant="secondary"
+          icon="utensils"
+          track="home_menu_clicked"
+          placement="hero"
+        >
+          {t(locale, 'nav.seeMenu.top')}
+          <br />
+          {t(locale, 'nav.seeMenu.bottom')}
+        </ProdActionButton>
+      </div>
+    </div>
+  </section>
+
+  <!-- Où nous trouver ce soir -->
+  <section
+    id="ce-soir"
+    aria-labelledby="ce-soir-title"
+    class="cv-auto scroll-mt-20 bg-prod-primary px-4 py-16 text-prod-primary-content md:py-24"
+  >
+    <div class="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
+      <ProdSectionTitle id="ce-soir-title" light>
+        {t(locale, 'home.whereTitle')}
+      </ProdSectionTitle>
+
+      <p class="mx-4 text-center text-base md:text-lg">
+        {t(locale, 'home.takeaway')}
+      </p>
+
+      {closure ? (
+        <div class="[--focus-ring:var(--color-coconut-300)] w-full max-w-2xl border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-6 text-center text-prod-primary">
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#e0aa3e]">
+            {t(locale, 'tonight.closure')}
+          </p>
+          <p class="mt-2 font-cinzel text-xl font-bold uppercase text-coconut-200 md:text-2xl">
+            {closure.title}
+          </p>
+          {closure.note && (
+            <p class="mt-2 text-sm text-prod-primary/90 md:text-base">{closure.note}</p>
+          )}
+          {nextOpening && (
+            <div class="mt-5 border-t border-[#f9efd9]/15 pt-4">
+              <p class="text-xs font-semibold uppercase tracking-wide text-[#e0aa3e]">
+                {t(locale, 'tonight.reopening')}
+              </p>
+              <p class="mt-1 font-cinzel text-lg font-bold uppercase text-prod-primary md:text-xl">
+                {nextOpening.label} ·{' '}
+                <a href={`/${nextOpening.citySlug}`} class="underline-offset-4 hover:underline">
+                  {nextOpening.city}
+                </a>
+              </p>
+              <p class="mt-1 text-sm text-prod-primary/90 md:text-base">
+                {nextOpening.location.name ? `${nextOpening.location.name} · ` : ''}
+                {nextOpening.location.address} · {t(locale, 'tonight.fromStart', { time: nextOpening.openingLabel })}
+              </p>
+            </div>
+          )}
+        </div>
+      ) : nextOpening ? (
+        <div class="w-full">
+          <p class="text-sm font-semibold uppercase text-prod-accent">
+            {nextOpening.label}
+          </p>
+          <p class="font-cinzel text-xl font-bold uppercase md:text-2xl">
+            <a href={`/${nextOpening.citySlug}`} class="underline-offset-4 hover:underline">
+              {nextOpening.city}
+            </a>
+          </p>
+          <ul class="mt-4 border-y border-neutral-800 py-3 text-center text-base uppercase md:text-lg">
+            {nextOpening.location.name && <li>{nextOpening.location.name}</li>}
+            <li>{nextOpening.location.address}</li>
+            <li>{nextOpening.location.zip} {nextOpening.city}</li>
+            <li class="font-semibold text-prod-accent">
+              {t(locale, 'tonight.fromStart', { time: nextOpening.openingLabel })}
+            </li>
+          </ul>
+        </div>
+      ) : null}
+
+      {!closure && (
+        <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+          <ProdActionButton
+            href={ctx.contact.phoneHref}
+            locale={locale}
+            variant="primary"
+            icon="phone"
+            track="call_clicked"
+            placement="ce-soir"
+          >
+            {t(locale, 'nav.call')}
+            <br />
+            {ctx.contact.phone}
+          </ProdActionButton>
+
+          {nextOpening && (
+            <ProdActionButton
+              href={directionsUrl(nextOpening.location)}
+              locale={locale}
+              variant="secondary"
+              icon="navigation"
+              track="home_directions_clicked"
+              placement="ce-soir"
+              city={nextOpening.city}
+              external
+            >
+              {t(locale, 'tonight.itinerary')}
+              <br />
+              Google Maps
+            </ProdActionButton>
+          )}
+        </div>
+      )}
+
+      <div class="w-full">
+        <p class="text-center text-2xs sm:text-xs">{t(locale, 'home.weekLocations')}</p>
+        <ul class="mt-4 flex flex-wrap items-stretch justify-center gap-3">
+          {regularDays.map((item) => {
+            const highlight = !closure && nextOpening?.weekday === item.weekday
+            return (
+              <li>
+                <a
+                  href={`/${item.citySlug}`}
+                  class:list={[
+                    'flex h-full w-36 select-none flex-col items-center justify-center rounded-lg border border-prod-base-100 px-3 py-2 transition-colors hover:bg-prod-base-200 hover:text-prod-primary',
+                    highlight && 'bg-prod-base-100 text-prod-primary',
+                  ]}
+                  data-track="home_planning_day_clicked"
+                  data-track-placement="ce-soir"
+                >
+                  <span class="text-sm font-semibold uppercase md:text-base">{item.dayName}</span>
+                  <span class="text-xs">{item.city}</span>
+                  <span class="text-xs font-semibold">{t(locale, 'tonight.fromStart', { time: item.openingLabel })}</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+        {closedDaysText && (
+          <p class="mt-3 text-center text-2xs sm:text-xs">{closedDaysText}</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Comment commander -->
+  <section
+    aria-labelledby="commander-title"
+    class="cv-auto bg-prod-base-100 px-4 py-16 text-prod-primary md:py-24"
+  >
+    <div class="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
+      <ProdSectionTitle id="commander-title">
+        {t(locale, 'home.steps.title')}
+      </ProdSectionTitle>
+
+      <ol class="grid w-full gap-4 md:grid-cols-3">
+        {steps.map((step, index) => (
+          <li
+            class="prod-fade-up flex flex-col items-center gap-3 rounded-lg border border-prod-primary/80 p-6 text-center"
+            style={`animation-delay: ${index * 80}ms`}
+          >
+            <span aria-hidden="true" class="grid size-11 place-items-center rounded-full bg-prod-primary text-prod-primary-content">
+              <SvgIcon name={step.icon} class="size-6" />
+            </span>
+            <h3 class="font-cinzel text-base font-semibold uppercase md:text-lg">
+              {index + 1}. {t(locale, `home.steps.${step.key}.title`)}
+            </h3>
+            <p class="text-sm text-prod-primary/90 md:text-base">
+              {t(locale, `home.steps.${step.key}.text`)}
+            </p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+        {!closure && (
+          <ProdActionButton
+            href={ctx.contact.phoneHref}
+            locale={locale}
+            variant="primary"
+            icon="phone"
+            track="call_clicked"
+            placement="comment-commander"
+          >
+            {t(locale, 'nav.call')}
+            <br />
+            {ctx.contact.phone}
+          </ProdActionButton>
+        )}
+
+        <ProdActionButton
+          href="/la-carte"
+          locale={locale}
+          variant="secondary"
+          icon="utensils"
+          track="home_menu_clicked"
+          placement="comment-commander"
+        >
+          {t(locale, 'nav.seeMenu.top')}
+          <br />
+          {t(locale, 'nav.seeMenu.bottom')}
+        </ProdActionButton>
+      </div>
+    </div>
+  </section>
+
+  <!-- Avis Google -->
+  {reviews.length > 0 && (
+    <section
+      aria-labelledby="avis-title"
+      class="cv-auto overflow-hidden bg-prod-primary py-12 font-inter text-prod-primary-content shadow-inner shadow-prod-base-300/60"
+    >
+      <div class="mx-auto mb-6 max-w-4xl px-4">
+        <ProdSectionTitle id="avis-title" light>
+          {t(locale, 'home.reviews.title')}
+        </ProdSectionTitle>
+      </div>
+
+      <div class="flex snap-x snap-mandatory items-center justify-start gap-8 overflow-x-auto px-6 pb-4 xs:gap-12 xs:px-12">
+        {reviews.map((review) => {
+          const age = locale === 'fr' || !review.time ? review.relative_time_description : formatAgo(review.time * 1000, locale)
+          return (
+            <article class="mx-auto flex shrink-0 grow-0 basis-[88vw] snap-center flex-col justify-between gap-4 rounded-md border border-prod-base-300/70 bg-white/60 px-4 py-6 shadow-lg shadow-prod-base-300/40 xs:h-80 xs:basis-[32rem] xs:px-6 xs:py-7">
+              <header class="flex w-full flex-col items-center justify-between gap-3 xs:flex-row xs:gap-6">
+                <div class="flex flex-col items-center gap-3 xs:flex-row">
+                  {review.profile_photo_url ? (
+                    <img
+                      src={review.profile_photo_url}
+                      alt=""
+                      width="64"
+                      height="64"
+                      loading="lazy"
+                      decoding="async"
+                      class="size-16 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div aria-hidden="true" class="grid size-16 place-items-center rounded-full bg-prod-base-300/20 font-cinzel text-lg font-bold text-prod-base-100">
+                      {review.author_name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <div class="text-center xs:text-left">
+                    <p class="text-lg font-bold text-woodsmoke-950 xs:text-xl">{review.author_name}</p>
+                    <p class="text-sm font-light text-woodsmoke-700 xs:text-base">{age}</p>
+                  </div>
+                </div>
+                <span class="flex items-center gap-1" aria-label={t(locale, 'home.reviews.rating', { rating: review.rating })}>
+                  {[1, 2, 3, 4, 5].map(i => (
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      class:list={['size-5', i <= review.rating ? 'text-coconut-600' : 'text-woodsmoke-300']}
+                      fill={i <= review.rating ? 'currentColor' : 'none'}
+                      stroke={i <= review.rating ? 'none' : 'currentColor'}
+                      stroke-width={i <= review.rating ? undefined : '1.8'}
+                    >
+                      <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+                    </svg>
+                  ))}
+                </span>
+              </header>
+              <div class="flex flex-1 flex-col justify-between gap-3 text-sm xs:text-base">
+                <p class="line-clamp-4 leading-relaxed text-prod-primary-content/95">{review.text}</p>
+                <div>
+                  <a
+                    href={review.author_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center rounded border border-prod-base-100/45 px-3 py-1 text-xs font-medium text-prod-base-100 hover:bg-prod-base-100 hover:text-prod-primary"
+                  >
+                    {t(locale, 'home.reviews.see')}
+                  </a>
+                </div>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+
+      <div class="mt-6 flex justify-center px-4">
+        <a
+          href={GOOGLE_REVIEW_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-prod-base-100/45 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary-content transition hover:bg-prod-base-100 hover:text-prod-primary sm:text-sm"
+        >
+          <SvgIcon name="message-square-heart" class="size-4 shrink-0" />
+          <span>{t(locale, 'home.reviews.leave')}</span>
+        </a>
+      </div>
+    </section>
+  )}
+
+  <!-- Pourquoi Mich Pizza -->
+  <section
+    aria-labelledby="pourquoi-title"
+    class="cv-auto bg-prod-base-100 px-4 py-16 text-prod-primary md:py-24"
+  >
+    <div class="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
+      <ProdSectionTitle id="pourquoi-title">
+        {t(locale, 'home.why.title')}
+      </ProdSectionTitle>
+
+      <ul class="grid w-full gap-10 md:grid-cols-3 md:gap-6">
+        {promises.map((item, index) => (
+          <li
+            class="prod-fade-up flex flex-col items-center gap-3"
+            style={`animation-delay: ${index * 80}ms`}
+          >
+            <SvgIcon name={item.icon} class="size-10 text-coconut-300" />
+            <h3 class="font-cinzel text-base font-semibold uppercase md:text-lg">
+              {t(locale, `home.why.${item.key}.title`)}
+            </h3>
+            <p class="max-w-xs text-sm text-prod-primary/90 md:text-base">
+              {t(locale, `home.why.${item.key}.text`)}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- CTA final + Newsletter paresseuse -->
+  <section
+    aria-labelledby="envie-title"
+    class="cv-auto bg-prod-primary px-4 py-16 text-prod-primary-content md:py-24"
+  >
+    <div class="mx-auto flex max-w-4xl flex-col items-center gap-8 text-center">
+      <ProdSectionTitle id="envie-title" light>
+        {closure ? t(locale, 'home.cta.closedTitle') : t(locale, 'home.cta.title')}
+      </ProdSectionTitle>
+
+      {!closure && (
+        <p class="mx-4 text-center text-base md:text-lg">{t(locale, 'home.cta.text')}</p>
+      )}
+
+      <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+        {!closure && (
+          <ProdActionButton
+            href={ctx.contact.phoneHref}
+            locale={locale}
+            variant="primary"
+            icon="phone"
+            track="call_clicked"
+            placement="pied-de-page-accueil"
+          >
+            {t(locale, 'nav.call')}
+            <br />
+            {ctx.contact.phone}
+          </ProdActionButton>
+        )}
+
+        <ProdActionButton
+          href="/nous-trouver"
+          locale={locale}
+          variant="secondary"
+          icon="map-pin"
+          track="home_where_clicked"
+          placement="pied-de-page-accueil"
+        >
+          {t(locale, 'nav.where.top')}
+          <br />
+          {t(locale, 'nav.where.bottom')}
+        </ProdActionButton>
+      </div>
+
+      <NewsletterForm client:visible locale={locale} labels={newsletterLabels} />
+    </div>
+  </section>
+</BaseLayout>

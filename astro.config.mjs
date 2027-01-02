@@ -11,6 +11,9 @@ export default defineConfig({
   srcDir: './src',
   site: resolveSiteUrl(process.env),
   output: 'server',
+  build: {
+    inlineStylesheets: 'always',
+  },
   adapter: isVercel
     ? vercel({
         isr: {

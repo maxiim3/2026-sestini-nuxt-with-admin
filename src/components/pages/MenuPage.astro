@@ -1,0 +1,115 @@
+---
+import type { Locale } from '../../../shared/domain/constants'
+import { menuJsonLd, restaurantJsonLd } from '../../../server/services/seo'
+import { formatPrice, routePath, t, tr } from '../../lib/i18n'
+import { buildSeoMeta } from '../../lib/seo'
+import { toPizzaCardDto, type PublicSiteContext } from '../../lib/site-data'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import MenuFilter from '../islands/MenuFilter.svelte'
+import ProdSectionTitle from '../ui/ProdSectionTitle.astro'
+import TonightBanner from '../ui/TonightBanner.astro'
+
+interface Props {
+  ctx: PublicSiteContext
+  locale: Locale
+}
+
+const { ctx, locale } = Astro.props
+const pathname = routePath('menu', locale)
+const { snapshot } = ctx
+
+const featured = snapshot.featured.map(f => toPizzaCardDto(f.pizza, locale))
+const rouges = (snapshot.menu?.sections.find(s => s.section === 'rouges')?.pizzas ?? []).map(p => toPizzaCardDto(p, locale))
+const blanches = (snapshot.menu?.sections.find(s => s.section === 'blanches')?.pizzas ?? []).map(p => toPizzaCardDto(p, locale))
+const speciales = (snapshot.menu?.sections.find(s => s.section === 'speciales')?.pizzas ?? []).map(p => toPizzaCardDto(p, locale))
+const supplements = snapshot.supplements.map(s => ({
+  id: s.id,
+  label: tr(s, 'label', locale),
+  priceLabel: formatPrice(s.priceCents, locale),
+}))
+const drinks = snapshot.drinks.map(d => ({
+  id: d.id,
+  name: tr(d, 'name', locale),
+  volume: d.volume,
+  priceLabel: formatPrice(d.priceCents, locale),
+}))
+
+const pageTitle = locale === 'fr'
+  ? `La Carte ${snapshot.menu?.name || 'Automne - Hiver'}`
+  : t(locale, 'menu.title')
+
+const labels = {
+  selectCategory: t(locale, 'menu.selectCategory'),
+  categoriesAria: t(locale, 'menu.categoriesAria'),
+  pizzas: t(locale, 'menu.categories.pizzas'),
+  drinks: t(locale, 'menu.categories.drinks'),
+  discoverPizzas: t(locale, 'menu.discoverPizzas'),
+  discoverDrinks: t(locale, 'menu.discoverDrinks'),
+  filtersAria: t(locale, 'menu.filtersAria'),
+  filtersHeading: t(locale, 'menu.filtersHeading'),
+  featuredBtn: t(locale, 'menu.filterButtons.featured'),
+  rougesBtn: t(locale, 'menu.filterButtons.rouges'),
+  blanchesBtn: t(locale, 'menu.filterButtons.blanches'),
+  specialesBtn: t(locale, 'menu.filterButtons.speciales'),
+  supplementsBtn: t(locale, 'menu.filterButtons.supplements'),
+  featuredSectionTitle: featured.length > 1
+    ? t(locale, 'menu.featuredSection.plural')
+    : t(locale, 'menu.featuredSection.single'),
+  rougesTitle: t(locale, 'menu.sections.rouges'),
+  blanchesTitle: t(locale, 'menu.sections.blanches'),
+  specialesTitle: t(locale, 'menu.sections.speciales'),
+  supplementsTitle: t(locale, 'menu.supplementsTitle'),
+  drinksTitle: t(locale, 'menu.drinksTitle'),
+  allergensTitle: t(locale, 'menu.allergens'),
+  allergensBase: t(locale, 'menu.allergensBase'),
+  allergensMoreInfo: t(locale, 'menu.allergensMoreInfo'),
+  allergensMore: t(locale, 'menu.allergensMore'),
+  afterBaking: t(locale, 'menu.afterBaking'),
+  colon: t(locale, 'menu.colon'),
+  alcoholNotice: t(locale, 'menu.alcoholNotice'),
+  all: t(locale, 'menu.filters.all'),
+  reset: t(locale, 'menu.filters.reset'),
+  empty: t(locale, 'menu.filters.empty'),
+  vegetarian: t(locale, 'menu.filters.vegetarian'),
+  meat: t(locale, 'menu.filters.meat'),
+  fish: t(locale, 'menu.filters.fish'),
+}
+
+const seo = buildSeoMeta({
+  siteUrl: ctx.siteUrl,
+  brandName: ctx.brand.name,
+  locale,
+  pathname,
+  routeKey: 'menu',
+  title: t(locale, 'menu.seoTitle'),
+  description: t(locale, 'menu.seoDescription'),
+  og: 'carte',
+  jsonLd: [
+    restaurantJsonLd(snapshot, ctx.siteUrl),
+    menuJsonLd(snapshot, ctx.siteUrl, locale),
+  ],
+})
+---
+
+<BaseLayout ctx={ctx} locale={locale} pathname={pathname} seo={seo} isMenuPage>
+  <div class="flex min-h-screen flex-col items-center gap-5 bg-prod-base-100 pb-0 pt-24 font-inter text-coconut-100 md:pt-32">
+    <ProdSectionTitle as="h1" animate={false}>
+      {pageTitle}
+    </ProdSectionTitle>
+
+    <div class="w-full max-w-2xl px-4">
+      <TonightBanner ctx={ctx} locale={locale} placement="la-carte" />
+    </div>
+
+    <MenuFilter
+      client:load
+      featured={featured}
+      rouges={rouges}
+      blanches={blanches}
+      speciales={speciales}
+      supplements={supplements}
+      drinks={drinks}
+      labels={labels}
+    />
+  </div>
+</BaseLayout>

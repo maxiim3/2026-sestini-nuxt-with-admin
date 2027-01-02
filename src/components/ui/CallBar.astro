@@ -1,0 +1,70 @@
+---
+import type { Locale } from '../../../shared/domain/constants'
+import { normalizePathname, routePath, t } from '../../lib/i18n'
+import type { PublicSiteContext } from '../../lib/site-data'
+import ProdActionButton from './ProdActionButton.astro'
+
+interface Props {
+  ctx: PublicSiteContext
+  locale: Locale
+  pathname: string
+}
+
+const { ctx, locale, pathname } = Astro.props
+const closure = ctx.snapshot.closure
+const isHome = normalizePathname(pathname) === routePath('home', locale)
+const whereHref = isHome ? '#ce-soir' : routePath('findUs', locale)
+---
+
+<div
+  id="mobile-call-bar"
+  inert
+  aria-hidden="true"
+  class="fixed inset-x-0 bottom-0 z-30 flex translate-y-full gap-2 border-t border-prod-primary/15 bg-prod-base-100/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] font-inter backdrop-blur transition-transform duration-300 pointer-events-none md:hidden"
+>
+  {!closure && (
+    <ProdActionButton
+      href={ctx.contact.phoneHref}
+      locale={locale}
+      variant="primary"
+      icon="phone"
+      track="call_clicked"
+      placement="barre-mobile"
+      class="max-w-none flex-1"
+    >
+      {t(locale, 'nav.call')}
+      <br />
+      {ctx.contact.phone}
+    </ProdActionButton>
+  )}
+  <ProdActionButton
+    href={whereHref}
+    locale={locale}
+    variant="secondary"
+    icon="map-pin"
+    track="home_where_clicked"
+    placement="barre-mobile"
+    class="max-w-none flex-1"
+  >
+    {closure ? t(locale, 'nav.locations') : t(locale, 'nav.whereTonight')}
+  </ProdActionButton>
+</div>
+
+<script is:inline>
+  (() => {
+    const bar = document.getElementById('mobile-call-bar')
+    if (!bar) return
+    let shown = false
+    const sync = () => {
+      const next = window.scrollY > window.innerHeight * 0.6
+      if (next === shown) return
+      shown = next
+      bar.toggleAttribute('inert', !next)
+      bar.setAttribute('aria-hidden', String(!next))
+      bar.classList.toggle('translate-y-full', !next)
+      bar.classList.toggle('pointer-events-none', !next)
+    }
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+  })()
+</script>

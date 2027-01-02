@@ -1,0 +1,211 @@
+---
+import { LOCALES, type Locale } from '../../../shared/domain/constants'
+import { LOCALE_NAMES, routePath, switchLocaleUrl, t } from '../../lib/i18n'
+import type { PublicSiteContext } from '../../lib/site-data'
+import SvgIcon from './SvgIcon.astro'
+
+interface Props {
+  ctx: PublicSiteContext
+  locale: Locale
+  pathname: string
+  hasAnnouncement: boolean
+  canReopenBanner: boolean
+}
+
+const { ctx, locale, pathname, hasAnnouncement, canReopenBanner } = Astro.props
+const closure = ctx.snapshot.closure
+const currentYear = new Date().getFullYear()
+const localeTargets = Object.fromEntries(LOCALES.map(code => [code, switchLocaleUrl(pathname, code)]))
+---
+
+<div id="share-container" hidden class="flex w-full items-center justify-center bg-prod-base-100 pt-4">
+  <button
+    id="share-button"
+    type="button"
+    class="inline-flex items-center gap-x-2 rounded-lg bg-prod-primary px-3.5 py-2.5 text-center text-xs font-medium text-prod-primary-content opacity-85 transition hover:opacity-100 sm:text-sm"
+    data-track="site_shared"
+    data-share-url={`${ctx.siteUrl}/`}
+    data-share-title={`${ctx.brand.name}, ${ctx.brand.tagline}.`}
+    data-share-text={t(locale, 'footer.shareText')}
+  >
+    <SvgIcon name="send" class="size-4" />
+    <span>{t(locale, 'footer.share')}</span>
+  </button>
+</div>
+
+<footer
+  id="site-footer"
+  class="relative flex flex-col items-center justify-center gap-4 bg-prod-base-100 px-4 py-10 pb-[calc(5rem+env(safe-area-inset-bottom))] font-inter text-prod-primary lg:flex-row lg:items-start lg:gap-12 lg:pb-12"
+>
+  <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/90 md:text-sm lg:items-end lg:text-right">
+    <li class="flex flex-col items-center justify-center gap-2 md:my-2 lg:items-end">
+      <a href={routePath('home', locale)} aria-label={ctx.brand.name}>
+        <img
+          src="/brand/logo.svg"
+          alt=""
+          width="144"
+          height="68"
+          loading="lazy"
+          decoding="async"
+          class="h-auto w-20 sm:w-24 md:w-36"
+        />
+      </a>
+      {(ctx.contact.facebook || ctx.contact.instagram) && (
+        <div class="flex items-center justify-center gap-2">
+          {ctx.contact.facebook && (
+            <a
+              href={ctx.contact.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook"
+              class="inline-flex size-11 items-center justify-center rounded-full text-prod-primary transition duration-150 hover:scale-105 hover:bg-prod-base-200/70"
+            >
+              <SvgIcon name="facebook" social class="size-6 sm:size-7" />
+            </a>
+          )}
+          {ctx.contact.instagram && (
+            <a
+              href={ctx.contact.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              class="inline-flex size-11 items-center justify-center rounded-full text-prod-primary transition duration-150 hover:scale-105 hover:bg-prod-base-200/70"
+            >
+              <SvgIcon name="instagram" social class="size-6 sm:size-7" />
+            </a>
+          )}
+        </div>
+      )}
+    </li>
+    <li>{ctx.brand.name} @ {currentYear}</li>
+    {!closure && (
+      <li>
+        <a
+          href={ctx.contact.phoneHref}
+          aria-label={t(locale, 'nav.callBrand', { brand: ctx.brand.name, phone: ctx.contact.phone })}
+          class="inline-flex min-h-6 items-center tabular-nums underline-offset-4 hover:underline"
+          data-track="call_clicked"
+          data-track-source="footer"
+        >
+          {ctx.contact.phone}
+        </a>
+      </li>
+    )}
+    {ctx.contact.company && <li>{ctx.contact.company}</li>}
+    <li class="py-1">© {currentYear} {t(locale, 'footer.rights')}</li>
+    <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 lg:justify-end">
+      <a
+        href={routePath('legal', locale)}
+        class="inline-flex min-h-6 items-center underline-offset-4 hover:underline"
+      >
+        {t(locale, 'footer.legal')}
+      </a>
+      {hasAnnouncement && canReopenBanner && (
+        <>
+          <span aria-hidden="true">·</span>
+          <button
+            id="reopen-notice-btn"
+            type="button"
+            class="inline-flex min-h-6 items-center underline-offset-4 hover:text-coconut-200 hover:underline"
+          >
+            {t(locale, 'footer.announcement')}
+          </button>
+        </>
+      )}
+    </li>
+    <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/85 lg:justify-end">
+      <a href="/savoir-faire" class="inline-flex min-h-6 items-center underline-offset-4 hover:text-coconut-200 hover:underline">{t(locale, 'footer.craft')}</a>
+      <span aria-hidden="true">·</span>
+      <a href="/faq" class="inline-flex min-h-6 items-center underline-offset-4 hover:text-coconut-200 hover:underline">{t(locale, 'footer.faq')}</a>
+      <span aria-hidden="true">·</span>
+      <a href="/montpellier-et-alentours" class="inline-flex min-h-6 items-center underline-offset-4 hover:text-coconut-200 hover:underline">{t(locale, 'footer.surroundings')}</a>
+    </li>
+    <li class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-prod-primary/85 lg:justify-end">
+      <a href="/pignan" class="inline-flex min-h-6 items-center underline-offset-4 hover:text-coconut-200 hover:underline">Pignan</a>
+      <span aria-hidden="true">·</span>
+      <a href="/vic-la-gardiole" class="inline-flex min-h-6 items-center underline-offset-4 hover:text-coconut-200 hover:underline">Vic-la-Gardiole</a>
+      <span aria-hidden="true">·</span>
+      <a href="/villeneuve-les-maguelone" class="inline-flex min-h-6 items-center underline-offset-4 hover:text-coconut-200 hover:underline">Villeneuve-lès-Maguelone</a>
+    </li>
+  </ul>
+
+  <div aria-hidden="true" class="h-px w-24 bg-prod-primary/15 lg:h-48 lg:w-px" />
+
+  <ul class="flex flex-col items-center justify-center gap-1.5 text-center text-xs text-prod-primary/90 md:text-sm lg:items-start lg:text-left">
+    <li lang="en" class="mb-1 text-sm font-light uppercase tracking-wide md:text-base">
+      Design and Development
+    </li>
+    <li>
+      <strong>Maxime Tamburrini</strong> - Digital Solution Studio @{currentYear}
+    </li>
+    <li class="flex items-center gap-1 py-1">
+      <a
+        href="https://github.com/maxiim3"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t(locale, 'footer.profile', { network: 'GitHub', name: 'Maxime Tamburrini' })}
+        class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/85 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
+      >
+        <SvgIcon name="github" social class="size-5" />
+      </a>
+      <a
+        href="https://www.linkedin.com/in/maximetamburrini/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t(locale, 'footer.profile', { network: 'LinkedIn', name: 'Maxime Tamburrini' })}
+        class="inline-flex size-10 items-center justify-center rounded-full text-prod-primary/85 transition hover:bg-prod-base-200/70 hover:text-prod-primary"
+      >
+        <SvgIcon name="linkedin" social class="size-5" />
+      </a>
+    </li>
+    <li class="pt-1">
+      <label class="inline-flex items-center gap-2 text-xs">
+        <span>{t(locale, 'nav.language')}</span>
+        <select
+          id="locale-switcher"
+          data-targets={JSON.stringify(localeTargets)}
+          class="rounded border border-prod-primary/30 bg-prod-base-200 px-2 py-1 text-prod-primary"
+        >
+          {LOCALES.map(code => (
+            <option value={code} selected={code === locale}>{LOCALE_NAMES[code]}</option>
+          ))}
+        </select>
+      </label>
+    </li>
+  </ul>
+</footer>
+
+<script is:inline>
+  (() => {
+    const sel = document.getElementById('locale-switcher')
+    if (sel) {
+      sel.addEventListener('change', () => {
+        try {
+          const map = JSON.parse(sel.dataset.targets || '{}')
+          const target = map[sel.value]
+          if (target) location.assign(target)
+        } catch {}
+      })
+    }
+    const reopen = document.getElementById('reopen-notice-btn')
+    if (reopen) {
+      reopen.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('mich:open-notice', { detail: { trigger: reopen } }))
+      })
+    }
+    const wrap = document.getElementById('share-container')
+    const btn = document.getElementById('share-button')
+    if (wrap && btn && location.protocol === 'https:' && typeof navigator.canShare === 'function') {
+      wrap.hidden = false
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.share({
+            url: btn.dataset.shareUrl,
+            title: btn.dataset.shareTitle,
+            text: btn.dataset.shareText,
+          })
+        } catch {}
+      })
+    }
+  })()
+</script>

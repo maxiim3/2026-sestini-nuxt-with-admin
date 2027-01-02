@@ -1,0 +1,29 @@
+---
+import { PRINT_SITE_HOST, type PrintText } from '../../lib/print-text'
+
+interface Props {
+  text: PrintText
+  contact: { phone: string, instagram: string }
+  size?: 'sm' | 'md' | 'lg'
+}
+
+const { text, contact, size = 'md' } = Astro.props
+const slug = contact.instagram.replace(/\/+$/, '').split('/').pop()
+const handle = slug ? `@${slug}` : ''
+---
+
+<div class={`pr-contact pr-contact--${size}`}>
+  <p class="pr-eyebrow pr-contact__label">{text.t('orderByPhone')}</p>
+  <p class="pr-contact__phone">{contact.phone}</p>
+  <p class="pr-contact__meta">
+    <span>{text.t('pickup')}</span>
+    <span class="pr-dot" />
+    <span>{PRINT_SITE_HOST}</span>
+    {handle && (
+      <>
+        <span class="pr-dot" />
+        <span>{handle}</span>
+      </>
+    )}
+  </p>
+</div>

@@ -1,0 +1,202 @@
+@import "@fontsource/cinzel/latin-400.css";
+@import "@fontsource/cinzel/latin-600.css";
+@import "@fontsource/cinzel/latin-700.css";
+@import "@fontsource/cinzel-decorative/latin-400.css";
+@import "@fontsource/cinzel-decorative/latin-700.css";
+@import "tailwindcss" source("../");
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, serif;
+  --font-display: "Cinzel", ui-serif, Georgia, serif;
+  --font-deco: "Cinzel Decorative", "Cinzel", ui-serif, serif;
+  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-cinzel: "Cinzel", ui-serif, Georgia, serif;
+  --font-cinzel-deco: "Cinzel Decorative", "Cinzel", ui-serif, serif;
+
+  --breakpoint-xs: 30rem;
+  --text-2xs: 0.6875rem;
+
+  /* Palette Mich Pizza : coconut / woodsmoke / spice */
+  --color-coconut-50: #fcf7ee;
+  --color-coconut-100: #f9f0dc;
+  --color-coconut-200: #eed499;
+  --color-coconut-300: #e5b964;
+  --color-coconut-400: #dea141;
+  --color-coconut-500: #d6832a;
+  --color-coconut-600: #bd6422;
+  --color-coconut-700: #9d4820;
+  --color-coconut-800: #803920;
+  --color-coconut-900: #6a311d;
+  --color-coconut-950: #3c180c;
+
+  --color-woodsmoke-50: #f4f7f7;
+  --color-woodsmoke-100: #e4e9e9;
+  --color-woodsmoke-200: #cbd4d6;
+  --color-woodsmoke-300: #a7b6b9;
+  --color-woodsmoke-400: #7b9095;
+  --color-woodsmoke-500: #60757a;
+  --color-woodsmoke-600: #536267;
+  --color-woodsmoke-700: #475357;
+  --color-woodsmoke-800: #3f474b;
+  --color-woodsmoke-900: #383f41;
+  --color-woodsmoke-950: #0e1011;
+
+  --color-spice-50: #f8f7ee;
+  --color-spice-100: #efecd2;
+  --color-spice-200: #e0daa8;
+  --color-spice-300: #cec176;
+  --color-spice-400: #bfab50;
+  --color-spice-500: #af9743;
+  --color-spice-600: #977a37;
+  --color-spice-700: #795c2f;
+  --color-spice-800: #62492b;
+  --color-spice-900: #58412b;
+  --color-spice-950: #322216;
+
+  --color-prod-primary: #fcf7ee;
+  --color-prod-primary-content: #0e1011;
+  --color-prod-secondary: #803920;
+  --color-prod-accent: #62492b;
+  --color-prod-neutral: #000000;
+  --color-prod-base-100: #0e1011;
+  --color-prod-base-200: #383f41;
+  --color-prod-base-300: #3f474b;
+  --color-prod-warning: #945407;
+  --color-prod-info: #2d7d9a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* La barre d'appel mobile ne doit pas recouvrir l'élément qui a le focus */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-bottom: 6rem;
+    }
+  }
+
+  /* L'or ne se voit pas sur la crème : contour brun bois sur fond clair */
+  .bg-prod-primary > *,
+  .on-cream > * {
+    --focus-ring: var(--color-prod-secondary);
+  }
+}
+
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring, var(--color-coconut-300));
+  outline-offset: 2px;
+}
+
+@keyframes prod-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes prod-hero-settle {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes prod-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes prod-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes prod-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.prod-fade-up {
+  animation: prod-fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.prod-hero-settle {
+  animation: prod-hero-settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.prod-pop {
+  animation: prod-pop 0.3s cubic-bezier(0, 0.71, 0.2, 1.01) both;
+}
+
+.prod-backdrop-in {
+  animation: prod-backdrop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.prod-modal-in {
+  animation: prod-modal-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Transitions natives de vue : subtiles et GPU-composited */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Contenu hors écran sur les pages longues */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

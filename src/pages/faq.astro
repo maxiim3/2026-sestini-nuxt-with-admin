@@ -1,0 +1,166 @@
+---
+import { getCityPages } from '../../shared/domain/city'
+import { faqPageJsonLd, getFaqCategories } from '../../shared/domain/faq'
+import { priceRange } from '../../shared/domain/money'
+import { restaurantJsonLd } from '../../server/services/seo'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import ProdActionButton from '../components/ui/ProdActionButton.astro'
+import ProdSectionTitle from '../components/ui/ProdSectionTitle.astro'
+import SvgIcon from '../components/ui/SvgIcon.astro'
+import TonightBanner from '../components/ui/TonightBanner.astro'
+import type { IconName } from '../lib/icons'
+import { buildSeoMeta } from '../lib/seo'
+import { getPublicSiteContext } from '../lib/site-data'
+
+const ctx = await getPublicSiteContext()
+const closure = ctx.snapshot.closure
+
+const faqContext = {
+  brandName: ctx.brand.name,
+  phone: ctx.contact.phone,
+  priceRange: priceRange(ctx.snapshot, ' à ') ?? undefined,
+  hasFeatured: Boolean(ctx.snapshot.featured.length),
+}
+
+const categories = getFaqCategories(faqContext)
+const cityPages = getCityPages(ctx.snapshot)
+
+const stripIcon = (name: string): IconName => name.replace(/^i-lucide-/, '') as IconName
+
+const seo = buildSeoMeta({
+  siteUrl: ctx.siteUrl,
+  brandName: ctx.brand.name,
+  locale: 'fr',
+  pathname: '/faq',
+  routeKey: null,
+  title: `FAQ — Questions fréquentes · ${ctx.brand.name}`,
+  description: `Toutes les réponses sur ${ctx.brand.name} près de Montpellier : commande dès 18h, pâte maturée et gluten, taille 31 cm, cuisson 80 %, réchauffage et boissons.`,
+  og: 'editorial',
+  jsonLd: [
+    restaurantJsonLd(ctx.snapshot, ctx.siteUrl),
+    faqPageJsonLd(ctx.siteUrl, faqContext),
+  ],
+})
+---
+
+<BaseLayout ctx={ctx} locale="fr" pathname="/faq" seo={seo}>
+  <div class="min-h-screen bg-prod-base-100 pt-24 font-inter text-prod-primary md:pt-32">
+    <section class="px-4 pb-12 pt-4 md:pb-16">
+      <div class="mx-auto flex max-w-4xl flex-col items-center gap-6 text-center">
+        <ProdSectionTitle as="h1" animate={false}>
+          Questions fréquentes
+        </ProdSectionTitle>
+
+        <p class="max-w-3xl text-base leading-relaxed text-prod-primary/95 md:text-lg">
+          Tout savoir sur le camion {ctx.brand.name} près de Montpellier : comment commander dès 18h, notre pâte maturée à froid et la présence de gluten, la taille unique 31 cm, la cuisson à 80 %, le réchauffage au four et la vente de boissons à emporter.
+        </p>
+
+        <div class="w-full max-w-2xl">
+          <TonightBanner ctx={ctx} locale="fr" placement="faq" />
+        </div>
+
+        <nav aria-label="Catégories de la FAQ" class="flex flex-wrap justify-center gap-2 pt-2">
+          {categories.map(cat => (
+            <a
+              href={`#faq-${cat.id}`}
+              class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-prod-primary/35 bg-prod-base-200/70 px-4 py-2 text-xs font-semibold text-prod-primary transition hover:border-coconut-200 hover:bg-prod-base-200 sm:text-sm"
+            >
+              <SvgIcon name={stripIcon(cat.icon)} class="size-4 text-coconut-200" />
+              <span>{cat.title}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+    </section>
+
+    <section class="bg-prod-primary px-4 py-14 text-prod-primary-content md:py-20">
+      <div class="mx-auto flex max-w-4xl flex-col gap-12">
+        {categories.map(cat => (
+          <div id={`faq-${cat.id}`} class="scroll-mt-28 space-y-5">
+            <header class="space-y-1 text-center md:text-left">
+              <h2 class="flex items-center justify-center gap-2 font-cinzel text-xl font-semibold uppercase text-prod-primary-content md:justify-start md:text-2xl">
+                <SvgIcon name={stripIcon(cat.icon)} class="size-5 shrink-0 text-prod-secondary" />
+                <span>{cat.title}</span>
+              </h2>
+              <p class="text-sm text-prod-primary-content/85">{cat.subtitle}</p>
+            </header>
+
+            <div class="space-y-3">
+              {cat.items.map(item => (
+                <details
+                  id={item.id}
+                  class="group rounded-lg border border-prod-base-100/20 bg-white/70 transition open:border-prod-base-100/40 open:bg-white/90"
+                >
+                  <summary class="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left font-cinzel text-sm font-semibold text-prod-primary-content marker:hidden sm:text-base">
+                    <span>{item.question}</span>
+                    <SvgIcon
+                      name="chevron-down"
+                      class="size-5 shrink-0 text-prod-accent transition-transform duration-200 group-open:rotate-180"
+                    />
+                  </summary>
+                  <div class="border-t border-prod-base-100/15 px-5 py-4 text-sm leading-relaxed text-prod-primary-content/95 sm:text-base">
+                    {item.answer}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="faq-cta-title" class="bg-prod-base-100 px-4 py-14 text-prod-primary md:py-20">
+      <div class="mx-auto flex max-w-4xl flex-col items-center gap-7 text-center">
+        <ProdSectionTitle id="faq-cta-title">
+          Une autre question ?
+        </ProdSectionTitle>
+        <p class="max-w-2xl text-sm leading-relaxed text-prod-primary/90 sm:text-base">
+          {closure
+            ? 'Le camion est fermé en ce moment. Parcourez nos pages pratiques.'
+            : `Appelez-nous directement pendant les heures d'ouverture au ${ctx.contact.phone} ou parcourez nos pages pratiques.`}
+        </p>
+
+        <div class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row">
+          {!closure && (
+            <ProdActionButton
+              href={ctx.contact.phoneHref}
+              locale="fr"
+              variant="primary"
+              icon="phone"
+              track="call_clicked"
+              placement="faq"
+            >
+              Appeler
+              <br />
+              {ctx.contact.phone}
+            </ProdActionButton>
+          )}
+
+          <ProdActionButton href="/la-carte" locale="fr" variant="secondary" icon="utensils" placement="faq">
+            Voir
+            <br />
+            la carte
+          </ProdActionButton>
+
+          <ProdActionButton href="/nous-trouver" locale="fr" variant="secondary" icon="map-pin" placement="faq">
+            Nous
+            <br />
+            trouver
+          </ProdActionButton>
+        </div>
+
+        <nav aria-label="Pages complémentaires" class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-prod-primary/90">
+          <a href="/savoir-faire" class="underline underline-offset-4 hover:text-coconut-200">Notre savoir-faire</a>
+          <span aria-hidden="true">·</span>
+          <a href="/montpellier-et-alentours" class="underline underline-offset-4 hover:text-coconut-200">Montpellier et alentours</a>
+          {cityPages.map(city => (
+            <>
+              <span aria-hidden="true">·</span>
+              <a href={`/${city.slug}`} class="underline underline-offset-4 hover:text-coconut-200">{city.city}</a>
+            </>
+          ))}
+        </nav>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

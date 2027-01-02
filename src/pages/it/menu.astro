@@ -1,0 +1,8 @@
+---
+import MenuPage from '../../components/pages/MenuPage.astro'
+import { getPublicSiteContext } from '../../lib/site-data'
+
+const ctx = await getPublicSiteContext()
+---
+
+<MenuPage ctx={ctx} locale="it" />

@@ -1,0 +1,65 @@
+---
+import '../styles/global.css'
+import { DEFAULT_BRAND } from '../../shared/domain/brand'
+import { LANGUAGE_TAGS, type Locale } from '../../shared/domain/constants'
+import { routePath, t } from '../lib/i18n'
+import ProdActionButton from './ui/ProdActionButton.astro'
+import ProdSectionTitle from './ui/ProdSectionTitle.astro'
+
+interface Props {
+  locale: Locale
+  kind?: 'notFound' | 'server'
+}
+
+const { locale, kind = 'notFound' } = Astro.props
+const title = `${t(locale, `error.${kind}.title`)} · ${DEFAULT_BRAND.name}`
+---
+
+<!doctype html>
+<html lang={LANGUAGE_TAGS[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0e1011" />
+  </head>
+  <body class="bg-prod-base-100 font-inter text-prod-primary antialiased">
+    <main class="flex min-h-dvh flex-col items-center justify-center gap-6 bg-prod-base-100 px-4 py-16 text-center">
+      <img
+        src="/brand/logo.svg"
+        alt={DEFAULT_BRAND.name}
+        width="224"
+        height="106"
+        class="h-auto w-40 sm:w-56"
+      />
+      <ProdSectionTitle as="h1" animate={false}>
+        {t(locale, `error.${kind}.title`)}
+      </ProdSectionTitle>
+      <p class="max-w-xl text-base text-prod-primary/90 md:text-lg">
+        {t(locale, `error.${kind}.text`)}
+      </p>
+      <nav
+        aria-label={t(locale, 'nav.main')}
+        class="flex w-full flex-col items-center justify-center gap-3 md:w-auto md:flex-row"
+      >
+        <ProdActionButton href={routePath('menu', locale)} locale={locale} variant="primary" icon="utensils">
+          {t(locale, 'nav.seeMenu.top')}
+          <br />
+          {t(locale, 'nav.seeMenu.bottom')}
+        </ProdActionButton>
+        <ProdActionButton href={routePath('findUs', locale)} locale={locale} icon="map-pin">
+          {t(locale, 'nav.where.top')}
+          <br />
+          {t(locale, 'nav.where.bottom')}
+        </ProdActionButton>
+        <ProdActionButton href={routePath('home', locale)} locale={locale} icon="house">
+          {t(locale, 'nav.home.top')}
+          <br />
+          {t(locale, 'nav.home.bottom')}
+        </ProdActionButton>
+      </nav>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,65 @@
+---
+import type { Locale } from '../../../shared/domain/constants'
+import { localizeHref } from '../../lib/i18n'
+import type { IconName } from '../../lib/icons'
+import SvgIcon from './SvgIcon.astro'
+
+interface Props {
+  href: string
+  locale: Locale
+  variant?: 'primary' | 'secondary'
+  icon: IconName
+  external?: boolean
+  track?: string
+  placement?: string
+  source?: string
+  city?: string
+  class?: string
+}
+
+const {
+  href,
+  locale,
+  variant = 'secondary',
+  icon,
+  external = false,
+  track,
+  placement,
+  source,
+  city,
+  class: extraClass = '',
+} = Astro.props
+
+const isInternal = href.startsWith('/') && !external
+const finalHref = isInternal ? localizeHref(href, locale) : href
+const trackSource = source ?? placement
+const baseClass = [
+  'mx-auto flex w-full max-w-sm items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-semibold uppercase leading-tight tracking-wide transition duration-150 hover:scale-105 hover:shadow-lg hover:shadow-prod-accent/60 active:scale-[0.98] md:mx-0 md:w-44',
+  variant === 'primary'
+    ? 'bg-prod-warning text-prod-primary'
+    : 'bg-prod-neutral text-prod-primary opacity-90 hover:opacity-100',
+  extraClass,
+].join(' ')
+---
+
+<a
+  href={finalHref}
+  class={baseClass}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  data-track={track}
+  data-track-placement={placement}
+  data-track-source={trackSource}
+  data-track-city={city}
+>
+  <span
+    aria-hidden="true"
+    class:list={[
+      'flex size-9 shrink-0 items-center justify-center rounded-full bg-prod-primary',
+      variant === 'primary' ? 'text-prod-warning' : 'text-prod-primary-content',
+    ]}
+  >
+    <SvgIcon name={icon} class="size-5" />
+  </span>
+  <span class="text-left leading-tight"><slot /></span>
+</a>

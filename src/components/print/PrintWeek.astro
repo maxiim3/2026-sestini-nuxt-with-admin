@@ -1,0 +1,33 @@
+---
+import type { TypicalGroup } from '../../../shared/domain/schedule'
+import type { PrintText } from '../../lib/print-text'
+
+interface Props {
+  text: PrintText
+  groups: TypicalGroup[]
+  rows?: boolean
+}
+
+const { text, groups, rows = false } = Astro.props
+const hours = new Set(groups.flatMap(g => g.days.map(d => d.opensAt)))
+const opensAt = hours.size === 1 ? [...hours][0] : null
+---
+
+<div class:list={['pr-week', rows && 'pr-week--rows']}>
+  <p class="pr-eyebrow pr-week__label">
+    <span class="pr-rule" />
+    {text.t('whereToFind')}{opensAt ? ` · ${text.t('from')} ${text.hour(opensAt)}` : ''}
+    <span class="pr-rule" />
+  </p>
+  <ul class="pr-week__list">
+    {groups.map(g => (
+      <li class="pr-week__item">
+        <span class="pr-week__days">
+          {g.days.map(d => text.weekday(d.weekday, rows ? 'short' : 'long')).join(' · ')}
+        </span>
+        <span class="pr-week__city">{g.city}</span>
+        <span class="pr-week__place">{g.location.name}</span>
+      </li>
+    ))}
+  </ul>
+</div>
