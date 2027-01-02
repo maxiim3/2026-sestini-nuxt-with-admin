@@ -1,7 +1,10 @@
-import { existsSync } from 'node:fs'
-import { createClient, type Client } from '@libsql/client'
+import { existsSync, mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { createClient as createNodeClient, type Client } from '@libsql/client'
+import { createClient as createWebClient } from '@libsql/client/web'
 import { drizzle, type LibSQLDatabase } from 'drizzle-orm/libsql'
 import * as schema from '../database/schema'
+import { readEnv } from './env'
 
 export { schema }
 export type Database = LibSQLDatabase<typeof schema>
@@ -9,6 +12,7 @@ export type Database = LibSQLDatabase<typeof schema>
 const DEFAULT_LOCAL_DB_PATH = '.data/mich.db'
 const LEGACY_LOCAL_DB_PATH = '.data/sestini.db'
 const DEFAULT_VERCEL_DB_URL = 'file:/tmp/mich.db'
+const REMOTE_URL_RE = /^(?:libsql|https?|wss?):\/\//i
 
 let client: Client | undefined
 let db: Database | undefined
@@ -29,24 +33,41 @@ export function resolveDefaultDatabaseUrl(
   return `file:${DEFAULT_LOCAL_DB_PATH}`
 }
 
+export function isRemoteDatabaseUrl(url: string): boolean {
+  return REMOTE_URL_RE.test(url)
+}
+
 /**
- * URL de la base : Turso en production (NUXT_DB_URL + NUXT_DB_AUTH_TOKEN),
+ * URL de la base : Turso en production (DB_URL/NUXT_DB_URL + DB_AUTH_TOKEN/NUXT_DB_AUTH_TOKEN),
  * fichier local en développement. Sans configuration sur Vercel, on tombe sur
  * une base de démonstration dans /tmp, recréée à chaque démarrage à froid.
  */
 export function databaseUrl(): string {
-  const config = useRuntimeConfig()
-  return resolveDefaultDatabaseUrl({ dbUrl: config.db.url, vercel: process.env.VERCEL })
+  const env = readEnv()
+  return resolveDefaultDatabaseUrl({
+    dbUrl: env.db.url || undefined,
+    vercel: env.vercel ? '1' : undefined,
+  })
 }
 
 export function isDemoDatabase(): boolean {
   return databaseUrl().startsWith('file:/tmp')
 }
 
+export function ensureLocalDatabaseDir(url: string): void {
+  if (!url.startsWith('file:')) return
+  const filePath = url.slice('file:'.length)
+  if (!filePath || filePath === ':memory:') return
+  mkdirSync(dirname(filePath), { recursive: true })
+}
+
 export function useDb(): Database {
   if (!db) {
-    const config = useRuntimeConfig()
-    client = createClient({ url: databaseUrl(), authToken: config.db.authToken || undefined })
+    const env = readEnv()
+    const url = databaseUrl()
+    ensureLocalDatabaseDir(url)
+    const createClient = isRemoteDatabaseUrl(url) ? createWebClient : createNodeClient
+    client = createClient({ url, authToken: env.db.authToken || undefined })
     db = drizzle(client, { schema })
   }
   return db

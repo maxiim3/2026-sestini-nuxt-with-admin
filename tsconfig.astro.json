@@ -1,0 +1,30 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*",
+    "shared/**/*",
+    "server/database/**/*",
+    "server/http/**/*",
+    "server/services/**/*",
+    "server/types/**/*",
+    "server/utils/crypto.ts",
+    "server/utils/db.ts",
+    "server/utils/db-ready.ts",
+    "server/utils/env.ts",
+    "server/utils/features.ts",
+    "server/utils/http.ts",
+    "server/utils/mailer.ts",
+    "server/utils/site-guard.ts",
+    "server/utils/storage.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".output",
+    ".nuxt"
+  ]
+}

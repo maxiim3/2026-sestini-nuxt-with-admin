@@ -45,16 +45,18 @@ describe('domaine canonique et identité de marque centralisée', () => {
     expect(DEFAULT_BRAND.mailFrom).toBe('Mich Pizza <atelier@mich-pizza.fr>')
   })
 
-  it('pilote l\'URL canonique par NUXT_SITE_URL et normalise le slash final', () => {
+  it('pilote l\'URL canonique par SITE_URL (avec repli NUXT_SITE_URL) et normalise le slash final', () => {
     expect(resolveSiteUrl()).toBe('https://www.mich-pizza.fr')
     expect(resolveSiteUrl({ NUXT_SITE_URL: '' })).toBe('https://www.mich-pizza.fr')
     expect(resolveSiteUrl({ NUXT_SITE_URL: 'https://preview.mich-pizza.fr/' })).toBe('https://preview.mich-pizza.fr')
     expect(resolveSiteUrl({ NUXT_SITE_URL: '  https://www.mich-pizza.fr///  ' })).toBe('https://www.mich-pizza.fr')
+    expect(resolveSiteUrl({ SITE_URL: 'https://astro.mich-pizza.fr/', NUXT_SITE_URL: 'https://old.mich-pizza.fr' })).toBe('https://astro.mich-pizza.fr')
   })
 
-  it('pilote l\'expéditeur Resend par NUXT_RESEND_FROM avec repli sur atelier@mich-pizza.fr', () => {
+  it('pilote l\'expéditeur Resend par RESEND_FROM (avec repli NUXT_RESEND_FROM) sur atelier@mich-pizza.fr', () => {
     expect(resolveMailFrom()).toBe('Mich Pizza <atelier@mich-pizza.fr>')
     expect(resolveMailFrom({ NUXT_RESEND_FROM: '  ' })).toBe('Mich Pizza <atelier@mich-pizza.fr>')
     expect(resolveMailFrom({ NUXT_RESEND_FROM: 'Test <test@mich-pizza.fr>' })).toBe('Test <test@mich-pizza.fr>')
+    expect(resolveMailFrom({ RESEND_FROM: 'Astro <astro@mich-pizza.fr>', NUXT_RESEND_FROM: 'Old <old@mich-pizza.fr>' })).toBe('Astro <astro@mich-pizza.fr>')
   })
 })

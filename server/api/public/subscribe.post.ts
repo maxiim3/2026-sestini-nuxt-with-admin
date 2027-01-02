@@ -7,6 +7,6 @@ export default defineEventHandler(async (event) => {
   const input = await readPublicForm(event, subscribeSchema)
   if (!input) return { ok: true, status: 'subscribed' as const }
 
-  const status = await joinNewsletter(await readyDb(), input, publicMailContext(event))
+  const status = await joinNewsletter(await readyDb(), input, publicMailContext(getRequestURL(event)))
   return { ok: true, status }
 })

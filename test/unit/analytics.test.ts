@@ -84,11 +84,13 @@ describe('requête PostHog', () => {
   })
 
   it('interroge le projet configuré, avec une attente limitée', async () => {
-    const fetch = vi.fn(async (_url: string, _options: object) => ({ results: [[1]] }))
-    vi.stubGlobal('$fetch', fetch)
+    const fetch = vi.fn(async (_url: string | URL, _options?: RequestInit) => new Response(JSON.stringify({ results: [[1]] }), { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
     expect(await posthogQuery({ personalApiKey: 'cle', projectId: 42, host: 'https://ph.test' })!('select 1')).toEqual([[1]])
     const [url, options] = fetch.mock.calls[0]!
     expect(url).toBe('https://ph.test/api/projects/42/query/')
-    expect(options).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer cle' }, timeout: 8000 })
+    expect(options?.method).toBe('POST')
+    expect(options?.headers).toMatchObject({ 'Authorization': 'Bearer cle', 'Content-Type': 'application/json' })
+    expect(options?.signal).toBeInstanceOf(AbortSignal)
   })
 })

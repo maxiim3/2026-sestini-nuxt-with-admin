@@ -26,13 +26,13 @@ describe('demande de lien magique', () => {
   let db: TestDb
   let ask: (body: unknown) => Promise<unknown>
   let readOutbox: () => { to: string, subject: string, text: string, at: string }[]
-  let apiKey: string
 
   beforeEach(async () => {
     vi.resetModules()
     vi.spyOn(console, 'info').mockImplementation(() => {})
     Object.assign(resend, { keys: [], sent: [], error: null })
-    apiKey = 're_test'
+    vi.stubEnv('RESEND_API_KEY', 're_test')
+    vi.stubEnv('RESEND_FROM', FROM)
     db = await freshDb()
     await db.insert(schema.users).values([
       { email: 'jeremy@exemple.fr', name: 'Jérémy', role: 'owner' },
@@ -42,7 +42,6 @@ describe('demande de lien magique', () => {
     vi.stubGlobal('readValidatedBody', async (event: { body: unknown }, parse: (body: unknown) => unknown) => parse(event.body))
     vi.stubGlobal('readyDb', async () => db)
     vi.stubGlobal('getRequestURL', () => new URL('https://www.mich-pizza.fr/api/auth/magic-link'))
-    vi.stubGlobal('useRuntimeConfig', () => ({ resend: { apiKey, from: FROM } }))
     vi.stubGlobal('createError', (error: object) => Object.assign(new Error('http'), error))
     const mailer = await import('../../server/utils/mailer')
     for (const [name, value] of Object.entries({ ...mailer, ...await import('../../server/utils/crypto') })) vi.stubGlobal(name, value)
@@ -116,7 +115,7 @@ describe('demande de lien magique', () => {
   })
 
   it('écrit dans la boîte de développement sans clé Resend, dix messages au plus', async () => {
-    apiKey = ''
+    vi.stubEnv('RESEND_API_KEY', '')
     expect(await ask({ email: 'jeremy@exemple.fr' })).toEqual(ACCEPTED)
     expect(resend.sent).toHaveLength(0)
     vi.stubEnv('NUXT_E2E_OUTBOX', '1')
@@ -135,7 +134,7 @@ describe('demande de lien magique', () => {
   it('n’affiche jamais le lien dans les journaux de production', async () => {
     vi.stubEnv('VERCEL', '1')
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    apiKey = ''
+    vi.stubEnv('RESEND_API_KEY', '')
     await ask({ email: 'jeremy@exemple.fr' })
     expect(console.info).not.toHaveBeenCalled()
     expect(warn).toHaveBeenCalledTimes(1)

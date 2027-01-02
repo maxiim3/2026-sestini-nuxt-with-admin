@@ -1,7 +1,9 @@
 import { addDays, isoDateInParis, isoWeekday } from '../../shared/domain/dates'
+import { readEnv } from '../utils/env'
 
 const DEFAULT_DAYS = 7
 const MAX_DAYS = 90
+const POSTHOG_TIMEOUT_MS = 8000
 
 export interface AnalyticsSummary {
   source: 'posthog' | 'demo'
@@ -17,24 +19,29 @@ export interface AnalyticsSummary {
 /** Exécute une requête HogQL et rend ses lignes ; échoue si PostHog ne répond pas. */
 export type AnalyticsQuery = (hogql: string) => Promise<unknown[][]>
 
-/** `null` tant que NUXT_POSTHOG_PERSONAL_API_KEY et NUXT_POSTHOG_PROJECT_ID ne sont pas définis */
+/** `null` tant que `POSTHOG_PERSONAL_API_KEY` et `POSTHOG_PROJECT_ID` (ou alias `NUXT_*`) ne sont pas définis */
 export function posthogQuery({ personalApiKey, projectId, host }: { personalApiKey: string, projectId: string | number, host: string }): AnalyticsQuery | null {
   if (!personalApiKey || !projectId) return null
   return async (hogql) => {
-    const { results } = await $fetch<{ results: unknown[][] }>(`${host}/api/projects/${projectId}/query/`, {
+    const response = await fetch(`${host}/api/projects/${projectId}/query/`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${personalApiKey}` },
-      body: { query: { kind: 'HogQLQuery', query: hogql } },
-      timeout: 8000,
+      headers: {
+        'Authorization': `Bearer ${personalApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ query: { kind: 'HogQLQuery', query: hogql } }),
+      signal: AbortSignal.timeout(POSTHOG_TIMEOUT_MS),
     })
-    return results
+    if (!response.ok) throw new Error(`PostHog HTTP ${response.status}`)
+    const data = await response.json() as { results: unknown[][] }
+    return data.results
   }
 }
 
 /** Audience des derniers jours (1 à 90). PostHog absent ou en panne : démonstration, marquée comme telle. */
 export async function analyticsSummary(
   days = DEFAULT_DAYS,
-  { query = posthogQuery(useRuntimeConfig().posthog), now = Date.now }: { query?: AnalyticsQuery | null, now?: () => number } = {},
+  { query = posthogQuery(readEnv().posthog), now = Date.now }: { query?: AnalyticsQuery | null, now?: () => number } = {},
 ): Promise<AnalyticsSummary> {
   const safeDays = boundedDays(days)
   if (query) {

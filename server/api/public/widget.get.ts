@@ -16,8 +16,6 @@ export default defineEventHandler(async (event) => {
       label: 'FERMETURE EXCEPTIONNELLE',
       title: closure.title,
       detail,
-      phoneHref,
-      directions: `${siteUrl}/nous-trouver`,
     }
   }
 

@@ -106,13 +106,12 @@ describe('origine des liens dans les e-mails publics', () => {
     vi.unstubAllEnvs()
   })
 
-  it('suit NUXT_SITE_URL en production et la requête ailleurs', () => {
-    vi.stubGlobal('useRuntimeConfig', () => ({ resend: { apiKey: '' } }))
-    vi.stubGlobal('getSiteConfig', () => ({ url: 'https://www.mich-pizza.fr/' }))
-    vi.stubGlobal('getRequestURL', () => new URL('https://apercu.vercel.app/api/public/subscribe'))
+  it('suit SITE_URL en production et la requête ailleurs', () => {
+    const url = new URL('https://apercu.vercel.app/api/public/subscribe')
     for (const [env, origin] of [['production', 'https://www.mich-pizza.fr'], ['preview', 'https://apercu.vercel.app'], ['', 'https://apercu.vercel.app']] as const) {
       vi.stubEnv('VERCEL_ENV', env)
-      expect(publicMailContext({} as never).origin).toBe(origin)
+      vi.stubEnv('SITE_URL', 'https://www.mich-pizza.fr/')
+      expect(publicMailContext(url).origin).toBe(origin)
     }
   })
 })
