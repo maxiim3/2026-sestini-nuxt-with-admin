@@ -8,7 +8,7 @@ export interface BrandDefaults {
   readonly mailFrom: string
 }
 
-/** Identité de marque par défaut, aussi lue au build (`nuxt.config.ts`) ; les réglages en base priment (`settings.ts`). */
+/** Identité de marque par défaut, aussi lue au build (`astro.config.mjs`) ; les réglages en base priment (`settings.ts`). */
 export const DEFAULT_BRAND: BrandDefaults = {
   name: 'Mich Pizza',
   shortName: 'Mich',

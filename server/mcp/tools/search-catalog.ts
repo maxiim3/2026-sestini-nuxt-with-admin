@@ -2,8 +2,9 @@ import { z } from 'zod'
 import { slugify } from '../../../shared/domain/text'
 import { listEntity } from '../../services/admin'
 import { loadPizzas } from '../../services/catalog'
+import { defineTool, strictInput } from '../../utils/mcp-tools'
 
-export default defineMcpTool({
+export default defineTool({
   name: 'search_catalog',
   description: 'Recherche dans le catalogue, archives comprises : pizzas (y compris anciennes cartes et anciennes pizzas du moment, utiles comme modèles), ingrédients (type, allergènes, traductions), boissons, suppléments, desserts.',
   inputSchema: strictInput({
@@ -12,7 +13,7 @@ export default defineMcpTool({
     includeArchived: z.boolean().default(true),
   }),
   annotations: { readOnlyHint: true },
-  handler: async input => mcpCall('search_catalog', input, 'read', async ({ db }) => {
+  handler: async (input, { db }) => {
     const q = input.query ? slugify(input.query) : ''
     const match = (name: string) => !q || slugify(name).includes(q)
     if (input.kind === 'pizza') {
@@ -22,5 +23,5 @@ export default defineMcpTool({
     }
     const rows = await listEntity(db, input.kind) as Array<Record<string, unknown> & { archivedAt?: string | null }>
     return rows.filter(r => match(String(r.name ?? r.label ?? '')) && (input.includeArchived || !r.archivedAt))
-  }),
+  },
 })

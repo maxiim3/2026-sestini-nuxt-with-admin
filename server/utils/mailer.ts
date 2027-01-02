@@ -24,7 +24,7 @@ export type OutboxMail = Mail & { at: string }
 
 const OUTBOX_SIZE = 10
 
-/** Derniers e-mails non envoyés, dont le lien de connexion en développement */
+/** Derniers e-mails non envoyés en développement / tests */
 export const devOutbox: OutboxMail[] = []
 
 export function resendMailer(config: { apiKey: string, from: string }): Mailer {

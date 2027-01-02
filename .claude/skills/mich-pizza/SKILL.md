@@ -18,8 +18,8 @@ flowchart LR
 
 ## Transversal rules
 
-- Le contenu vit en base et se modifie par le serveur MCP `mich-pizza` ou l'atelier (`/atelier`), jamais par les fichiers du dépôt.
-- Tout changement reste un brouillon, sauf si l'utilisateur a demandé explicitement la publication et que le jeton a la portée `publish`.
-- Un changement sensible (contact, mentions légales, marque, allergène retiré, archivage, changement de carte, plus de 5 fiches) reste un brouillon même avec `publish: true`.
+- Le contenu vit en base et se modifie exclusivement par le serveur MCP `mich-pizza` ou `pnpm mich`, jamais par les fichiers du dépôt.
+- Tout changement reste un brouillon, sauf si l'utilisateur a demandé explicitement la publication.
+- Un changement sensible (contact, mentions légales, marque, allergène retiré, archivage, changement de carte, plus de 5 fiches) reste un brouillon même avec `publish: true` : relisez-le avec `preview_operations` puis confirmez avec `decide_draft({ action: "publish", confirmSensitive: true })` (ou `pnpm mich drafts publish <id> --confirm`).
 - Ne découpe jamais une demande pour passer sous la limite des changements sensibles.
 - Ne retire jamais un allergène sans demande explicite.

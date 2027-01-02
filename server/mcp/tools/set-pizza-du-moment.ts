@@ -4,10 +4,11 @@ import { ALLERGENS, BASE_KINDS } from '../../../shared/domain/constants'
 import { slugify } from '../../../shared/domain/text'
 import { translationsSchema, type Operation } from '../../../shared/schemas'
 import * as s from '../../database/schema'
+import { defineTool, mcpWrite, publishFlag, strictInput } from '../../utils/mcp-tools'
 
-export default defineMcpTool({
+export default defineTool({
   name: 'set_pizza_du_moment',
-  description: 'Définit la pizza du moment : soit une pizza existante (pizzaId : id ou slug, y compris une ancienne pizza archivée), soit une nouvelle pizza décrite dans "newPizza". Archive par défaut les pizzas du moment en cours. Gère l\'affichage accueil / carte / modale et les dates.',
+  description: 'Définit la pizza du moment : soit une pizza existante (pizzaId : id ou slug, y compris une ancienne pizza archivée), soit une nouvelle pizza décrite dans "newPizza". Archive par défaut les pizzas du moment en cours. Gère l\'affichage accueil / carte / bandeau et les dates.',
   inputSchema: strictInput({
     pizzaId: z.string().optional().describe('Pizza existante (id ou slug)'),
     newPizza: z.strictObject({
@@ -31,7 +32,7 @@ export default defineMcpTool({
     i18n: translationsSchema.describe('Traductions de title et pitch'),
     publish: z.boolean().default(false).describe(publishFlag.describe),
   }),
-  handler: async input => mcpCall('set_pizza_du_moment', input, 'write', async (ctx) => {
+  handler: async (input, ctx) => {
     if (!input.pizzaId && !input.newPizza) throw new Error('Indiquez pizzaId ou newPizza')
     const ops: Operation[] = []
     if (input.archiveCurrent) {
@@ -56,5 +57,5 @@ export default defineMcpTool({
       data: { pizzaId: pizzaRef, title: input.title, pitch: input.pitch ?? null, startsOn: input.startsOn ?? null, endsOn: input.endsOn ?? null, showOnHome: input.showOnHome, showOnMenu: input.showOnMenu, showInModal: input.showInModal, i18n: input.i18n ?? null },
     })
     return mcpWrite(ctx, `Pizza du moment : ${input.newPizza?.name ?? input.pizzaId}`, ops, input.publish)
-  }),
+  },
 })

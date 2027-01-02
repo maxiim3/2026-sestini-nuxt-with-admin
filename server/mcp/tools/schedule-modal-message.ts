@@ -2,8 +2,9 @@ import { z } from 'zod'
 import { MODAL_KINDS } from '../../../shared/domain/constants'
 import { parseParisTimestamp } from '../../../shared/domain/dates'
 import { modalCtaInput, translationsSchema } from '../../../shared/schemas'
+import { defineTool, mcpWrite, publishFlag, strictInput } from '../../utils/mcp-tools'
 
-export default defineMcpTool({
+export default defineTool({
   name: 'schedule_modal_message',
   description: 'Programme un message dans le bandeau du site (fermeture, vacances, nouvelle carte, événement, info). Le message s\'affiche automatiquement entre startsAt et endsAt ; le plus prioritaire gagne (message permanent de la carte : priorité 10 ; une annonce ponctuelle : 50 à 100). Pensez à fournir les traductions en, es, it.',
   inputSchema: strictInput({
@@ -18,12 +19,12 @@ export default defineMcpTool({
     i18n: translationsSchema.describe('{ en: { title, body }, es: {…}, it: {…} }'),
     publish: z.boolean().default(false).describe(publishFlag.describe),
   }),
-  handler: async input => mcpCall('schedule_modal_message', input, 'write', async (ctx) => {
+  handler: async (input, ctx) => {
     const iso = (v?: string) => (v ? new Date(parseParisTimestamp(v)).toISOString() : null)
     return mcpWrite(ctx, `Message du bandeau : ${input.title}`, [{
       op: 'create',
       entity: 'modalMessage',
       data: { kind: input.kind, title: input.title, body: input.body, ctas: input.ctas, startsAt: iso(input.startsAt), endsAt: iso(input.endsAt), priority: input.priority, imageUrl: input.imageUrl ?? null, enabled: true, i18n: input.i18n ?? null },
     }], input.publish)
-  }),
+  },
 })

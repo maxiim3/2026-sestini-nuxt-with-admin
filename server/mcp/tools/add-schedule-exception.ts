@@ -1,8 +1,9 @@
 import { z } from 'zod'
 import { slugify } from '../../../shared/domain/text'
 import { translationsSchema, type Operation } from '../../../shared/schemas'
+import { defineTool, mcpWrite, publishFlag, strictInput } from '../../utils/mcp-tools'
 
-export default defineMcpTool({
+export default defineTool({
   name: 'add_schedule_exception',
   description: 'Ajoute une exception au planning : fermeture (un jour ou des vacances), lieu ponctuel (événement), horaires spéciaux, ou ouverture supplémentaire. Pour un lieu ponctuel inconnu, décrivez-le dans newLocation (il sera créé).',
   inputSchema: strictInput({
@@ -24,7 +25,7 @@ export default defineMcpTool({
     i18n: translationsSchema,
     publish: z.boolean().default(false).describe(publishFlag.describe),
   }),
-  handler: async input => mcpCall('add_schedule_exception', input, 'write', async (ctx) => {
+  handler: async (input, ctx) => {
     const ops: Operation[] = []
     let locationId = input.locationId ?? null
     if (input.newLocation) {
@@ -38,5 +39,5 @@ export default defineMcpTool({
       data: { kind: input.kind, startsOn: input.startsOn, endsOn: input.endsOn, locationId, opensAt: input.opensAt ?? null, closesAt: input.closesAt ?? null, note: input.note ?? null, i18n: input.i18n ?? null },
     })
     return mcpWrite(ctx, `Exception d'horaires (${input.kind}) du ${input.startsOn} au ${input.endsOn}`, ops, input.publish)
-  }),
+  },
 })

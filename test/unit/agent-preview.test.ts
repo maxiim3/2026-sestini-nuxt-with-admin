@@ -17,7 +17,7 @@ const status = async (id: string) => (await db.select().from(schema.changesets).
 describe('preview_operations', () => {
   it('montre un avant/après lisible sans rien écrire', async () => {
     const before = await exportBackup(db, new Date(0))
-    const call = await mcpClient(db, ['read'])
+    const call = await mcpClient(db)
     const { data, ok, text } = await call('preview-operations', { operations: [
       update('la-margherita', { priceCents: 1200, extraAllergens: ['sesame'] }),
       { op: 'setPizzaIngredients', pizzaId: 'la-margherita', avant: ['Basilic', 'Inédit'], apres: [] },
@@ -40,14 +40,14 @@ describe('preview_operations', () => {
 
   it('relit un brouillon existant et signale s’il est périmé', async () => {
     const draft = await proposeChangeset(db, 'Prix', [update('la-margherita', { priceCents: 1200 })], human)
-    const call = await mcpClient(db, ['read'])
+    const call = await mcpClient(db)
     expect((await call('preview-operations', { changesetId: draft.id })).data).toMatchObject({ title: 'Prix', stale: null })
     await commitOperations(db, 'Autre', [update('la-margherita', { priceCents: 1300 })], human)
     expect((await call('preview-operations', { changesetId: draft.id })).data.stale).toMatch(/La Margherita/)
   })
 
   it('exige soit des opérations, soit un brouillon', async () => {
-    const call = await mcpClient(db, ['read'])
+    const call = await mcpClient(db)
     expect((await call('preview-operations', {})).ok).toBe(false)
   })
 })

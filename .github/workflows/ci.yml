@@ -36,7 +36,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm check:vue
       - run: pnpm typecheck
       - run: pnpm test --passWithNoTests
       - run: pnpm build
@@ -55,6 +54,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm test:e2e
+      - run: pnpm test:budgets
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

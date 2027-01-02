@@ -14,17 +14,18 @@ beforeEach(async () => {
 })
 
 describe('site_overview', () => {
-  it('donne contact, marque, changements récents, brouillons et droits du jeton en un appel', async () => {
+  it('donne contact, marque, changements récents, brouillons et droits owner en un appel (sans URL atelier)', async () => {
     const { changesetId } = await commitOperations(db, 'Prix Margherita', [price('la-margherita', 1200)], human)
     const draft = await proposeChangeset(db, 'Prix plus tard', [price('la-margherita', 1300)], human)
-    const call = await mcpClient(db, ['read', 'write'])
+    const call = await mcpClient(db)
     const { data } = await call('site-overview')
     expect(data.brand.name).toBe('Mich Pizza')
     expect(data.contact.phone).toBeTruthy()
     expect(data.recentChanges[0]).toMatchObject({ changesetId, title: 'Prix Margherita', by: 'Maxime', revisions: 1 })
     expect(data.recentChanges).toHaveLength(1)
     expect(data.pendingDrafts).toEqual([expect.objectContaining({ changesetId: draft.id, title: 'Prix plus tard', by: 'Maxime' })])
-    expect(data.access).toMatchObject({ scopes: ['read', 'write'], canPublish: false })
+    expect(data.access).toMatchObject({ label: 'owner', role: 'owner', canPublish: true })
+    expect(data.urls.drafts).toBeUndefined()
   })
 })
 

@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { operationSchema } from '../../../shared/schemas'
+import { defineTool, mcpWrite, publishFlag, strictInput } from '../../utils/mcp-tools'
 
-export default defineMcpTool({
+export default defineTool({
   name: 'apply_operations',
   description: `Outil d'écriture générique : applique une liste d'opérations en une transaction (tout ou rien), avec historique.
 Opérations :
@@ -21,5 +22,5 @@ Prix en centimes (priceCents). Dates AAAA-MM-JJ ; dates-heures de messages en IS
     operations: z.array(operationSchema).min(1).max(100),
     publish: z.boolean().default(false).describe(publishFlag.describe),
   }),
-  handler: async input => mcpCall('apply_operations', input, 'write', ctx => mcpWrite(ctx, input.title, input.operations, input.publish)),
+  handler: async (input, ctx) => mcpWrite(ctx, input.title, input.operations, input.publish),
 })

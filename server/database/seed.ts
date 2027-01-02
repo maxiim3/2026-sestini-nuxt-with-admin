@@ -105,8 +105,6 @@ export async function seedDatabase(db: Database, options: SeedDatabaseOptions = 
   }
 
   await db.transaction(async (tx) => {
-    await tx.insert(s.users).values({ email: 'maxiim3@proton.me', name: 'Maxime', role: 'owner' })
-
     await tx.insert(s.settings).values(
       Object.entries(SITE_SETTINGS).map(([key, value]) => ({ key, value })),
     )

@@ -4,25 +4,26 @@ Guide pour les agents (Claude Code, Codex…) qui travaillent sur ce dépôt.
 
 ## Le projet
 
-Site de **Mich Pizza** (ex-Sestini Pizza, voir l'[ADR-0001](docs/adr/0001-migration-mich-pizza-et-garde-fous-lancement.md)), camion pizza au feu de bois près de Montpellier.
+Site de **Mich Pizza** (ex-Sestini Pizza, voir l'[ADR-0001](docs/adr/0001-migration-mich-pizza-et-garde-fous-lancement.md) et l'[ADR-0004](docs/adr/0004-architecture-astro-et-mcp-bearer.md)), camion pizza au feu de bois près de Montpellier.
 Commande par téléphone ou directement au camion, retrait et paiement sur
 place, ni commande ni paiement en ligne. Le cahier des charges complet est dans [`docs/CDC.md`](docs/CDC.md).
 
 **Le contenu (carte, horaires, messages) ne se modifie pas dans le code.** Il
-vit en base et se pilote depuis l'admin (`/atelier`) ou le serveur MCP
-(`/mcp`, connexion décrite dans [`docs/MCP.md`](docs/MCP.md)). Ne réintroduis pas de données en dur ni de « code mort » pour garder
-un historique : l'historique est géré par les révisions en base.
+vit en base et se pilote exclusivement via le serveur MCP (`/mcp`, jeton Bearer `MICH_MCP_TOKEN`) ou la CLI `pnpm mich` (voir [`docs/MCP.md`](docs/MCP.md)). L'ancien `/atelier` Nuxt a été supprimé (ADR-0004). Ne réintroduis pas de données en dur ni de « code mort » pour garder un historique : l'historique est géré par les révisions en base.
 
 ## Commandes
 
 | Commande | Rôle |
 |---|---|
-| `pnpm dev` | Serveur de développement |
-| `pnpm build` | Build de production |
-| `pnpm lint` / `pnpm lint:fix` | ESLint (règles Nuxt + stylistic) |
-| `pnpm typecheck` | Vérification TypeScript (vue-tsc) |
-| `pnpm check:vue` | Règles des composants Vue |
+| `pnpm dev` | Serveur de développement Astro |
+| `pnpm build` | Build de production (`@astrojs/node` en local, `@astrojs/vercel` si `VERCEL=1`) |
+| `pnpm preview` | Aperçu local Astro |
+| `pnpm lint` / `pnpm lint:fix` | ESLint (flat config JS/TS/stylistic) |
+| `pnpm typecheck` | Vérification TypeScript (`astro check --tsconfig tsconfig.json`) |
 | `pnpm test` | Tests unitaires (Vitest) |
+| `pnpm test:e2e` | Tests E2E Playwright (pages publiques + CLI/MCP + 404 admin) |
+| `pnpm test:budgets` | Budgets de taille JS/CSS/fonts Astro |
+| `pnpm mich` | Client CLI du serveur MCP (`MICH_MCP_TOKEN`, `MICH_MCP_URL`) |
 
 ## Conventions
 
@@ -37,8 +38,7 @@ un historique : l'historique est géré par les révisions en base.
   le `CHANGELOG.md`. SemVer, `0.x` jusqu'à la mise en ligne. Le secret
   `RELEASE_PLEASE_TOKEN` (Fine-Grained PAT) permet aux PRs automatiques
   (promotion `preprod` → `main` et release-please) de déclencher `ci.yml`.
-- Nuxt 4 : le code client est dans `app/`, le serveur dans `server/`, le code
-  partagé (types, schémas Zod, logique pure) dans `shared/`.
+- Astro 7 + Svelte 5 : pages et endpoints dans `src/`, code serveur (DB, services, MCP, utilitaires) dans `server/`, code partagé (types, schémas Zod, logique pure) dans `shared/`.
 - Texte de l'interface en français par défaut, traduit via `i18n/locales/`.
 
 ## Agent skills

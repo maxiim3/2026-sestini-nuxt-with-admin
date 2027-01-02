@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { loadMenu } from '../../services/catalog'
 import { loadAdminMenus } from '../../services/admin'
+import { loadMenu } from '../../services/catalog'
+import { defineTool, strictInput } from '../../utils/mcp-tools'
 
-export default defineMcpTool({
+export default defineTool({
   name: 'get_menu',
   description: 'Carte détaillée (pizzas par section avec id, slug, base, prix en centimes, ingrédients avant/après cuisson, allergens = total affiché au public, extraAllergens = la part ajoutée à la main). Sans menuId : la carte active. Avec listOnly : la liste de toutes les cartes (actives, en préparation, archivées).',
   inputSchema: strictInput({
@@ -10,7 +11,7 @@ export default defineMcpTool({
     listOnly: z.boolean().optional(),
   }),
   annotations: { readOnlyHint: true },
-  handler: async input => mcpCall('get_menu', input, 'read', async ({ db }) => {
+  handler: async (input, { db }) => {
     const menus = await loadAdminMenus(db)
     if (input.listOnly) return menus.map(m => ({ id: m.id, slug: m.slug, name: m.name, status: m.status, activatesOn: m.activatesOn, pizzaCount: m.items.length }))
     const id = input.menuId ? menus.find(m => m.id === input.menuId || m.slug === input.menuId)?.id : undefined
@@ -37,5 +38,5 @@ export default defineMcpTool({
         })),
       })),
     }
-  }),
+  },
 })

@@ -1,48 +1,48 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as schema from '../../server/database/schema'
-import { authenticateMcp, createApiToken } from '../../server/utils/mcp-auth'
-import { randomToken, sha256 } from '../../server/utils/crypto'
-import { freshDb, type TestDb } from './helpers/mcp'
+import { describe, expect, it } from 'vitest'
+import { readEnv } from '../../server/utils/env'
+import { authenticateMcpRequest, mcpActor, verifyBearerToken } from '../../server/utils/mcp-auth'
 
-let db: TestDb
-let userId: string
-beforeEach(async () => {
-  db = await freshDb()
-  userId = (await db.select().from(schema.users))[0]!.id
-  vi.stubGlobal('readyDb', async () => db)
-  vi.stubGlobal('randomToken', randomToken)
-  vi.stubGlobal('sha256', sha256)
-  vi.stubGlobal('getHeader', (event: { token: string }) => `Bearer ${event.token}`)
+const SECRET = 'test-secret-owner-token-0123456789abcdef'
+const envWith = (token: string) => readEnv({ MICH_MCP_TOKEN: token })
+const reqWith = (authorization?: string) => new Request('https://www.mich-pizza.fr/mcp', {
+  method: 'POST',
+  headers: authorization ? { Authorization: authorization } : undefined,
 })
-const login = (token: string) => authenticateMcp({ token } as never)
 
-describe('jetons MCP', () => {
-  it('les nouveaux jetons commencent par mich_', async () => {
-    const { token, row } = await createApiToken(userId, 'Neuf', ['read'], 30)
-    expect(token).toMatch(/^mich_/)
-    expect(row.prefix).toBe(token.slice(0, 11))
-    expect(await login(token)).toMatchObject({ scopes: ['read'] })
+describe('authentification Bearer unique (MICH_MCP_TOKEN)', () => {
+  it('accepte exactement le secret configuré et renvoie l’acteur owner', () => {
+    const res = authenticateMcpRequest(reqWith(`Bearer ${SECRET}`), envWith(SECRET))
+    expect('auth' in res).toBe(true)
+    if (!('auth' in res)) return
+    expect(res.auth).toEqual({ label: 'owner', role: 'owner' })
+    expect(mcpActor(res.auth)).toEqual({ type: 'mcp', id: null, label: 'owner', role: 'owner' })
   })
 
-  it('un jeton porte le rôle de sa personne', async () => {
-    const { token } = await createApiToken(userId, 'Rôle', ['read'], 30)
-    expect(await login(token)).toMatchObject({ role: 'owner' })
-    await db.update(schema.users).set({ role: 'editor' })
-    expect(await login(token)).toMatchObject({ role: 'editor' })
+  it('refuse sans en-tête, schéma invalide, mauvais jeton ou longueur différente (401 + WWW-Authenticate, zéro fuite)', async () => {
+    for (const header of [undefined, '', 'Basic abc', 'Bearer ', `Bearer ${SECRET}x`, 'Bearer mich_inconnu', 'Bearer sestini_ancien']) {
+      const res = authenticateMcpRequest(reqWith(header), envWith(SECRET))
+      expect('response' in res, String(header)).toBe(true)
+      if (!('response' in res)) continue
+      expect(res.response.status).toBe(401)
+      expect(res.response.headers.get('WWW-Authenticate')).toBe('Bearer realm="mich-pizza-mcp"')
+      expect(res.response.headers.get('Cache-Control')).toBe('no-store')
+      const body = await res.response.text()
+      expect(body).not.toContain(SECRET)
+    }
   })
 
-  it('les jetons sestini_ existants restent valables', async () => {
-    const token = `sestini_${randomToken()}`
-    await db.insert(schema.apiTokens).values({ userId, name: 'Ancien', prefix: 'sestini_abc', tokenHash: await sha256(token), scopes: ['read'] })
-    expect(await login(token)).toMatchObject({ scopes: ['read'] })
+  it('renvoie 503 sans fuite si MICH_MCP_TOKEN est absent ou vide', async () => {
+    const res = authenticateMcpRequest(reqWith(`Bearer ${SECRET}`), envWith(''))
+    expect('response' in res).toBe(true)
+    if (!('response' in res)) return
+    expect(res.response.status).toBe(503)
+    expect(res.response.headers.get('Cache-Control')).toBe('no-store')
+    const body = await res.response.text()
+    expect(body).toContain('MICH_MCP_TOKEN')
+    expect(body).not.toContain(SECRET)
   })
 
-  it('un jeton inconnu, révoqué ou expiré est refusé', async () => {
-    expect(await login('mich_inconnu')).toBeNull()
-    const { token } = await createApiToken(userId, 'X', ['read'], 30)
-    await db.update(schema.apiTokens).set({ expiresAt: '2020-01-01T00:00:00.000Z' })
-    expect(await login(token)).toBeNull()
-    await db.update(schema.apiTokens).set({ expiresAt: null, revokedAt: '2020-01-01T00:00:00.000Z' })
-    expect(await login(token)).toBeNull()
+  it('verifyBearerToken accepte un jeton au schéma Bearer insensible à la casse', () => {
+    expect(verifyBearerToken(`bearer ${SECRET}`, SECRET)).toEqual({ ok: true })
   })
 })

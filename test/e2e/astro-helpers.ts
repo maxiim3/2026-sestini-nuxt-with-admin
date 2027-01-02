@@ -1,6 +1,6 @@
 import { createClient } from '@libsql/client'
 
-export const E2E_ASTRO_DB_URL = 'file:.data/e2e-astro/mich.db'
+export const E2E_ASTRO_DB_URL = process.env.DB_URL || 'file:.data/e2e/mich.db'
 
 export function parisDate(offsetDays = 0): string {
   return new Date(Date.now() + offsetDays * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })

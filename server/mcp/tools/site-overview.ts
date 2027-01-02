@@ -1,17 +1,21 @@
 import { loadPendingDrafts, loadRecentChanges } from '../../services/admin'
 import { loadPublicSnapshot } from '../../services/catalog'
+import { isDemoDatabase } from '../../utils/db'
+import { defineNoArgTool } from '../../utils/mcp-tools'
 
-export default defineMcpTool({
+export default defineNoArgTool({
   name: 'site_overview',
-  description: 'Vue d\'ensemble en un appel : ce qui est en ligne (ce soir, fermeture en cours, 14 prochains jours, carte active, pizza du moment, message du bandeau, marque et contact), les derniers changements publiés, les brouillons en attente et les droits de votre jeton (access). À appeler en premier.',
-  inputSchema: {},
+  description: 'Vue d\'ensemble en un appel : ce qui est en ligne (ce soir, fermeture en cours, 14 prochains jours, carte active, pizza du moment, message du bandeau, marque et contact), les derniers changements publiés, les brouillons en attente et les droits d\'accès (access). À appeler en premier.',
   annotations: { readOnlyHint: true },
-  handler: async () => mcpCall('site_overview', {}, 'read', async ({ db, auth }) => {
-    const [snap, recentChanges, pendingDrafts] = await Promise.all([loadPublicSnapshot(db), loadRecentChanges(db), loadPendingDrafts(db)])
-    const origin = getRequestURL(useEvent()).origin
+  handler: async ({ db, auth, origin }) => {
+    const [snap, recentChanges, pendingDrafts] = await Promise.all([
+      loadPublicSnapshot(db),
+      loadRecentChanges(db),
+      loadPendingDrafts(db),
+    ])
     return {
       demoDatabase: isDemoDatabase(),
-      access: { token: auth.label, scopes: auth.scopes, canPublish: auth.scopes.includes('publish') },
+      access: { label: auth.label, role: auth.role, canPublish: true },
       brand: snap.settings['site.brand'],
       contact: snap.settings['site.contact'],
       tonight: snap.tonight,
@@ -22,7 +26,7 @@ export default defineMcpTool({
       modal: snap.modal ? { id: snap.modal.id, kind: snap.modal.kind, title: snap.modal.title } : null,
       recentChanges,
       pendingDrafts,
-      urls: { site: origin, menu: `${origin}/la-carte`, findUs: `${origin}/nous-trouver`, drafts: `${origin}/atelier/brouillons` },
+      urls: { site: origin, menu: `${origin}/la-carte`, findUs: `${origin}/nous-trouver` },
     }
-  }),
+  },
 })

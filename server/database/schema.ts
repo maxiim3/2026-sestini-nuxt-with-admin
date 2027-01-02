@@ -21,42 +21,6 @@ const updatedAt = () => text('updated_at').notNull().default(now()).$onUpdateFn(
 const archivedAt = () => text('archived_at')
 const i18n = <T extends string>() => text('i18n', { mode: 'json' }).$type<Translations<T>>()
 
-// ─── Accès ────────────────────────────────────────────────────────────────
-
-export const users = sqliteTable('users', {
-  id: id(),
-  email: text('email').notNull().unique(),
-  name: text('name'),
-  role: text('role', { enum: ['owner', 'editor'] }).notNull().default('editor'),
-  lastLoginAt: text('last_login_at'),
-  createdAt: createdAt(),
-})
-
-export const magicLinks = sqliteTable('magic_links', {
-  id: id(),
-  email: text('email').notNull(),
-  tokenHash: text('token_hash').notNull().unique(),
-  redirect: text('redirect'),
-  expiresAt: text('expires_at').notNull(),
-  usedAt: text('used_at'),
-  createdAt: createdAt(),
-}, t => [index('magic_links_email_idx').on(t.email)])
-
-export type TokenScope = 'read' | 'write' | 'publish'
-
-export const apiTokens = sqliteTable('api_tokens', {
-  id: id(),
-  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-  name: text('name').notNull(),
-  prefix: text('prefix').notNull(),
-  tokenHash: text('token_hash').notNull().unique(),
-  scopes: text('scopes', { mode: 'json' }).$type<TokenScope[]>().notNull(),
-  expiresAt: text('expires_at'),
-  lastUsedAt: text('last_used_at'),
-  revokedAt: text('revoked_at'),
-  createdAt: createdAt(),
-})
-
 // ─── Réglages ─────────────────────────────────────────────────────────────
 
 export const settings = sqliteTable('settings', {
@@ -274,7 +238,7 @@ export const media = sqliteTable('media', {
 
 // ─── Historique et brouillons ─────────────────────────────────────────────
 
-export type ActorType = 'user' | 'token' | 'system'
+export type ActorType = 'mcp' | 'system' | 'user' | 'token'
 
 export const changesets = sqliteTable('changesets', {
   id: id(),

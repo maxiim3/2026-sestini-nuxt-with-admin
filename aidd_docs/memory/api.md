@@ -2,18 +2,17 @@
 
 ## Surface
 
-- Nitro HTTP JSON endpoints in `server/api/`: `public/*` (site, widget, reviews, SEO, newsletter, contests), `admin/*` (Atelier data, operations, changesets, revisions, media, tokens, users, backup), `agent/media` (photo upload with an MCP token), `auth/*`, `print/[modele]`, and `__sitemap__/urls`.
-- Server routes in `server/routes/`: `/appeler`, `/llms.txt`, `/[locale]/llms.txt`, and `/media/[name]` (local media fallback).
-- Streamable HTTP MCP server at `/mcp` configured in `nuxt.config.ts`, with tools in `server/mcp/tools/` and documentation in `docs/MCP.md`.
+- Astro endpoints under `src/pages/`:
+  - `src/pages/mcp.ts`: stateless Streamable HTTP MCP server (`@modelcontextprotocol/sdk`, `WebStandardStreamableHTTPServerTransport`, `enableJsonResponse: true`) registering all 19 tools in `server/mcp/tools/`.
+  - `src/pages/api/agent/media.ts`: Bearer-authenticated `POST` multipart upload (magic-byte JPEG/PNG/WebP/AVIF, 8 MB limit, Vercel Blob or local disk, audited in `audit_log`).
+  - `src/pages/api/public/*`: site snapshot, widget, reviews, SEO, newsletter subscribe/unsubscribe, dormant contest endpoints.
+  - `src/pages/api/print/[modele].ts`: read-only print data.
+  - Public routes: `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/[locale]/llms.txt`, `/appeler`, `/media/[...path]`.
 
 ## Conventions
 
-- Validate inputs with Zod schemas (`shared/schemas.ts`) and map domain errors via `asHttpError` (`server/utils/admin.ts`) into HTTP 400 responses.
-- Route all catalog, schedule, message, and settings writes through `server/services/operations.ts` so every write runs in a transaction and logs a revision.
-- MCP write tools create draft changesets by default; `publish: true` requires a token with `publish` scope.
-- Set `Cache-Control: no-store` on `/api/admin/**`, `/api/agent/**`, `/mcp`, `/print/**`, and contest routes (`nuxt.config.ts`).
-
-## Compatibility
-
-- Keep public read contracts (`/api/public/site`, `/api/public/widget`, `/api/print/[modele]`) backwards-compatible with cached PWA clients and the Windows/Edge widget template.
-- Keep MCP tool names and scope semantics aligned with `.claude/skills/mich-pizza/SKILL.md` and `docs/MCP.md`.
+- Validate inputs with Zod schemas (`shared/schemas.ts`); unknown fields are errors on MCP tools (`strictInput`).
+- Route all catalog, schedule, message, and settings writes through `server/services/operations.ts` (transactions, revisions, stale-draft detection, two-step confirmation).
+- Enforce `Cache-Control: no-store` on `/mcp`, `/api/agent/**`, `/api/admin/**`, `/atelier/**`, `/print/**`, `/api/print/**`, and contest routes (`server/utils/site-guard.ts`).
+- Keep public read contracts (`/api/public/site`, `/api/public/widget`, `/api/print/[modele]`) backwards-compatible.
+- Keep all 19 MCP tool names aligned with `.claude/skills/mich-pizza/SKILL.md` and `docs/MCP.md`.

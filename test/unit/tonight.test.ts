@@ -77,7 +77,7 @@ describe('relecture des changements', () => {
     const [draft] = await loadChangesets(db, 'draft')
     expect(draft).toMatchObject({ title: 'Société', changes: [] })
     const review = await reviewDraft(db, draft!.id, human)
-    expect(review).toMatchObject({ blocked: null, needsHuman: [expect.stringMatching(/mentions légales/)] })
+    expect(review).toMatchObject({ blocked: null, needsConfirmation: [expect.stringMatching(/mentions légales/)] })
     expect(review.changes[0]!.fields).toEqual([{ label: 'company', before: expect.any(String), after: 'EI Mich' }])
   })
 

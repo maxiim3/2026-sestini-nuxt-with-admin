@@ -12,25 +12,26 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 const DEFAULT_URL = 'https://www.mich-pizza.fr/mcp'
 const HELP = `Usage : pnpm mich <commande> [options]
 
-  status                       Ce qui est en ligne, derniers changements, brouillons, droits du jeton
-  tools                        Outils disponibles
-  call <outil> [json]          Appeler un outil avec ses arguments
-  preview <json>               Avant/après d'une liste d'opérations, sans rien écrire
-  drafts [list]                Brouillons en attente
-  drafts show <id>             Avant/après d'un brouillon
-  drafts publish <id>          Publier un brouillon
-  drafts discard <id>          Rejeter un brouillon
-  undo <id> [--publish]        Annuler un changement publié (brouillon par défaut)
+  status                                 Ce qui est en ligne, derniers changements, brouillons, accès
+  tools                                  Outils disponibles
+  call <outil> [json]                    Appeler un outil avec ses arguments
+  preview <json>                         Avant/après d'une liste d'opérations, sans rien écrire
+  drafts [list]                          Brouillons en attente
+  drafts show <id>                       Avant/après d'un brouillon
+  drafts publish <id> [--confirm]        Publier un brouillon (--confirm requis si sensible)
+  drafts discard <id>                    Rejeter un brouillon
+  undo <id> [--publish]                  Annuler un changement publié (brouillon par défaut)
   media add <fichier> [--alt texte] [--tags a,b]
-  backup [fichier]             Sauvegarde JSON, dans un nouveau fichier ou sur la sortie standard
+  backup [fichier]                       Sauvegarde JSON, dans un nouveau fichier ou sur la sortie standard
 
 <json> : le texte JSON, @fichier.json, ou - pour l'entrée standard
 
-  --json    Réponse et erreurs en JSON
-  --help    Cette aide
+  --json      Réponse et erreurs en JSON
+  --confirm   Confirme explicitement la publication d'un brouillon sensible
+  --help      Cette aide
 
 Environnement
-  MICH_MCP_TOKEN   Jeton créé dans l'atelier, page IA & MCP (obligatoire)
+  MICH_MCP_TOKEN   Jeton Bearer configuré sur le serveur (obligatoire)
   MICH_MCP_URL     Serveur visé (${DEFAULT_URL} par défaut)
 
 Codes de sortie : 0 réussi, 1 échec, 2 commande mal écrite, 3 publication demandée mais restée en brouillon`
@@ -45,7 +46,7 @@ const usage = message => new CliError(`${message}\nAide : pnpm mich --help`, 2)
 
 const token = process.env.MICH_MCP_TOKEN?.trim()
 /** Aucun jeton ne doit sortir à l'écran, même repris dans un message d'erreur */
-const redact = text => (token ? String(text).replaceAll(token, '[jeton]') : String(text)).replace(/\b(mich|sestini)_[\w-]{20,}/g, '[jeton]')
+const redact = text => (token ? String(text).replaceAll(token, '[jeton]') : String(text)).replace(/\bmich_[\w-]{20,}/g, '[jeton]')
 const print = value => process.stdout.write(`${redact(typeof value === 'string' ? value : JSON.stringify(value, null, 2))}\n`)
 
 function serverUrl() {
@@ -63,7 +64,7 @@ function serverUrl() {
 }
 
 function requireToken() {
-  if (!token) throw usage('MICH_MCP_TOKEN est vide. Créez un jeton dans l\'atelier, page IA & MCP, puis placez-le dans cette variable.')
+  if (!token) throw usage('MICH_MCP_TOKEN est vide. Définissez cette variable d\'environnement avec le jeton Bearer configuré sur le serveur.')
   return token
 }
 
@@ -71,7 +72,8 @@ function requireToken() {
 function explain(error, url) {
   if (error instanceof CliError) return error
   const text = `${error?.message ?? error} ${error?.cause?.message ?? ''} ${error?.cause?.code ?? ''}`
-  if (error?.code === 401 || /\b401\b|Jeton MCP invalide/.test(text)) return new CliError('Jeton refusé : invalide, expiré ou révoqué. Créez-en un autre dans l\'atelier, page IA & MCP.')
+  if (error?.code === 401 || /\b401\b|Jeton MCP invalide|Jeton MCP manquant/.test(text)) return new CliError('Jeton refusé : vérifiez la valeur de MICH_MCP_TOKEN.')
+  if (error?.code === 503 || /\b503\b|MICH_MCP_TOKEN/.test(text)) return new CliError('Serveur MCP non configuré : MICH_MCP_TOKEN est absent côté serveur.')
   if (/fetch failed|ECONNREFUSED|ENOTFOUND|ETIMEDOUT/.test(text)) return new CliError(`Serveur injoignable : ${url.origin}`)
   return new CliError(error?.message ?? String(error))
 }
@@ -137,8 +139,10 @@ async function uploadMedia(path, { alt, tags }) {
     const res = await fetch(url, { method: 'POST', headers: { authorization }, body })
     const answer = await res.json().catch(() => null)
     if (res.ok && answer) return answer
-    if (res.status === 413 && !answer?.data?.message) throw new CliError('Image trop lourde pour le serveur')
-    throw new CliError(answer?.data?.message ?? `Le serveur a répondu ${res.status}`)
+    if (res.status === 401) throw new CliError('Jeton refusé : vérifiez la valeur de MICH_MCP_TOKEN.')
+    if (res.status === 503) throw new CliError('Serveur MCP non configuré : MICH_MCP_TOKEN est absent côté serveur.')
+    if (res.status === 413 && !answer?.error && !answer?.data?.message) throw new CliError('Image trop lourde pour le serveur')
+    throw new CliError(answer?.error ?? answer?.data?.message ?? `Le serveur a répondu ${res.status}`)
   }
   catch (error) {
     throw explain(error, url)
@@ -155,7 +159,7 @@ const showPreview = p => [
   ...(p.title ? [p.title, ''] : []),
   ...changeLines(p.changes),
   ...(p.stale ? ['', `Périmé : ${p.stale}`] : []),
-  ...(p.needsHuman.length ? ['', `Un humain doit valider : ce changement ${p.needsHuman.join(' ; ')}`] : []),
+  ...(p.needsConfirmation?.length ? ['', `Confirmation explicite requise (--confirm) : ce changement ${p.needsConfirmation.join(' ; ')}`] : []),
 ].join('\n')
 
 const draftLines = drafts => drafts.length ? drafts.map(d => `- ${d.changesetId}  ${d.title} (${d.by ?? 'inconnu'})`) : ['Aucun brouillon en attente.']
@@ -166,7 +170,7 @@ function showStatus(s) {
     `${s.brand.name}${s.demoDatabase ? ' (base de démonstration)' : ''}`,
     `Ce soir : ${today.open ? `ouvert, ${[today.location?.city, today.opensAt].filter(Boolean).join(' à partir de ')}` : 'fermé'}`,
     `Carte : ${s.activeMenu?.name ?? 'aucune'}`,
-    `Jeton : ${s.access.scopes.join(', ')}`,
+    `Accès : ${s.access.label ?? 'owner'} (${s.access.role ?? 'owner'})`,
     '',
     'Brouillons',
     ...draftLines(s.pendingDrafts),
@@ -221,20 +225,26 @@ async function run([command, ...args], options) {
       return { data, text: showPreview(data) }
     }
     case 'drafts': {
-      only()
       if (!first || first === 'list') {
+        only()
         atMost(1)
         const { pendingDrafts } = await callTool('site_overview')
         return { data: pendingDrafts, text: draftLines(pendingDrafts).join('\n') }
       }
       if (!['show', 'publish', 'discard'].includes(first)) throw usage('Sous-commandes : list, show, publish, discard')
+      if (first === 'publish') only('confirm')
+      else only()
       atMost(2)
       if (!second) throw usage('Indiquez l\'identifiant du brouillon')
       if (first === 'show') {
         const data = await callTool('preview_operations', { changesetId: second })
         return { data, text: showPreview(data) }
       }
-      const data = await callTool('decide_draft', { changesetId: second, action: first })
+      const data = await callTool('decide_draft', {
+        changesetId: second,
+        action: first,
+        ...(first === 'publish' && options.confirm ? { confirmSensitive: true } : {}),
+      })
       return { data, text: first === 'publish' ? 'Brouillon publié. Visible sur le site d\'ici une minute.' : 'Brouillon rejeté.' }
     }
     case 'undo': {
@@ -273,7 +283,14 @@ try {
   try {
     parsed = parseArgs({
       allowPositionals: true,
-      options: { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, publish: { type: 'boolean' }, alt: { type: 'string' }, tags: { type: 'string' } },
+      options: {
+        json: { type: 'boolean' },
+        confirm: { type: 'boolean' },
+        help: { type: 'boolean', short: 'h' },
+        publish: { type: 'boolean' },
+        alt: { type: 'string' },
+        tags: { type: 'string' },
+      },
     })
   }
   catch (error) {
