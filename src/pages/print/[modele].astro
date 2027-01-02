@@ -17,6 +17,7 @@ import {
   type PrintOrientation,
   type PrintTheme,
 } from '../../../shared/domain/print'
+import { queryToRecord } from '../../../server/http/public'
 import { loadPrintData } from '../../../server/services/print'
 import { readyDb } from '../../../server/utils/db-ready'
 import ErrorView from '../../components/ErrorView.astro'
@@ -34,8 +35,7 @@ if (!valid) {
   Astro.response.status = 404
 }
 
-const queryRecord: Record<string, string> = {}
-for (const [k, v] of Astro.url.searchParams.entries()) queryRecord[k] = v
+const queryRecord = queryToRecord(Astro.url.searchParams)
 
 const model = valid ? modelParam : 'carte'
 const spec = PRINT_MODEL_SPECS[model]

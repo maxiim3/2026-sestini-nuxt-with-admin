@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro'
-import * as s from '../../../../server/database/schema'
-import { addMedia, MediaError, type MediaPart } from '../../../../server/services/media'
+import { addMedia, MEDIA_MAX_BYTES, MediaError, type MediaPart, recordMediaAudit } from '../../../../server/services/media'
 import { readyDb } from '../../../../server/utils/db-ready'
 import { jsonResponse } from '../../../../server/utils/http'
 import { authenticateMcpRequest } from '../../../../server/utils/mcp-auth'
@@ -9,6 +8,7 @@ import { storeMedia } from '../../../../server/utils/storage'
 export const prerender = false
 
 const NO_STORE = { 'Cache-Control': 'no-store' }
+const MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
 async function formDataToParts(form: FormData): Promise<MediaPart[]> {
   const parts: MediaPart[] = []
@@ -43,8 +43,17 @@ export const ALL: APIRoute = async ({ request }) => {
   }
 
   const db = await readyDb()
-  const audit = (input: object, error?: string) =>
-    db.insert(s.auditLog).values({ tokenId: null, userId: null, tool: 'upload_media', input, ok: !error, error })
+  const audit = (input: object, error?: string) => recordMediaAudit(db, input, error)
+
+  const rawLength = request.headers.get('content-length')
+  if (rawLength !== null) {
+    const contentLength = Number(rawLength)
+    if (Number.isFinite(contentLength) && contentLength > MEDIA_MAX_BYTES + MULTIPART_OVERHEAD_BYTES) {
+      const message = 'Image trop lourde (8 Mo maximum)'
+      await audit({ filename: null, bytes: contentLength }, message)
+      return jsonResponse({ error: message }, { status: 413, headers: NO_STORE })
+    }
+  }
 
   let parts: MediaPart[]
   try {

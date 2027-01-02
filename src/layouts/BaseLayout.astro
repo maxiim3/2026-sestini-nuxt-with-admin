@@ -106,7 +106,7 @@ const hasPosthog = Boolean(ctx.posthogKey)
         define:vars={{ phKey: ctx.posthogKey, phHost: ctx.posthogHost.replace(/\/+$/, '') }}
       >
         (() => {
-          const skip = /^\/(atelier|print|mcp)(\/|$)/.test(location.pathname)
+          const skip = /^\/(print|mcp)(\/|$)/.test(location.pathname)
           if (skip) return
           const send = (event, props) => {
             const payload = JSON.stringify({

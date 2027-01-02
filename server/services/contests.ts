@@ -425,7 +425,7 @@ export async function getPublicGainByCode(db: Database, rawCode: string, now = n
   }
 }
 
-// ─── Administration (/atelier/jeux) ───────────────────────────────────────
+// ─── Administration ───────────────────────────────────────────────────────
 
 export interface VillageStats {
   village: ContestVillage

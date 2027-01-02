@@ -16,7 +16,7 @@ La demande de l'utilisateur, avec ses dates, lieux, prix ou textes.
    - Aucun outil dédié : utilise `apply_operations` (transaction tout-ou-rien).
 5. Montre l'avant/après avec `preview_operations` ou le champ `changes` du brouillon créé.
    - Résultat différent de la demande : corrige, puis reprends à l'étape 4.
-6. Donne le lien de validation (`/atelier/brouillons`) pour chaque brouillon.
+6. Relis chaque brouillon avec `preview_operations`, puis valide-le avec `decide_draft` (`action: "publish"`, `confirmSensitive: true` si sensible) ou `pnpm mich drafts publish <id> --confirm`.
 7. Récapitule ce qui change, à partir de quand, et où le vérifier.
 8. Si un document imprimé est demandé, lis [02-print-document.md](02-print-document.md) une fois le contenu publié.
 

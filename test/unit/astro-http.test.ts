@@ -203,13 +203,21 @@ describe('endpoints publics (appeler, media, site, seo, widget, subscribe, print
     try {
       await mkdir(join(dir, 'medias'), { recursive: true })
       await writeFile(join(dir, 'medias', 'test-pizza.webp'), Buffer.from('fake-webp'))
+      await writeFile(join(dir, 'medias', 'archive.bin'), Buffer.from('raw-bytes'))
       const readMedia = (name: string) => readLocalMedia(name, dir)
 
       const ok = await handleMedia('test-pizza.webp', { readMedia })
       expect(ok.status).toBe(200)
       expect(ok.headers.get('Content-Type')).toBe('image/webp')
+      expect(ok.headers.get('Content-Disposition')).toBeNull()
       expect(ok.headers.get('Cache-Control')).toBe('public, max-age=31536000, immutable')
       expect(Buffer.from(await ok.arrayBuffer()).toString()).toBe('fake-webp')
+
+      const unknown = await handleMedia('archive.bin', { readMedia })
+      expect(unknown.status).toBe(200)
+      expect(unknown.headers.get('Content-Type')).toBe('application/octet-stream')
+      expect(unknown.headers.get('Content-Disposition')).toBe('attachment')
+      expect(Buffer.from(await unknown.arrayBuffer()).toString()).toBe('raw-bytes')
 
       for (const bad of ['../secret.txt', '%2e%2e/secret.txt', 'sub/file.webp', '..\\secret.txt', 'missing.webp', '']) {
         const res = await handleMedia(bad, { readMedia })
