@@ -1,0 +1,145 @@
+---
+import '../styles/global.css'
+import { LANGUAGE_TAGS, type Locale } from '../../shared/domain/constants'
+import { normalizePathname, routePath } from '../lib/i18n'
+import { serializeJsonLd, type SeoMeta } from '../lib/seo'
+import { buildNoticeDto, type PublicSiteContext } from '../lib/site-data'
+import Bandeau from '../components/islands/Bandeau.svelte'
+import CallBar from '../components/ui/CallBar.astro'
+import SiteFooter from '../components/ui/SiteFooter.astro'
+import SiteHeader from '../components/ui/SiteHeader.astro'
+
+interface Props {
+  ctx: PublicSiteContext
+  locale: Locale
+  pathname: string
+  seo: SeoMeta
+  preloadHero?: boolean
+  isMenuPage?: boolean
+}
+
+const { ctx, locale, pathname, seo, preloadHero = false, isMenuPage = false } = Astro.props
+const isHome = normalizePathname(pathname) === routePath('home', locale)
+const notice = buildNoticeDto(ctx, locale)
+const shouldMountBandeau = Boolean(notice && (notice.isAnnouncement || isHome))
+const htmlLang = LANGUAGE_TAGS[locale]
+const hasPosthog = Boolean(ctx.posthogKey)
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    {seo.robots && <meta name="robots" content={seo.robots} />}
+    <link rel="canonical" href={seo.canonical} />
+    {seo.hreflangs.map(link => (
+      <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+    ))}
+
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={seo.ogUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={seo.ogSiteName} />
+    <meta property="og:locale" content={seo.ogLocale} />
+    <meta property="og:image" content={seo.ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={seo.title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={seo.ogImage} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0e1011" />
+
+    {preloadHero && (
+      <link
+        rel="preload"
+        as="image"
+        type="image/avif"
+        imagesrcset="/images/accueil-four-640.avif 640w, /images/accueil-four-1024.avif 1024w, /images/accueil-four-1600.avif 1600w"
+        imagesizes="100vw"
+        fetchpriority="high"
+      />
+    )}
+
+    {seo.jsonLd.map(payload => (
+      <script is:inline type="application/ld+json" set:html={serializeJsonLd(payload)} />
+    ))}
+  </head>
+  <body class="min-h-dvh bg-prod-base-100 font-inter text-prod-primary antialiased">
+    <div id="app-shell" class="min-h-dvh">
+      <SiteHeader ctx={ctx} locale={locale} pathname={pathname} />
+      {shouldMountBandeau && notice && (
+        <Bandeau client:load notice={notice} isHome={isHome} isMenuPage={isMenuPage} />
+      )}
+      <main id="contenu">
+        <slot />
+      </main>
+      <SiteFooter
+        ctx={ctx}
+        locale={locale}
+        pathname={pathname}
+        hasAnnouncement={Boolean(notice)}
+        canReopenBanner={shouldMountBandeau}
+      />
+      <CallBar ctx={ctx} locale={locale} pathname={pathname} />
+    </div>
+
+    <script is:inline>
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {})
+        })
+      }
+    </script>
+
+    {hasPosthog && (
+      <script
+        is:inline
+        define:vars={{ phKey: ctx.posthogKey, phHost: ctx.posthogHost.replace(/\/+$/, '') }}
+      >
+        (() => {
+          const skip = /^\/(atelier|print|mcp)(\/|$)/.test(location.pathname)
+          if (skip) return
+          const send = (event, props) => {
+            const payload = JSON.stringify({
+              api_key: phKey,
+              event,
+              distinct_id: 'anon',
+              properties: { ...props, $process_person_profile: false, path: location.pathname },
+            })
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon(`${phHost}/capture/`, new Blob([payload], { type: 'application/json' }))
+            }
+            else {
+              fetch(`${phHost}/capture/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {})
+            }
+          }
+          const boot = () => {
+            send('$pageview', {})
+            document.addEventListener('click', (e) => {
+              const target = e.target instanceof Element ? e.target.closest('[data-track]') : null
+              if (!target) return
+              const props = {}
+              for (const attr of target.attributes) {
+                if (attr.name.startsWith('data-track-')) {
+                  props[attr.name.slice(11)] = attr.value
+                }
+              }
+              send(target.getAttribute('data-track'), props)
+            }, { passive: true })
+          }
+          if ('requestIdleCallback' in window) requestIdleCallback(boot, { timeout: 2000 })
+          else setTimeout(boot, 800)
+        })()
+      </script>
+    )}
+  </body>
+</html>

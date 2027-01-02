@@ -1,0 +1,31 @@
+---
+interface Props {
+  id?: string
+  as?: 'h1' | 'h2'
+  light?: boolean
+  animate?: boolean
+}
+
+const { id, as = 'h2', light = false, animate = true } = Astro.props
+const Tag = as
+---
+
+<div class:list={['flex items-center justify-center gap-2', animate && 'prod-fade-up']}>
+  <span
+    aria-hidden="true"
+    class:list={['h-0 w-8 shrink-0 border xs:w-12', light ? 'border-prod-base-100' : 'border-prod-primary/80']}
+  />
+  <Tag
+    id={id}
+    class:list={[
+      'text-center font-cinzel text-xl font-semibold md:text-2xl',
+      light ? 'text-prod-primary-content' : 'text-prod-primary',
+    ]}
+  >
+    <slot />
+  </Tag>
+  <span
+    aria-hidden="true"
+    class:list={['h-0 w-8 shrink-0 border xs:w-12', light ? 'border-prod-base-100' : 'border-prod-primary/80']}
+  />
+</div>

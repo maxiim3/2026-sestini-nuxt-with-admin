@@ -1,0 +1,8 @@
+---
+import HomePage from '../components/pages/HomePage.astro'
+import { getPublicSiteContext } from '../lib/site-data'
+
+const ctx = await getPublicSiteContext()
+---
+
+<HomePage ctx={ctx} locale="fr" />

@@ -1,0 +1,68 @@
+---
+import type { PrintOptions } from '../../../shared/domain/print'
+import type { PrintData } from '../../../server/services/print'
+import type { PrintText } from '../../lib/print-text'
+import PrintContact from './PrintContact.astro'
+import PrintEmblem from './PrintEmblem.astro'
+import PrintWordmark from './PrintWordmark.astro'
+
+interface Props {
+  data: Extract<PrintData, { model: 'semaine' }>
+  text: PrintText
+  options: PrintOptions
+}
+
+const { data, text, options } = Astro.props
+const sameMonth = data.from.slice(0, 7) === data.to.slice(0, 7)
+const fromLabel = text.date(data.from, sameMonth ? { weekday: 'long', day: 'numeric' } : { weekday: 'long', day: 'numeric', month: 'long' })
+const toLabel = text.date(data.to, { weekday: 'long', day: 'numeric', month: 'long' })
+const rangeText = text.t('weekRange', { from: fromLabel, to: toLabel })
+const landscape = options.orientation === 'landscape'
+---
+
+<div class="pr-page pr-semaine">
+  <header class="pr-semaine__head">
+    <PrintEmblem theme={options.theme} class="pr-brand__emblem" />
+    <PrintWordmark theme={options.theme} class="pr-brand__wordmark" />
+    <p class="pr-eyebrow pr-ruled" style="width: 100%; margin-top: 0.8em">{text.t('weekEyebrow')}</p>
+    <h1 class="pr-semaine__title">{text.t('weekTitle')}</h1>
+    <p class="pr-semaine__range">{rangeText}</p>
+  </header>
+
+  <ol class="pr-days" data-fit>
+    {data.days.map(day => (
+      <li class:list={['pr-day', !day.open && 'pr-day--closed']}>
+        <div class="pr-day__when">
+          <span class="pr-day__weekday">{text.weekday(day.weekday, landscape ? 'short' : 'long')}</span>
+          <span class="pr-day__date">{text.date(day.date, { day: 'numeric', month: 'long' })}</span>
+        </div>
+        <div>
+          {day.open && day.location ? (
+            <>
+              <p class="pr-day__city">
+                {day.location.city}
+                {day.exception && <span class="pr-day__badge">{text.site.findUs.exception}</span>}
+              </p>
+              <p class="pr-day__spot">
+                {day.location.name}
+                {!landscape && <span> · {day.location.address}</span>}
+              </p>
+            </>
+          ) : (
+            <p class="pr-day__city">{day.exception ? text.site.findUs.closed : text.t('dayOff')}</p>
+          )}
+          {day.exception?.note && !landscape && (
+            <p class="pr-day__note">{text.tr(day.exception, 'note')}</p>
+          )}
+        </div>
+        {day.open ? (
+          <span class="pr-day__time"><small>{text.t('from')}</small>{text.hour(day.opensAt)}</span>
+        ) : <span />}
+      </li>
+    ))}
+  </ol>
+
+  <div class="pr-poster__foot">
+    <PrintContact text={text} contact={data.common.contact} />
+  </div>
+</div>

@@ -1,0 +1,99 @@
+---
+import type { Locale } from '../../../shared/domain/constants'
+import { directionsUrl } from '../../lib/format'
+import { getLocalizedSchedule, t } from '../../lib/i18n'
+import type { PublicSiteContext } from '../../lib/site-data'
+import SvgIcon from './SvgIcon.astro'
+
+interface Props {
+  ctx: PublicSiteContext
+  locale: Locale
+  placement: string
+  showCityLink?: boolean
+}
+
+const { ctx, locale, placement, showCityLink = false } = Astro.props
+const { closure, nextOpening } = getLocalizedSchedule(ctx.snapshot, locale)
+---
+
+{(closure || nextOpening) && (
+  <aside
+    aria-label={closure ? t(locale, 'tonight.closure') : t(locale, 'tonight.location')}
+    class="flex w-full max-w-2xl flex-col gap-3.5 border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718]/90 px-4 py-3.5 text-left text-prod-primary backdrop-blur-sm sm:px-5 md:flex-row md:items-center md:justify-between md:gap-5"
+  >
+    <div class="min-w-0 flex-1">
+      {closure ? (
+        <>
+          <p class="font-cinzel text-sm font-semibold uppercase tracking-[0.06em] text-coconut-200 sm:text-base">
+            {closure.title}
+          </p>
+          {closure.note && (
+            <p class="mt-1 text-xs leading-relaxed text-prod-primary/90 sm:text-sm">
+              {closure.note}
+            </p>
+          )}
+          {nextOpening && (
+            <p class="mt-1 text-xs leading-relaxed text-prod-primary/85 sm:text-sm">
+              {t(locale, 'tonight.reopeningOn', { day: nextOpening.labelInSentence, time: nextOpening.openingLabel, city: nextOpening.city })}
+            </p>
+          )}
+          {showCityLink && nextOpening && (
+            <a
+              href={`/${nextOpening.citySlug}`}
+              class="mt-1.5 inline-block text-xs font-medium text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 transition hover:text-coconut-100 hover:decoration-coconut-100"
+            >
+              {t(locale, 'tonight.cityInfo', { city: nextOpening.city })}
+            </a>
+          )}
+        </>
+      ) : nextOpening ? (
+        <>
+          <p class="font-cinzel text-sm font-semibold uppercase tracking-[0.06em] text-coconut-200 sm:text-base">
+            {t(locale, 'tonight.truckAt', { day: nextOpening.label, city: nextOpening.city })}
+          </p>
+          <p class="mt-1 text-xs leading-relaxed text-prod-primary/90 sm:text-sm">
+            <span class="font-semibold capitalize text-prod-primary">{nextOpening.dayName}</span>{' '}
+            {t(locale, 'tonight.from', { time: nextOpening.openingLabel })}
+            {nextOpening.location.name ? ` · ${nextOpening.location.name}` : ''}, {nextOpening.location.address}
+          </p>
+          {showCityLink && (
+            <a
+              href={`/${nextOpening.citySlug}`}
+              class="mt-1.5 inline-block text-xs font-medium text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 transition hover:text-coconut-100 hover:decoration-coconut-100"
+            >
+              {t(locale, 'tonight.cityInfo', { city: nextOpening.city })}
+            </a>
+          )}
+        </>
+      ) : null}
+    </div>
+
+    {!closure && nextOpening && (
+      <div class="flex shrink-0 items-center gap-2">
+        <a
+          href={directionsUrl(nextOpening.location)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={t(locale, 'tonight.directionsTo', { city: nextOpening.city })}
+          class="inline-flex min-h-[44px] flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-full border border-prod-primary/45 bg-prod-base-100 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary transition hover:border-prod-primary hover:bg-prod-base-300 active:scale-95 md:flex-initial"
+          data-track="maps_clicked"
+          data-track-placement={placement}
+          data-track-city={nextOpening.city}
+        >
+          <SvgIcon name="navigation" class="size-4 shrink-0" />
+          <span>{t(locale, 'tonight.itinerary')}</span>
+        </a>
+        <a
+          href={ctx.contact.phoneHref}
+          aria-label={t(locale, 'nav.callBrand', { brand: ctx.brand.name, phone: ctx.contact.phone })}
+          class="inline-flex min-h-[44px] flex-1 touch-manipulation items-center justify-center gap-1.5 rounded-full bg-prod-warning px-4 py-2 text-xs font-semibold uppercase tracking-wide text-prod-primary transition hover:brightness-110 active:scale-95 md:flex-initial"
+          data-track="call_clicked"
+          data-track-source={placement}
+        >
+          <SvgIcon name="phone" class="size-4 shrink-0" />
+          <span>{t(locale, 'nav.call')}</span>
+        </a>
+      </div>
+    )}
+  </aside>
+)}

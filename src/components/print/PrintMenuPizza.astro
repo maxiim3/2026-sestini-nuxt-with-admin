@@ -1,0 +1,37 @@
+---
+import type { PizzaView } from '../../../server/services/catalog'
+import { allergenNumber, type PrintText } from '../../lib/print-text'
+
+interface Props {
+  pizza: PizzaView
+  name: string
+  text: PrintText
+}
+
+const { pizza, name, text } = Astro.props
+const avant = pizza.avant.map(i => text.tr(i, 'name')).join(', ')
+const apres = pizza.apres.map(i => text.tr(i, 'name')).join(', ')
+const allergens = pizza.allergens.map(allergenNumber).sort((a, b) => a - b).join('·')
+---
+
+<div class="pr-pizza">
+  <div class="pr-pizza__head">
+    <span class="pr-pizza__name">{name}</span>
+    {pizza.tags.vegetarian && (
+      <span class="pr-pizza__veg">{text.t('vegetarianShort')}</span>
+    )}
+    <span class="pr-leader" />
+    <span class="pr-pizza__price">{text.price(pizza.priceCents)}</span>
+  </div>
+  <p class="pr-pizza__desc">
+    <span class="pr-pizza__base">{text.tr(pizza, 'baseLabel')}</span>
+    {avant ? ` · ${avant}` : ''}
+    {!apres && <span class="pr-allergens">{allergens}</span>}
+  </p>
+  {apres && (
+    <p class="pr-pizza__after">
+      <span class="pr-pizza__after-label">{text.site.menu.afterBaking}</span> — {apres}{' '}
+      <span class="pr-allergens">{allergens}</span>
+    </p>
+  )}
+</div>

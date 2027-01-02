@@ -1,0 +1,92 @@
+---
+import type { PrintOptions } from '../../../shared/domain/print'
+import type { PrintData } from '../../../server/services/print'
+import { displayPizzaName, type PrintText } from '../../lib/print-text'
+import PrintContact from './PrintContact.astro'
+import PrintEmblem from './PrintEmblem.astro'
+import PrintWordmark from './PrintWordmark.astro'
+
+interface Props {
+  data: Extract<PrintData, { model: 'pizza-du-moment' }>
+  text: PrintText
+  options: PrintOptions
+  overrides?: Record<string, string>
+}
+
+const { data, text, options, overrides } = Astro.props
+const pizza = data.pizza
+const featured = data.featured
+const title = overrides?.title || (featured ? text.tr(featured, 'title') : text.site.menu.featured)
+const pitch = overrides?.body || (featured?.pitch ? text.tr(featured, 'pitch') : null)
+const name = pizza ? displayPizzaName(text.tr(pizza, 'name'), featured?.title ?? text.site.menu.featured) : ''
+const avant = pizza?.avant.map(i => text.tr(i, 'name')).join(' · ') ?? ''
+const apres = pizza?.apres.map(i => text.tr(i, 'name')).join(' · ') ?? ''
+const allergens = pizza?.allergens.map(a => text.allergen(a)).join(', ') ?? ''
+const landscape = options.orientation === 'landscape'
+---
+
+<div class="pr-page pr-poster pr-pdm">
+  <div class="pr-brand">
+    <PrintWordmark theme={options.theme} class="pr-brand__wordmark" style="width: 19em" />
+    <p class="pr-eyebrow pr-brand__tagline">{text.site.brand.tagline}</p>
+  </div>
+
+  {!pizza ? (
+    <p class="pr-empty">{text.t('empty')}</p>
+  ) : (
+    <div class="pr-poster__main pr-pdm__main" data-fit>
+      <div class:list={[landscape && 'pr-pdm__col']}>
+        <div class="pr-pdm__visual">
+          {pizza.imageUrl ? (
+            <img src={pizza.imageUrl} alt={pizza.imageAlt ?? name} class="pr-pdm__photo" />
+          ) : (
+            <div class="pr-pdm__halo">
+              <PrintEmblem theme={options.theme} />
+            </div>
+          )}
+        </div>
+        {landscape && (
+          <div class="pr-medallion">
+            <span>{text.price(pizza.priceCents)}</span>
+          </div>
+        )}
+      </div>
+
+      <div
+        class:list={['pr-poster__main', landscape && 'pr-pdm__col']}
+        style={landscape ? undefined : 'flex: none'}
+      >
+        <p class="pr-eyebrow pr-poster__eyebrow pr-ruled">{title}</p>
+        <h1 class="pr-poster__title pr-pdm__name">{name}</h1>
+        <p class="pr-pdm__ingredients">
+          <span class="pr-pdm__base">{text.tr(pizza, 'baseLabel')}</span>
+          {avant ? ` · ${avant}` : ''}
+        </p>
+        {apres && (
+          <p class="pr-pdm__after">
+            <span class="pr-pdm__after-label">{text.site.menu.afterBaking}</span>
+            <br />
+            {apres}
+          </p>
+        )}
+        {pitch && <p class="pr-poster__lead">{pitch}</p>}
+        {!landscape && (
+          <div class="pr-medallion">
+            <span>{text.price(pizza.priceCents)}</span>
+          </div>
+        )}
+        {featured?.endsOn && !featured.archived && (
+          <p class="pr-eyebrow pr-pdm__until">
+            {text.t('until', { date: text.date(featured.endsOn, { day: 'numeric', month: 'long' }) })}
+          </p>
+        )}
+        <p class="pr-pdm__allergens">{text.site.menu.allergens} : {allergens}</p>
+      </div>
+    </div>
+  )}
+
+  <div class="pr-poster__foot">
+    <span class="pr-ornament"><span>◆</span></span>
+    <PrintContact text={text} contact={data.common.contact} />
+  </div>
+</div>

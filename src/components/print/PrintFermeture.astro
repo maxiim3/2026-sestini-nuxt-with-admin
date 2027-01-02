@@ -1,0 +1,100 @@
+---
+import type { PrintOptions } from '../../../shared/domain/print'
+import type { PrintData } from '../../../server/services/print'
+import { richText } from '../../lib/format'
+import { capitalize, type PrintText } from '../../lib/print-text'
+import PrintContact from './PrintContact.astro'
+import PrintEmblem from './PrintEmblem.astro'
+import PrintWordmark from './PrintWordmark.astro'
+
+interface Props {
+  data: Extract<PrintData, { model: 'fermeture' }>
+  text: PrintText
+  options: PrintOptions
+  overrides?: Record<string, string>
+}
+
+const { data, text, options, overrides } = Astro.props
+const closure = data.closure
+const message = data.message
+const reopening = data.reopening
+const hasContent = Boolean(closure || message || overrides?.title || overrides?.body)
+
+const days = closure
+  ? Math.round((Date.parse(closure.endsOn) - Date.parse(closure.startsOn)) / 86_400_000) + 1
+  : 0
+
+const title = overrides?.title
+  || (message ? text.tr(message, 'title') : text.t(days > 3 ? 'closureMany' : 'closureOne'))
+
+const bodySource = overrides?.body
+  || (message ? text.tr(message, 'body') : null)
+  || (closure?.note ? text.tr(closure, 'note') : null)
+  || text.t('closureThanks')
+const bodyHtml = richText(bodySource)
+
+const long = { weekday: 'long', day: 'numeric', month: 'long' } as const
+const dates = (() => {
+  if (!closure) return null
+  const sameYear = closure.startsOn.slice(0, 4) === closure.endsOn.slice(0, 4)
+  const year = closure.endsOn.slice(0, 4) !== data.common.today.slice(0, 4) || !sameYear
+  if (closure.startsOn === closure.endsOn) {
+    return { single: capitalize(text.date(closure.startsOn, year ? { ...long, year: 'numeric' } : long)) }
+  }
+  return {
+    from: text.date(closure.startsOn, sameYear ? long : { ...long, year: 'numeric' }),
+    to: text.date(closure.endsOn, year ? { ...long, year: 'numeric' } : long),
+  }
+})()
+
+const rangeParts = text.raw('range').split(/(\{\w+\})/).filter(Boolean)
+---
+
+<div class="pr-page pr-poster pr-closure">
+  <div class="pr-brand">
+    <PrintEmblem theme={options.theme} class="pr-brand__emblem" />
+    <PrintWordmark theme={options.theme} class="pr-brand__wordmark" />
+  </div>
+
+  {!hasContent ? (
+    <p class="pr-empty">{text.t('empty')}</p>
+  ) : (
+    <div class="pr-poster__main" data-fit>
+      <p class="pr-eyebrow pr-poster__eyebrow pr-ruled">{text.t('closureEyebrow')}</p>
+      <h1 class="pr-poster__title">{title}</h1>
+      {dates && (
+        <>
+          <p class="pr-closure__intro">{text.t('closedOn')}</p>
+          <p class="pr-closure__dates">
+            {dates.single ? (
+              <b>{dates.single}</b>
+            ) : (
+              rangeParts.map(part =>
+                part === '{from}' ? <b>{dates.from}</b>
+                  : part === '{to}' ? <b>{dates.to}</b>
+                    : part,
+              )
+            )}
+          </p>
+        </>
+      )}
+      <span class="pr-ornament"><span>◆</span></span>
+      <div class="pr-poster__body pr-rich" set:html={bodyHtml} />
+      {reopening?.location && (
+        <div class="pr-cartouche pr-reopen">
+          <p class="pr-eyebrow">{text.t('reopening')}</p>
+          <p class="pr-reopen__day">{capitalize(text.date(reopening.date))}</p>
+          <p class="pr-reopen__place">
+            {text.t('reopeningAt', { place: reopening.location.city })}, {text.t('from')} {text.hour(reopening.opensAt)}
+            <br />
+            <span style="font-size: 0.8em; color: var(--muted)">{reopening.location.name}</span>
+          </p>
+        </div>
+      )}
+    </div>
+  )}
+
+  <div class="pr-poster__foot">
+    <PrintContact text={text} contact={data.common.contact} />
+  </div>
+</div>

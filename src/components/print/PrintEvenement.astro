@@ -1,0 +1,80 @@
+---
+import type { PrintOptions } from '../../../shared/domain/print'
+import type { PrintData } from '../../../server/services/print'
+import { richText } from '../../lib/format'
+import type { PrintText } from '../../lib/print-text'
+import PrintContact from './PrintContact.astro'
+import PrintEmblem from './PrintEmblem.astro'
+import PrintWordmark from './PrintWordmark.astro'
+
+interface Props {
+  data: Extract<PrintData, { model: 'evenement' }>
+  text: PrintText
+  options: PrintOptions
+  overrides?: Record<string, string>
+}
+
+const { data, text, options, overrides } = Astro.props
+const event = data.event
+const message = data.message
+const title = overrides?.title || (message ? text.tr(message, 'title') : text.t('eventTitle'))
+const bodySource = overrides?.body
+  || (message ? text.tr(message, 'body') : null)
+  || (event?.note ? text.tr(event, 'note') : null)
+const bodyHtml = bodySource ? richText(bodySource) : null
+
+const date = event ? {
+  weekday: text.date(event.startsOn, { weekday: 'long' }),
+  day: text.date(event.startsOn, { day: 'numeric' }),
+  month: text.date(event.startsOn, { month: 'long', year: 'numeric' }),
+  until: event.endsOn !== event.startsOn ? text.t('until', { date: text.date(event.endsOn) }) : null,
+} : null
+
+const address = event?.location
+  ? [event.location.address, `${event.location.zip} ${event.location.city}`]
+      .filter(part => part && !event.location!.name.toLowerCase().includes(part.toLowerCase()))
+      .join(', ')
+  : ''
+---
+
+<div class="pr-page pr-poster pr-event">
+  <div class="pr-brand">
+    <PrintEmblem theme={options.theme} class="pr-brand__emblem" />
+    <PrintWordmark theme={options.theme} class="pr-brand__wordmark" />
+  </div>
+
+  {(!event || !date) ? (
+    <p class="pr-empty">{text.t('empty')}</p>
+  ) : (
+    <div class="pr-poster__main" data-fit>
+      <p class="pr-eyebrow pr-poster__eyebrow pr-ruled">{text.t('eventEyebrow')}</p>
+      <h1 class="pr-poster__title" style="font-size: 3.4em">{title}</h1>
+
+      <div class="pr-event__grid">
+        <div class="pr-event__date">
+          <span class="pr-event__weekday">{date.weekday}</span>
+          <span class="pr-event__day">{date.day}</span>
+          <span class="pr-event__month">{date.month}</span>
+          <span class="pr-event__time">
+            {text.t('from')} {text.hour(event.opensAt)}{date.until ? ` · ${date.until}` : ''}
+          </span>
+        </div>
+
+        {event.location && (
+          <div class="pr-cartouche pr-event__place">
+            <p class="pr-event__city">{event.location.city}</p>
+            <p class="pr-event__spot">{event.location.name}</p>
+            {address && <p class="pr-event__address">{address}</p>}
+          </div>
+        )}
+      </div>
+
+      {bodyHtml && <div class="pr-poster__body pr-rich" set:html={bodyHtml} />}
+    </div>
+  )}
+
+  <div class="pr-poster__foot">
+    <span class="pr-ornament"><span>◆</span></span>
+    <PrintContact text={text} contact={data.common.contact} />
+  </div>
+</div>

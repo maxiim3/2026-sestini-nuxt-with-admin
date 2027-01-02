@@ -1,0 +1,8 @@
+---
+import FindUsPage from '../components/pages/FindUsPage.astro'
+import { getPublicSiteContext } from '../lib/site-data'
+
+const ctx = await getPublicSiteContext()
+---
+
+<FindUsPage ctx={ctx} locale="fr" />

@@ -1,0 +1,8 @@
+---
+import LegalPage from '../../components/pages/LegalPage.astro'
+import { getPublicSiteContext } from '../../lib/site-data'
+
+const ctx = await getPublicSiteContext()
+---
+
+<LegalPage ctx={ctx} locale="en" />

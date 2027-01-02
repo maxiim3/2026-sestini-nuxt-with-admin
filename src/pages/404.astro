@@ -1,0 +1,9 @@
+---
+import ErrorView from '../components/ErrorView.astro'
+import { localeFromPath } from '../lib/i18n'
+
+Astro.response.status = 404
+const locale = localeFromPath(Astro.url.pathname)
+---
+
+<ErrorView locale={locale} kind="notFound" />

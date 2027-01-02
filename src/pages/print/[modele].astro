@@ -1,0 +1,218 @@
+---
+import '@fontsource/cinzel/latin-400.css'
+import '@fontsource/cinzel/latin-600.css'
+import '@fontsource/cinzel/latin-700.css'
+import '@fontsource/cinzel-decorative/latin-400.css'
+import '@fontsource/cinzel-decorative/latin-700.css'
+import '../../styles/print.css'
+import { DEFAULT_BRAND } from '../../../shared/domain/brand'
+import { LOCALES, type Locale } from '../../../shared/domain/constants'
+import {
+  FORMAT_SCALE,
+  isPrintModel,
+  modelParams,
+  pageSize,
+  parsePrintOptions,
+  PRINT_MODEL_SPECS,
+  type PrintOrientation,
+  type PrintTheme,
+} from '../../../shared/domain/print'
+import { loadPrintData } from '../../../server/services/print'
+import { readyDb } from '../../../server/utils/db-ready'
+import ErrorView from '../../components/ErrorView.astro'
+import PrintCarte from '../../components/print/PrintCarte.astro'
+import PrintEvenement from '../../components/print/PrintEvenement.astro'
+import PrintFermeture from '../../components/print/PrintFermeture.astro'
+import PrintPizzaDuMoment from '../../components/print/PrintPizzaDuMoment.astro'
+import PrintSemaine from '../../components/print/PrintSemaine.astro'
+import { printText } from '../../lib/print-text'
+
+const modelParam = Astro.params.modele
+const valid = isPrintModel(modelParam)
+
+if (!valid) {
+  Astro.response.status = 404
+}
+
+const queryRecord: Record<string, string> = {}
+for (const [k, v] of Astro.url.searchParams.entries()) queryRecord[k] = v
+
+const model = valid ? modelParam : 'carte'
+const spec = PRINT_MODEL_SPECS[model]
+const options = parsePrintOptions(model, queryRecord)
+const params = modelParams(model, queryRecord)
+const embed = queryRecord.embed === '1'
+const autoprint = queryRecord.autoprint === '1'
+const text = printText(options.lang)
+const size = pageSize(options.format, options.orientation)
+const scale = FORMAT_SCALE[options.format]
+
+const data = valid ? await loadPrintData(await readyDb(), model, params) : null
+
+Astro.response.headers.set('Cache-Control', 'no-store')
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+
+const ORIENTATIONS: { value: PrintOrientation, label: string }[] = [
+  { value: 'portrait', label: 'Portrait' },
+  { value: 'landscape', label: 'Paysage' },
+]
+const THEMES: { value: PrintTheme, label: string }[] = [
+  { value: 'clair', label: 'Clair' },
+  { value: 'sombre', label: 'Sombre' },
+]
+const langs: readonly Locale[] = LOCALES
+const MM = 96 / 25.4
+---
+
+{!valid || !data ? (
+  <ErrorView locale="fr" kind="notFound" />
+) : (
+  <html lang={options.lang} class={`pr-html pr-theme-${options.theme}`}>
+    <head>
+      <meta charset="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>{spec.label} · {options.format} · {DEFAULT_BRAND.name}</title>
+      <meta name="robots" content="noindex, nofollow" />
+      <style is:inline set:html={`@page { size: ${options.format} ${options.orientation}; margin: 0 }`} />
+    </head>
+    <body class="pr-body">
+      <div class:list={['pr-stage', embed && 'pr-stage--embed']}>
+        <div
+          id="pr-frame"
+          class="pr-frame"
+          style={`width: ${size.width * MM}px; height: ${size.height * MM}px`}
+        >
+          <article
+            id="pr-sheet"
+            class={`pr-sheet pr-sheet--${options.orientation} pr-sheet--${options.format.toLowerCase()} pr-model--${model}`}
+            style={`width: ${size.width}mm; height: ${size.height}mm; --scale: ${scale}; --fit: 1; --zoom: 1`}
+            data-model={model}
+            data-width-mm={size.width}
+            data-height-mm={size.height}
+            data-embed={embed ? '1' : '0'}
+            data-autoprint={autoprint ? '1' : '0'}
+          >
+            {data.model === 'carte' && (
+              <PrintCarte data={data} text={text} options={options} />
+            )}
+            {data.model === 'pizza-du-moment' && (
+              <PrintPizzaDuMoment data={data} text={text} options={options} overrides={params} />
+            )}
+            {data.model === 'fermeture' && (
+              <PrintFermeture data={data} text={text} options={options} overrides={params} />
+            )}
+            {data.model === 'evenement' && (
+              <PrintEvenement data={data} text={text} options={options} overrides={params} />
+            )}
+            {data.model === 'semaine' && (
+              <PrintSemaine data={data} text={text} options={options} />
+            )}
+          </article>
+        </div>
+
+        {!embed && (
+          <nav class="pr-toolbar" aria-label="Options d'impression">
+            <div class="pr-toolbar__group" role="group" aria-label="Format">
+              {spec.formats.map(f => (
+                <button type="button" data-param="format" data-value={f} aria-pressed={options.format === f}>
+                  {f}
+                </button>
+              ))}
+            </div>
+            <div class="pr-toolbar__group" role="group" aria-label="Orientation">
+              {ORIENTATIONS.map(o => (
+                <button type="button" data-param="orientation" data-value={o.value} aria-pressed={options.orientation === o.value}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+            <div class="pr-toolbar__group" role="group" aria-label="Thème">
+              {THEMES.map(th => (
+                <button type="button" data-param="theme" data-value={th.value} aria-pressed={options.theme === th.value}>
+                  {th.label}
+                </button>
+              ))}
+            </div>
+            <div class="pr-toolbar__group" role="group" aria-label="Langue">
+              {langs.map(l => (
+                <button type="button" data-param="lang" data-value={l} aria-pressed={options.lang === l}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <button id="pr-print-btn" type="button" class="pr-toolbar__print">
+              Imprimer / Enregistrer en PDF
+            </button>
+          </nav>
+        )}
+      </div>
+
+      <script is:inline>
+        (() => {
+          const sheet = document.getElementById('pr-sheet')
+          const frame = document.getElementById('pr-frame')
+          if (!sheet || !frame) return
+
+          const MM = 96 / 25.4
+          const widthMm = Number(sheet.dataset.widthMm || 210)
+          const heightMm = Number(sheet.dataset.heightMm || 297)
+          const embed = sheet.dataset.embed === '1'
+          const autoprint = sheet.dataset.autoprint === '1'
+          const model = sheet.dataset.model || 'carte'
+          const GROW = new Set(['pizza-du-moment', 'fermeture', 'evenement', 'semaine'])
+
+          const updateZoom = () => {
+            const pad = embed ? 0 : 48
+            const bar = embed ? 0 : 88
+            const w = (window.innerWidth - pad) / (widthMm * MM)
+            const h = (window.innerHeight - pad - bar) / (heightMm * MM)
+            const zoom = Math.min(w, h, embed ? 10 : 1.25)
+            sheet.style.setProperty('--zoom', String(zoom))
+            frame.style.width = `${widthMm * MM * zoom}px`
+            frame.style.height = `${heightMm * MM * zoom}px`
+          }
+
+          const overflows = () => {
+            const nodes = [sheet, ...sheet.querySelectorAll('[data-fit]')]
+            return nodes.some(n => n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1)
+          }
+
+          const adjust = async () => {
+            sheet.removeAttribute('data-print-ready')
+            if (document.fonts?.ready) await document.fonts.ready
+            await Promise.all([...sheet.querySelectorAll('img')].map(img => img.decode?.().catch(() => null)))
+            let fit = 1
+            sheet.style.setProperty('--fit', String(fit))
+            if (GROW.has(model)) {
+              while (!overflows() && fit < 2) {
+                fit = Math.round((fit + 0.05) * 100) / 100
+                sheet.style.setProperty('--fit', String(fit))
+              }
+            }
+            while (overflows() && fit > 0.7) {
+              fit = Math.round((fit - 0.01) * 100) / 100
+              sheet.style.setProperty('--fit', String(fit))
+            }
+            sheet.setAttribute('data-print-ready', '1')
+            if (autoprint) window.print()
+          }
+
+          document.querySelectorAll('[data-param][data-value]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const url = new URL(window.location.href)
+              url.searchParams.set(btn.dataset.param, btn.dataset.value)
+              window.location.assign(url.toString())
+            })
+          })
+
+          const printBtn = document.getElementById('pr-print-btn')
+          if (printBtn) printBtn.addEventListener('click', () => window.print())
+
+          updateZoom()
+          window.addEventListener('resize', updateZoom)
+          adjust()
+        })()
+      </script>
+    </body>
+  </html>
+)}

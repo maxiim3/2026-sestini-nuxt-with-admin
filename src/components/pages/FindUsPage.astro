@@ -1,0 +1,160 @@
+---
+import { citySlug, officialCity } from '../../../shared/domain/city'
+import { WEEKDAY_SLUGS, type Locale } from '../../../shared/domain/constants'
+import { restaurantJsonLd } from '../../../server/services/seo'
+import { formatLocalizedDate, formatLocalizedHour, getLocalizedSchedule, routePath, t, tr } from '../../lib/i18n'
+import { buildSeoMeta } from '../../lib/seo'
+import type { PublicSiteContext } from '../../lib/site-data'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import FindUsSchedule from '../islands/FindUsSchedule.svelte'
+import ProdSectionTitle from '../ui/ProdSectionTitle.astro'
+import SvgIcon from '../ui/SvgIcon.astro'
+
+interface Props {
+  ctx: PublicSiteContext
+  locale: Locale
+}
+
+const { ctx, locale } = Astro.props
+const pathname = routePath('findUs', locale)
+const { closure, nextOpening, regularDays: typicalDays } = getLocalizedSchedule(ctx.snapshot, locale)
+
+const regularDays = typicalDays.map(day => ({
+  daySlug: WEEKDAY_SLUGS[day.weekday],
+  weekday: day.weekday,
+  dayName: day.dayName,
+  city: day.city,
+  openingLabel: day.openingLabel,
+  location: {
+    id: day.location.id,
+    name: day.location.name,
+    address: day.location.address,
+    zip: day.location.zip,
+    lat: day.location.lat,
+    lng: day.location.lng,
+  },
+}))
+
+const todayWeekday = ctx.snapshot.tonight.today.weekday
+const preferredWeekday = closure ? nextOpening?.weekday : todayWeekday
+const initialDaySlug = regularDays.find(d => d.weekday === preferredWeekday)?.daySlug ?? regularDays[0]?.daySlug ?? ''
+
+const upcomingDays = (ctx.snapshot.week ?? [])
+  .filter(d => d && d.open && d.location)
+  .map(d => ({
+    date: d.date,
+    dateLabel: formatLocalizedDate(d.date, locale, { weekday: 'long', day: 'numeric', month: 'short' }),
+    openingLabel: formatLocalizedHour(d.opensAt, locale),
+    city: officialCity(d.location!.city),
+    citySlug: citySlug(d.location!.city),
+    locationName: d.location!.name,
+    address: d.location!.address,
+    exceptionNote: d.exception?.note ? tr(d.exception, 'note', locale) : null,
+  }))
+
+const mapUiText: Record<Locale, { load: string, hint: string }> = {
+  fr: {
+    load: 'Afficher la carte interactive',
+    hint: 'OpenStreetMap se charge uniquement au clic pour préserver la vitesse mobile.',
+  },
+  en: {
+    load: 'Load interactive map',
+    hint: 'OpenStreetMap loads only on click to keep mobile pages instant.',
+  },
+  es: {
+    load: 'Cargar el mapa interactivo',
+    hint: 'OpenStreetMap se carga solo al hacer clic para mantener la carga rápida.',
+  },
+  it: {
+    load: 'Carica la mappa interattiva',
+    hint: 'OpenStreetMap si carica solo al clic per mantenere la pagina veloce.',
+  },
+}
+
+const labels = {
+  selectDay: t(locale, 'findUs.selectDay'),
+  openDays: t(locale, 'findUs.openDays'),
+  daySelectedPrefix: t(locale, 'findUs.daySelected'),
+  dayChoicePrefix: t(locale, 'findUs.dayChoice'),
+  fromStartPrefix: t(locale, 'tonight.fromStart'),
+  call: t(locale, 'nav.call'),
+  itinerary: t(locale, 'tonight.itinerary'),
+  mapsHint: t(locale, 'findUs.mapsHint'),
+  mapTitlePrefix: t(locale, 'findUs.mapTitle'),
+  loadMap: mapUiText[locale].load,
+  mapHint: mapUiText[locale].hint,
+  weekHours: t(locale, 'findUs.weekHours'),
+  dayFromPrefix: t(locale, 'findUs.dayFrom'),
+  more: t(locale, 'findUs.more'),
+  less: t(locale, 'findUs.less'),
+}
+
+const seo = buildSeoMeta({
+  siteUrl: ctx.siteUrl,
+  brandName: ctx.brand.name,
+  locale,
+  pathname,
+  routeKey: 'findUs',
+  title: t(locale, 'findUs.seoTitle', { brand: ctx.brand.name }),
+  description: t(locale, 'findUs.seoDescription', { brand: ctx.brand.name, phone: ctx.contact.phone }),
+  og: 'nous-trouver',
+  jsonLd: [restaurantJsonLd(ctx.snapshot, ctx.siteUrl)],
+})
+---
+
+<BaseLayout ctx={ctx} locale={locale} pathname={pathname} seo={seo}>
+  <div class="flex min-h-screen flex-col items-center gap-3 bg-prod-primary px-4 pb-16 pt-24 font-inter text-prod-primary-content sm:gap-5 md:pt-32">
+    <ProdSectionTitle as="h1" light animate={false}>
+      {t(locale, 'findUs.title')}
+    </ProdSectionTitle>
+
+    <p class="mx-4 max-w-2xl text-center text-base md:text-lg">
+      {t(locale, 'findUs.intro')}
+    </p>
+
+    {closure && (
+      <aside
+        aria-label={t(locale, 'tonight.closure')}
+        class="w-full max-w-2xl [--focus-ring:var(--color-coconut-300)] border-y border-[#f9efd9]/15 border-l-2 border-l-[#e0aa3e] bg-[#141718] px-5 py-4 text-left text-prod-primary"
+      >
+        <p class="text-xs font-semibold uppercase tracking-[0.12em] text-[#e0aa3e]">
+          {t(locale, 'tonight.closure')}
+        </p>
+        <p class="mt-1 font-cinzel text-base font-bold uppercase text-coconut-200 sm:text-lg">
+          {closure.title}
+        </p>
+        {closure.note && (
+          <p class="mt-1 text-sm text-prod-primary/90">{closure.note}</p>
+        )}
+        {nextOpening && (
+          <p class="mt-2 text-sm text-prod-primary/90">
+            {t(locale, 'tonight.reopeningOn', {
+              day: nextOpening.labelInSentence,
+              time: nextOpening.openingLabel,
+              city: nextOpening.city,
+            })}{' '}
+            <a
+              href={`/${nextOpening.citySlug}`}
+              class="font-semibold text-[#e0aa3e] underline decoration-[#e0aa3e]/50 underline-offset-4 hover:text-coconut-100"
+            >
+              {t(locale, 'tonight.cityInfo', { city: nextOpening.city })}
+            </a>
+          </p>
+        )}
+      </aside>
+    )}
+
+    <SvgIcon name="clock" class="size-7 text-prod-base-100/75" />
+
+    <FindUsSchedule
+      client:load
+      regularDays={regularDays}
+      upcomingDays={upcomingDays}
+      initialDaySlug={initialDaySlug}
+      hideActions={Boolean(closure)}
+      phone={ctx.contact.phone}
+      phoneHref={ctx.contact.phoneHref}
+      labels={labels}
+    />
+  </div>
+</BaseLayout>
