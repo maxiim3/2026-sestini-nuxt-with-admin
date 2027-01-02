@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/compare/v0.4.0...v0.5.0) (2027-01-02)
+
+
+### Nouveautés
+
+* **intro:** annoncer le restaurant de Jérémy et Valérie à Mèze ([8ca0e90](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/8ca0e9091d02f185ef895dec343b564940782596))
+* **intro:** annoncer le restaurant de Jérémy et Valérie à Mèze ([8f9acee](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/8f9aceef53abbde713a0dda6d1ee84abebede3de))
+
+
+### Corrections
+
+* **intro:** afficher Sestini Pizza sur l'étape restaurant à Mèze ([3d951fe](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/3d951fe73a945ff44e05f59f8f80031fed7a4936))
+* **intro:** épurer l'en-tête de l'étape Sestini à Mèze ([c235c18](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/c235c185d3f8e872f839d0834bf803d612bb84ca))
+* **intro:** mettre à jour les textes d'annonce Mich Pizza et Mèze ([c85c255](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/c85c255bf85ecf7c80f6a30e7bbb1332689bc87b))
+* **intro:** mettre à jour les textes d'annonce Mich Pizza et Mèze ([0769433](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/commit/07694339596195199b3f51704fdb94d22ed02de7))
+
 ## [0.4.0](https://github.com/maxiim3/2026-sestini-nuxt-with-admin/compare/v0.3.0...v0.4.0) (2026-12-28)
 
 
